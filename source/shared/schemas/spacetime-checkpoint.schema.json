@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://superintelligence.local/schemas/spacetime-checkpoint.schema.json",
+  "title": "时空检查点 spacetime.checkpoint v1",
+  "type": "object",
+  "required": ["checkpoint_id", "trajectory_id", "sequence", "state", "state_hash"],
+  "properties": {
+    "checkpoint_id": {"type": "string", "minLength": 1, "maxLength": 512},
+    "trajectory_id": {"type": "string", "minLength": 1, "maxLength": 512},
+    "sequence": {"type": "integer", "minimum": 0},
+    "state": {"type": "object", "additionalProperties": true},
+    "state_hash": {"type": "string", "minLength": 64, "maxLength": 64},
+    "extensions": {"type": "object", "additionalProperties": true}
+  },
+  "additionalProperties": false
+}

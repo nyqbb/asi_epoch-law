@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "id": "PR-06",
+  "version": "1.0.0",
+  "name": "Python 逻辑代码生成或修复申请",
+  "output_kind": "logic.code_candidate",
+  "variables": [
+    "operation",
+    "purpose",
+    "existing_code_ref",
+    "function_signature",
+    "runtime",
+    "entrypoint",
+    "allowed_permissions",
+    "allowed_dependencies",
+    "test_cases",
+    "error_contract",
+    "max_code_lines"
+  ],
+  "body": "生成或修复 Python 代码：operation={{operation}}；purpose={{purpose}}；existing_code_ref={{existing_code_ref}}；function_signature={{function_signature}}；runtime={{runtime}}；entrypoint={{entrypoint}}；allowed_permissions={{allowed_permissions}}；allowed_dependencies={{allowed_dependencies}}；test_cases={{test_cases}}；error_contract={{error_contract}}；max_code_lines={{max_code_lines}}。只生成 Python，默认入口 main(context) -> result；不得读取未声明的环境变量、密钥、任意文件或网络；不得引入 allowed_dependencies 之外的包；不得删除文件、提权、驻留或动态 eval/exec；不得写入 API Key；无法满足测试或权限时返回 needs_human，不得编造成功。输出 operation、language、entrypoint、source、source_hash_algorithm、declared_permissions[]、dependencies[]、input_schema、output_schema、self_tests[{name,input,expected}]、assumptions[]、risk_notes[]、needs_human。代码只是候选，必须经静态检查、测试、版本登记和授权后才能加载。",
+  "call_mapping": {
+    "render": "prompt.render",
+    "validate_candidate": "prompt.validate_candidate",
+    "request": "openai.request",
+    "enqueue": "openai.enqueue"
+  }
+}

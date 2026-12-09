@@ -1,0 +1,5317 @@
+{
+  "schema_version": "1.0.0",
+  "registry_version": "1.0.0",
+  "requirement_ids": [
+    "60-04",
+    "60-05"
+  ],
+  "invocation_profiles": [
+    {
+      "id": "INVOKE-PY-CLI",
+      "implementation_language": "python",
+      "working_directory": "python",
+      "command": "python -m superintelligence [--file request.json | JSON]",
+      "transport": "stdin、--file 或单个 JSON 参数；每次请求输出一行 JSON 信封",
+      "request_shape": {
+        "schema_version": "1.0.0",
+        "id": "caller-request-id",
+        "command": "segment",
+        "payload": {
+          "text": "苹果"
+        }
+      },
+      "exit_semantics": "成功信封退出 0；业务错误信封退出 1；参数或请求读取错误也输出稳定错误。",
+      "source_refs": [
+        "python/superintelligence/__main__.py",
+        "python/superintelligence/cli.py"
+      ]
+    },
+    {
+      "id": "INVOKE-PY-API",
+      "implementation_language": "python",
+      "working_directory": "python",
+      "command": "from superintelligence.cli import dispatch; dispatch(command, payload, request_id)",
+      "transport": "进程内 Python 函数调用；StableError 由调用方或 handle_request 转为错误信封",
+      "request_shape": {
+        "command": "task.submit",
+        "payload": {},
+        "request_id": "caller-request-id"
+      },
+      "exit_semantics": "返回结果对象或抛出 StableError；不经过 CLI 退出码。",
+      "source_refs": [
+        "python/superintelligence/cli.py",
+        "python/superintelligence/task_engine.py"
+      ]
+    },
+    {
+      "id": "INVOKE-ZIG-CLI",
+      "implementation_language": "zig",
+      "working_directory": "zig",
+      "command": "zig build run -- [command.json | JSON]",
+      "transport": "stdin、请求文件路径或单个 JSON 参数；输出一行 JSON 信封",
+      "request_shape": {
+        "schema_version": "1.0.0",
+        "id": "caller-request-id",
+        "command": "text.offsets",
+        "payload": {
+          "text": "A汉😀"
+        }
+      },
+      "exit_semantics": "解析或业务错误以 JSON 错误信封表达；--help 输出用法。支持命令是 Python 集合的子集。",
+      "python_invocation_helper": "tests/python/test_cross_language.py::run_zig_json",
+      "source_refs": [
+        "zig/src/main.zig",
+        "zig/src/commands.zig",
+        "zig/build.zig"
+      ]
+    },
+    {
+      "id": "INVOKE-PY-UNITTEST",
+      "implementation_language": "python",
+      "working_directory": ".",
+      "command": "PYTHONPATH=python python -m unittest discover -s tests/python -v",
+      "transport": "标准库 unittest；不访问网络",
+      "request_shape": {
+        "test_discovery": "tests/python/test_*.py",
+        "registry_test": "tests/python/test_spec_registry.py"
+      },
+      "exit_semantics": "全部测试通过退出 0，否则非 0；覆盖范围以实际测试为限。",
+      "source_refs": [
+        "tests/python",
+        "tests/python/test_spec_registry.py"
+      ]
+    },
+    {
+      "id": "INVOKE-ZIG-TEST",
+      "implementation_language": "zig",
+      "working_directory": "zig",
+      "command": "zig build test",
+      "transport": "Zig 构建系统单元测试",
+      "request_shape": {
+        "root_module": "zig/src/main.zig"
+      },
+      "exit_semantics": "全部 Zig 测试通过退出 0，否则非 0。",
+      "python_invocation_helper": "tests/python/test_cross_language.py::run_zig_compiler",
+      "source_refs": [
+        "zig/build.zig",
+        "zig/src/main.zig"
+      ]
+    }
+  ],
+  "entrypoints": [
+    {
+      "id": "EP-PY-PING",
+      "command": "ping",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-CLI"
+      ],
+      "source_symbol": "cli.dispatch/ping",
+      "neutral_signature": {
+        "input": "payload 可空，不读取状态。",
+        "output": "pong、runtime、Python 要求、支持命令和范围声明。",
+        "error_codes": [
+          "INPUT_INVALID",
+          "COMMAND_UNKNOWN"
+        ],
+        "produces_effects": false,
+        "effect_description": "无状态、无外部效果。"
+      },
+      "status": "implemented_baseline",
+      "requirement_refs": [
+        "60-04",
+        "60-05"
+      ],
+      "known_limits": "supported_commands 表示分发器已知名称，不代表每个命令的全部父任务规范已验收。"
+    },
+    {
+      "id": "EP-PY-TEXT-OFFSETS",
+      "command": "text.offsets",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-SEGMENTATION",
+        "MOD-PY-CONTRACTS"
+      ],
+      "source_symbol": "segmentation.text_offsets",
+      "neutral_signature": {
+        "input": "{text:string,start?:integer=0,end?:integer=len(text)}，下标为码点且 0≤start≤end≤len(text)。",
+        "output": "text_length、utf8_length、span{text,start,end,length,utf8_start,utf8_end} 与偏移表。",
+        "error_codes": [
+          "TEXT_INVALID",
+          "SPAN_INVALID",
+          "INPUT_INVALID"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯计算。"
+      },
+      "status": "implemented_default_baseline_SEG-D01",
+      "requirement_refs": [
+        "10-02",
+        "60-04"
+      ],
+      "decision_refs": [
+        "SEG-D01",
+        "SEG-D14"
+      ],
+      "known_limits": "默认按码点而非字素簇；超大文本受请求与资源上限约束。"
+    },
+    {
+      "id": "EP-PY-FREQUENCY-ADD",
+      "command": "frequency.add",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-CLI",
+        "MOD-PY-CONTRACTS"
+      ],
+      "source_symbol": "contracts.checked_add via cli.dispatch",
+      "neutral_signature": {
+        "input": "{current?:integer|decimal_string=0,increment?:integer|decimal_string=1,maximum?:nonnegative_integer=2^64-1,policy?:'error'|'saturate'='error'}。",
+        "output": "精确 updated_frequency（超安全整数用十进制字符串）、warnings 和 exact=true。",
+        "error_codes": [
+          "FREQUENCY_ADD_OVERFLOW",
+          "FREQUENCY_INCREMENT_REQUIRED",
+          "INPUT_INVALID"
+        ],
+        "produces_effects": false,
+        "effect_description": "只计算更新值，不写词典；持久化需 storage.append。"
+      },
+      "status": "implemented_overflow_principle_configurable_limit",
+      "requirement_refs": [
+        "30-04",
+        "60-04"
+      ],
+      "decision_refs": [
+        "SEG-D18"
+      ],
+      "known_limits": "默认最大值不是所有词条字段的最终统一规范；乘法/加权中间值需显式策略。"
+    },
+    {
+      "id": "EP-PY-FREQUENCY-MERGE",
+      "command": "frequency.merge",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-STORAGE"
+      ],
+      "source_symbol": "storage.merge_frequency_updates",
+      "neutral_signature": {
+        "input": "{current:integer|decimal_string,updates:array,mode?:'last_value'|'accumulate',maximum?,policy?}；更新顺序必须明确。",
+        "output": "合并后的精确词频、采用模式、饱和/溢出警告和更新轨迹。",
+        "error_codes": [
+          "FREQUENCY_MERGE_MODE_INVALID",
+          "FREQUENCY_ADD_OVERFLOW",
+          "INPUT_INVALID"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯计算；不自动覆盖原记录。"
+      },
+      "status": "implemented_baseline_merge_policy_pending_full_standard",
+      "requirement_refs": [
+        "20-10",
+        "30-04",
+        "60-04"
+      ],
+      "decision_refs": [
+        "SEG-D18"
+      ],
+      "known_limits": "跨版本合并的完整优先级和默认上限仍需版本化规范。"
+    },
+    {
+      "id": "EP-PY-STORAGE-APPEND",
+      "command": "storage.append",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-STORAGE"
+      ],
+      "source_symbol": "storage.RecordStore.append",
+      "neutral_signature": {
+        "input": "{category:string,record?:object,source?,status?,record_id?,record_version?,logical_key?,idempotency_key?,state_root?}；也可把业务字段直接放在 payload。",
+        "output": "记录坐标、record_id/version、原始视图索引、幂等重放标志和校验状态。",
+        "error_codes": [
+          "STORAGE_CATEGORY_INVALID",
+          "STORAGE_IO_ERROR",
+          "IDEMPOTENCY_CONFLICT",
+          "KNOWLEDGE_RECORDS_INVALID"
+        ],
+        "produces_effects": true,
+        "effect_description": "追加权威 JSONL 原始记录并更新可重建索引；不是外部效果。"
+      },
+      "status": "implemented_baseline",
+      "requirement_refs": [
+        "20-01",
+        "20-02",
+        "60-04"
+      ],
+      "known_limits": "调用方必须提供显式存储根；完整 .inode 字节规范和多写入方协议尚未全部固定。"
+    },
+    {
+      "id": "EP-PY-STORAGE-GET",
+      "command": "storage.get",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-STORAGE"
+      ],
+      "source_symbol": "storage.RecordStore.get",
+      "neutral_signature": {
+        "input": "{category:string,record_id:string,record_version?:string|integer,state_root?}。",
+        "output": "指定记录及版本、来源、状态和原始坐标。",
+        "error_codes": [
+          "RECORD_NOT_FOUND",
+          "STORAGE_READ_FAILED",
+          "STORAGE_IO_ERROR"
+        ],
+        "produces_effects": false,
+        "effect_description": "只读。"
+      },
+      "status": "implemented_baseline",
+      "requirement_refs": [
+        "20-06",
+        "60-04"
+      ],
+      "known_limits": "非默认记录需显式 record_id/version，不能替代默认视图查询。"
+    },
+    {
+      "id": "EP-PY-STORAGE-QUERY",
+      "command": "storage.query",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-STORAGE"
+      ],
+      "source_symbol": "storage.RecordStore.query",
+      "neutral_signature": {
+        "input": "{category,logical_key?,record_id?,record_version?,source?,status?,view?:'default'|'raw'|'all',include_corrupt?:boolean,limit?:integer,state_root?}。",
+        "output": "记录数组、视图、是否截断和索引/损坏诊断。",
+        "error_codes": [
+          "STORAGE_VIEW_INVALID",
+          "STORAGE_READ_FAILED",
+          "INDEX_REBUILD_FAILED"
+        ],
+        "produces_effects": false,
+        "effect_description": "查询只读；索引不可用时可能触发可重建索引修复，需在结果中报告。"
+      },
+      "status": "implemented_baseline",
+      "requirement_refs": [
+        "20-06",
+        "20-07",
+        "60-04"
+      ],
+      "known_limits": "limit 必须显式控制大结果；索引加速效果由 EXP-INDEX-001 验证。"
+    },
+    {
+      "id": "EP-PY-STORAGE-REBUILD",
+      "command": "storage.rebuild",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-STORAGE"
+      ],
+      "source_symbol": "storage.RecordStore.rebuild_index",
+      "neutral_signature": {
+        "input": "{category?:string,state_root?}。",
+        "output": "重建类别、记录/坐标计数、损坏记录诊断和新索引版本。",
+        "error_codes": [
+          "INDEX_REBUILD_FAILED",
+          "INDEX_SOURCE_CHANGED",
+          "STORAGE_IO_ERROR"
+        ],
+        "produces_effects": true,
+        "effect_description": "只重建派生索引，不删除或改写原始 JSONL。"
+      },
+      "status": "implemented_baseline",
+      "requirement_refs": [
+        "00-05",
+        "20-07",
+        "60-04"
+      ],
+      "known_limits": "并发源文件追加时需检测 INDEX_SOURCE_CHANGED；完整故障向量仍需补充。"
+    },
+    {
+      "id": "EP-PY-VALIDATE-NAMED",
+      "command": "validation.validate_named",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_api"
+      ],
+      "module_refs": [
+        "MOD-PY-VALIDATION"
+      ],
+      "source_symbol": "validation.validate_named",
+      "neutral_signature": {
+        "input": "instance:任意 JSON 值、schema_name:共享 Schema 名称及 max_errors/max_depth 等显式选项；不允许路径穿越或远程 $ref。",
+        "output": "ValidationReport；as_dict 含 valid、errors、error_count，每个错误有 code/path/message/schema_path。",
+        "error_codes": [
+          "SCHEMA_NOT_FOUND",
+          "SCHEMA_KEYWORD_UNSUPPORTED",
+          "JSON_DEPTH_LIMIT",
+          "VALIDATION_LIMIT_INVALID"
+        ],
+        "produces_effects": false,
+        "effect_description": "只读本地 Schema 并校验；validate_or_raise 可在首个错误抛出 StableError，不写业务记录。"
+      },
+      "status": "implemented_supported_schema_subset",
+      "contract_status": "registered_python_api_not_cli_dispatch",
+      "dispatch_status": "direct_python_function_only",
+      "runtime_wiring_note": "exposed_via=python_api；未出现在 cli.ALL_COMMANDS。保留 API 与命令事件目录行不代表存在同名 CLI 分发分支。",
+      "requirement_refs": [
+        "00-04",
+        "10-09",
+        "60-04"
+      ],
+      "known_limits": "不是完整 JSON Schema 实现；未支持的关键字显式报错，不联网解析。"
+    },
+    {
+      "id": "EP-PY-STORAGE-LOOKUP",
+      "command": "storage.lookup",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_api"
+      ],
+      "module_refs": [
+        "MOD-PY-STORAGE"
+      ],
+      "source_symbol": "storage.RecordStore.get_many",
+      "neutral_signature": {
+        "input": "category:string、keys?:array[string]、view?:'default'|'all'='default'；Python API 还可传显式 predicate，但不得作为 JSON 任意表达式执行。",
+        "output": "按请求逻辑键对齐的对象映射；命中值为完整记录，缺失键为 null，宿主返回顺序不影响键映射。",
+        "error_codes": [
+          "QUERY_VIEW_INVALID",
+          "STORAGE_READ_FAILED",
+          "INDEX_REBUILD_FAILED"
+        ],
+        "produces_effects": false,
+        "effect_description": "批量只读；索引不可用时可按既有策略重建派生索引并报告，不修改权威记录。"
+      },
+      "status": "implemented_batch_indexed_lookup_no_separate_planner_command",
+      "contract_status": "registered_python_api_not_cli_dispatch",
+      "dispatch_status": "direct_python_function_only",
+      "runtime_wiring_note": "exposed_via=python_api；未出现在 cli.ALL_COMMANDS。保留 API 与命令事件目录行不代表存在同名 CLI 分发分支。",
+      "requirement_refs": [
+        "20-08",
+        "60-04"
+      ],
+      "known_limits": "查询选择由索引元数据、键集合和可选 predicate 完成；尚无独立的查询规划/成本解释公开命令。"
+    },
+    {
+      "id": "EP-PY-MEMORY-APPEND",
+      "command": "memory.append",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-STORAGE"
+      ],
+      "source_symbol": "storage.RecordStore.append_memory",
+      "neutral_signature": {
+        "input": "{envelope?:object,result?:object,payload?:object,source?:string,state_root?}；必须能区分原格式结果与直接 payload。",
+        "output": "seq/memory_id、memory_ref、追加坐标和重复状态。",
+        "error_codes": [
+          "MEMORY_ENVELOPE_INVALID",
+          "STORAGE_IO_ERROR",
+          "IDEMPOTENCY_CONFLICT"
+        ],
+        "produces_effects": true,
+        "effect_description": "向 memory JSONL 追加一条原格式结果，不更新正式知识。"
+      },
+      "status": "implemented_baseline",
+      "requirement_refs": [
+        "20-09",
+        "25-09",
+        "60-04"
+      ],
+      "known_limits": "写入结果未知时不得谎报成功；恢复需结合提交阶段和幂等记录。"
+    },
+    {
+      "id": "EP-PY-MEMORY-GET",
+      "command": "memory.get",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-STORAGE"
+      ],
+      "source_symbol": "storage.RecordStore.get_memory",
+      "neutral_signature": {
+        "input": "{seq?:integer,received_seq?:integer,memory_id?:string,id?:string,state_root?}；seq 与 memory_id 至少提供一个。",
+        "output": "原始记忆信封、seq、memory_id 和可回查引用。",
+        "error_codes": [
+          "MEMORY_NOT_FOUND",
+          "STORAGE_READ_FAILED"
+        ],
+        "produces_effects": false,
+        "effect_description": "只读。"
+      },
+      "status": "implemented_baseline",
+      "requirement_refs": [
+        "20-09",
+        "60-04"
+      ],
+      "known_limits": "记忆不是默认知识视图，不能据此自动激活候选。"
+    },
+    {
+      "id": "EP-PY-SEGMENT",
+      "command": "segment",
+      "aliases": [
+        "segmentation"
+      ],
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch",
+        "task_capability"
+      ],
+      "module_refs": [
+        "MOD-PY-SEGMENTATION",
+        "MOD-PY-STORAGE"
+      ],
+      "source_symbol": "segmentation.segment",
+      "neutral_signature": {
+        "input": "{text:string,mode?:'strict'|'degraded',dictionary?:array,rules?:object,profile?:object,frequency_policy?:object,state_root?,snapshot?}。",
+        "output": "tokens、text_length、警告、候选/排序轨迹、未知词候选、文档统计和实际版本；returns.hierarchy=true 时附加显式 small/same/large 关联或 missing/invalid 状态。",
+        "error_codes": [
+          "KNOWLEDGE_REQUIRED",
+          "RULE_SET_INVALID",
+          "INCOMPARABLE_FREQUENCY",
+          "BACKTRACK_LIMIT_REACHED",
+          "SPEC_REQUIRED",
+          "HIERARCHY_INVALID"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯计算与只读字典查询；新词只产生候选/追加效果，不自动写默认词典。"
+      },
+      "status": "implemented_baseline_not_all_SEG_extensions",
+      "requirement_refs": [
+        "30-07",
+        "30-08",
+        "30-09",
+        "30-10",
+        "30-11",
+        "60-04"
+      ],
+      "decision_refs": [
+        "SEG-D02",
+        "SEG-D04",
+        "SEG-D08",
+        "SEG-D17"
+      ],
+      "known_limits": "第 4～7 层、全局路径评分、最终频率公式和语义关联未完整定义；不得宣称全部 SEG 项完成。"
+    },
+    {
+      "id": "EP-PY-SEGMENT-STREAM",
+      "command": "segment.stream",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-SEGMENTATION"
+      ],
+      "source_symbol": "segmentation.segment_stream",
+      "neutral_signature": {
+        "input": "与 segment 相同的配置，另用 chunks 字符串数组或可一次性消费的分块输入；块可为空，总码点数受 max_text_chars 限制。",
+        "output": "跨块有序 token、全局码点/UTF-8 区间、未知候选、统计和警告。",
+        "error_codes": [
+          "TEXT_INVALID",
+          "JSON_SIZE_LIMIT",
+          "BACKTRACK_LIMIT_REACHED",
+          "INPUT_INVALID"
+        ],
+        "produces_effects": false,
+        "effect_description": "流式只读计算；不自动激活跨块新词。"
+      },
+      "status": "implemented_stream_baseline",
+      "requirement_refs": [
+        "30-13",
+        "30-14",
+        "60-04"
+      ],
+      "decision_refs": [
+        "SEG-D01",
+        "SEG-D07"
+      ],
+      "known_limits": "进程内请求仍受 JSON 输入大小限制；迭代器只能消费一次，不是网络流服务。"
+    },
+    {
+      "id": "EP-PY-PROMPT-REGISTRY",
+      "command": "prompt.registry",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-PROMPTS",
+        "MOD-SHARED-PROMPTS"
+      ],
+      "source_symbol": "prompts.registry",
+      "neutral_signature": {
+        "input": "payload 可空。",
+        "output": "registry 版本、16 个 PR ID、版本和路径；count=16。",
+        "error_codes": [
+          "PROMPT_NOT_FOUND",
+          "STORAGE_READ_FAILED"
+        ],
+        "produces_effects": false,
+        "effect_description": "只读共享提示词注册表。"
+      },
+      "status": "implemented_16_registered",
+      "requirement_refs": [
+        "50-09",
+        "60-04",
+        "60-05"
+      ],
+      "known_limits": "注册和渲染成功不等于真实模型效果已经评测。"
+    },
+    {
+      "id": "EP-PY-PROMPT-RENDER",
+      "command": "prompt.render",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-PROMPTS"
+      ],
+      "source_symbol": "prompts.render",
+      "neutral_signature": {
+        "input": "{prompt_id?:string,prompt_version?:string,template?:string,variables:object,max_context_bytes?:integer}；自定义模板只允许声明的变量语法。",
+        "output": "rendered 文本、prompt_id/version、剩余占位符数、字节数和输入/模板哈希。",
+        "error_codes": [
+          "PROMPT_VARIABLE_MISSING",
+          "PROMPT_VARIABLE_UNDECLARED",
+          "PROMPT_CONTEXT_TOO_LARGE",
+          "SECRET_FIELD_FORBIDDEN"
+        ],
+        "produces_effects": false,
+        "effect_description": "只读模板并渲染，不调用模型。"
+      },
+      "status": "implemented_baseline",
+      "requirement_refs": [
+        "50-09",
+        "60-04"
+      ],
+      "known_limits": "模板渲染不是模型输出真实性或安全性的证明。"
+    },
+    {
+      "id": "EP-PY-PROMPT-VALIDATE-CANDIDATE",
+      "command": "prompt.validate_candidate",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-PROMPTS",
+        "MOD-PY-SEGMENTATION"
+      ],
+      "source_symbol": "prompts.validate_candidate",
+      "neutral_signature": {
+        "input": "{candidate:object,prompt_id?:string} 或直接把候选字段放在 payload；候选必须有来源和状态。",
+        "output": "候选校验报告、规范化候选或字段级错误。",
+        "error_codes": [
+          "CANDIDATE_SOURCE_REQUIRED",
+          "CANDIDATE_STATUS_INVALID",
+          "KNOWLEDGE_RECORDS_INVALID"
+        ],
+        "produces_effects": false,
+        "effect_description": "只校验，不把候选自动写入默认知识。"
+      },
+      "status": "implemented_candidate_guard",
+      "requirement_refs": [
+        "50-09",
+        "60-04"
+      ],
+      "known_limits": "人工审核工作流和真实模型候选质量仍待宿主流程。"
+    },
+    {
+      "id": "EP-PY-OPENAI-REQUEST",
+      "command": "openai.request",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-PROMPTS"
+      ],
+      "source_symbol": "prompts.openai_request",
+      "neutral_signature": {
+        "input": "OpenAI 兼容请求对象，包含 model/messages；禁止 api_key 等秘密字段。",
+        "output": "经校验的宿主外部请求结构和来源哈希，不发送 HTTP。",
+        "error_codes": [
+          "SECRET_FIELD_FORBIDDEN",
+          "INPUT_INVALID",
+          "JSON_VALUE_INVALID"
+        ],
+        "produces_effects": false,
+        "effect_description": "只构造请求；实际发送属于宿主外部效果。"
+      },
+      "status": "implemented_mapping_only",
+      "requirement_refs": [
+        "50-26",
+        "60-04"
+      ],
+      "known_limits": "不代表完整 OpenAI 协议、鉴权、流式响应或模型兼容性已实现。"
+    },
+    {
+      "id": "EP-PY-OPENAI-ENQUEUE",
+      "command": "openai.enqueue",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-CLI",
+        "MOD-PY-TASK",
+        "MOD-PY-PROMPTS"
+      ],
+      "source_symbol": "task_engine.openai_to_task + TaskEngine.submit_task",
+      "neutral_signature": {
+        "input": "{request?:object,model?,messages?,source?,priority?,task_id?,step_id?,budget?,state_root?}；request 缺省时从 payload 提取。",
+        "output": "auto_execute=false 的任务、waiting_external 状态和 external.ai.request 待决效果。",
+        "error_codes": [
+          "SECRET_FIELD_FORBIDDEN",
+          "IDEMPOTENCY_CONFLICT",
+          "TASK_BUDGET_EXHAUSTED"
+        ],
+        "produces_effects": true,
+        "effect_description": "创建任务/队列记录和外部效果请求；核心不调用模型。"
+      },
+      "status": "implemented_effect_boundary",
+      "requirement_refs": [
+        "50-26",
+        "60-04"
+      ],
+      "known_limits": "真实 HTTP、鉴权、限流和模型评测由宿主负责。"
+    },
+    {
+      "id": "EP-PY-SPACETIME-GUARD",
+      "command": "spacetime.guard",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch",
+        "task_capability"
+      ],
+      "module_refs": [
+        "MOD-PY-SPACETIME"
+      ],
+      "source_symbol": "spacetime.guard",
+      "neutral_signature": {
+        "input": "{a:scene,b:scene,target_mapping?:object}；时间/空间维度、类型、形状和坐标显式。",
+        "output": "守卫后的 A/B、维度/类型/形状结论、缺失槽位和允许的后续操作。",
+        "error_codes": [
+          "COORDINATE_DIMENSION_MISMATCH",
+          "SHAPE_INCOMPATIBLE",
+          "CROSS_DIMENSION_TARGET_REQUIRED",
+          "DIMENSION_MISSING"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯校验；cross_dimension 命令才应用显式映射。"
+      },
+      "status": "implemented_basic_guard",
+      "requirement_refs": [
+        "00-06",
+        "40-03",
+        "60-04"
+      ],
+      "known_limits": "高维组织之外的方向和碰撞公式未定义，不做自动跨维广播。"
+    },
+    {
+      "id": "EP-PY-SIX-VALIDATE",
+      "command": "six.validate",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-SPACETIME"
+      ],
+      "source_symbol": "spacetime.six_validate",
+      "neutral_signature": {
+        "input": "{unit?:object,elements?:array,six_elements?:array}；六槽位为 time_base/time_coefficient/time_range/space_base/space_coefficient/space_range。",
+        "output": "固定 element_count=6、槽位顺序、每槽值、status=complete/partial 和 missing_slots。",
+        "error_codes": [
+          "SIX_ELEMENT_COUNT_INVALID",
+          "INPUT_INVALID"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯校验，缺失保留 null。"
+      },
+      "status": "implemented_fixed_six_slots",
+      "requirement_refs": [
+        "00-06",
+        "40-01",
+        "60-04"
+      ],
+      "known_limits": "六元素固定不等于时间/空间维度或运算公式已全部明确。"
+    },
+    {
+      "id": "EP-PY-SPACETIME-ADD-SUB",
+      "command": "spacetime.add",
+      "aliases": [
+        "spacetime.subtract",
+        "spacetime.sub"
+      ],
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch",
+        "task_capability"
+      ],
+      "module_refs": [
+        "MOD-PY-SPACETIME"
+      ],
+      "source_symbol": "spacetime.add_subtract",
+      "neutral_signature": {
+        "input": "{a:scene,b?:scene,operand?:object,operation?:'add'|'subtract',target_mapping?,policy?}；默认同维同类型。",
+        "output": "运算后的场景、精确数值/边界状态、来源、中间状态和轨迹。",
+        "error_codes": [
+          "COORDINATE_DIMENSION_MISMATCH",
+          "COORDINATE_OUT_OF_BOUNDS",
+          "COORDINATE_OVERFLOW",
+          "CROSS_DIMENSION_TARGET_REQUIRED"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯计算；显式 trajectory.save 才持久化轨迹。"
+      },
+      "status": "implemented_basic_exact_add_sub",
+      "requirement_refs": [
+        "40-06",
+        "60-04"
+      ],
+      "known_limits": "完整单位、精度和高维公式仍需 00-06/40 系列规范。"
+    },
+    {
+      "id": "EP-PY-SPACETIME-MOVE",
+      "command": "spacetime.move",
+      "aliases": [
+        "direction.transform",
+        "spacetime.direction"
+      ],
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch",
+        "task_capability"
+      ],
+      "module_refs": [
+        "MOD-PY-SPACETIME"
+      ],
+      "source_symbol": "spacetime.move",
+      "neutral_signature": {
+        "input": "{scene:a,direction?:string|vector,steps?:integer,axis_map?:object,target_mapping?}。",
+        "output": "位移后坐标、方向向量、轴映射、来源和逐步轨迹。",
+        "error_codes": [
+          "DIRECTION_UNKNOWN",
+          "COORDINATE_OVERFLOW",
+          "DIMENSION_MISMATCH",
+          "CROSS_DIMENSION_TARGET_REQUIRED",
+          "SPEC_REQUIRED"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯计算。"
+      },
+      "status": "implemented_basic_direction",
+      "requirement_refs": [
+        "40-05",
+        "60-04",
+        "70-07"
+      ],
+      "known_limits": "自然语言方向消歧和高维方向未完整定义。"
+    },
+    {
+      "id": "EP-PY-SPACETIME-CROSS",
+      "command": "spacetime.cross_dimension",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch",
+        "task_capability"
+      ],
+      "module_refs": [
+        "MOD-PY-SPACETIME"
+      ],
+      "source_symbol": "spacetime.guard(apply_mapping=True)",
+      "neutral_signature": {
+        "input": "{a,b,target_mapping:object}；映射必须指定唯一目标项和轴，不允许隐式广播。",
+        "output": "仅指定目标项改变后的场景、映射依据、用户来源和轨迹。",
+        "error_codes": [
+          "CROSS_DIMENSION_TARGET_REQUIRED",
+          "TARGET_AMBIGUOUS",
+          "COORDINATE_DIMENSION_MISMATCH"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯计算并应用显式映射。"
+      },
+      "status": "implemented_single_target_baseline",
+      "requirement_refs": [
+        "40-04",
+        "60-04"
+      ],
+      "known_limits": "自然语言目标解析需与 reference.resolve 和人工确认组合；复杂映射仍待规范。"
+    },
+    {
+      "id": "EP-PY-SPACETIME-INTERSECT",
+      "command": "spacetime.intersect",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch",
+        "task_capability"
+      ],
+      "module_refs": [
+        "MOD-PY-SPACETIME"
+      ],
+      "source_symbol": "spacetime.intersect",
+      "neutral_signature": {
+        "input": "{a,b,target_mapping?,precision?}；A/B 需可比较的同维离散单元或已定义区域。",
+        "output": "相交判定、公共单元/区域、比较计数、来源和轨迹。",
+        "error_codes": [
+          "COORDINATE_DIMENSION_MISMATCH",
+          "CROSS_DIMENSION_TARGET_REQUIRED",
+          "SPEC_REQUIRED"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯计算。"
+      },
+      "status": "implemented_basic_intersection",
+      "requirement_refs": [
+        "40-07",
+        "60-04"
+      ],
+      "known_limits": "高维/连续区域碰撞和完整手算公式未验证，不能由离散单元外推。"
+    },
+    {
+      "id": "EP-PY-SPACETIME-PENETRATE",
+      "command": "spacetime.penetrate",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch",
+        "task_capability"
+      ],
+      "module_refs": [
+        "MOD-PY-SPACETIME"
+      ],
+      "source_symbol": "spacetime.penetrate",
+      "neutral_signature": {
+        "input": "{a,b,direction?,steps?,stop_policy?,budget?}。",
+        "output": "逐层渗透状态、停止原因、中间场景和轨迹。",
+        "error_codes": [
+          "COORDINATE_OUT_OF_BOUNDS",
+          "TASK_STEP_BUDGET_EXCEEDED",
+          "SPEC_REQUIRED"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯计算，推进次数受预算限制。"
+      },
+      "status": "implemented_basic_penetration",
+      "requirement_refs": [
+        "40-08",
+        "60-04"
+      ],
+      "known_limits": "完整渗透规则、停止条件与高维语义仍以 00-06/40 后续版本为准。"
+    },
+    {
+      "id": "EP-PY-SPACETIME-MERGE",
+      "command": "spacetime.merge",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch",
+        "task_capability"
+      ],
+      "module_refs": [
+        "MOD-PY-SPACETIME"
+      ],
+      "source_symbol": "spacetime.merge",
+      "neutral_signature": {
+        "input": "{a,b,strategy?,order?,conflict_policy?,target_mapping?}。",
+        "output": "合并场景、冲突项、采用顺序、来源和轨迹。",
+        "error_codes": [
+          "CONFLICT_POLICY_INVALID",
+          "COORDINATE_DIMENSION_MISMATCH",
+          "TARGET_AMBIGUOUS"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯计算，不合并词频记录。"
+      },
+      "status": "implemented_basic_merge",
+      "requirement_refs": [
+        "40-10",
+        "40-11",
+        "60-04"
+      ],
+      "known_limits": "复杂冲突仲裁和顺序差异的完整公式待规范。"
+    },
+    {
+      "id": "EP-PY-SPACETIME-OPERATE",
+      "command": "spacetime.operate",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-SPACETIME"
+      ],
+      "source_symbol": "spacetime.execute_operation(record=False)",
+      "neutral_signature": {
+        "input": "{operation:string,input?:object,operation_payload?:object}。",
+        "output": "指定操作的结果；默认 record=false，不自动保存轨迹。",
+        "error_codes": [
+          "COMMAND_UNKNOWN",
+          "SPEC_REQUIRED",
+          "INPUT_INVALID"
+        ],
+        "produces_effects": false,
+        "effect_description": "操作分发本身不产生持久化效果。"
+      },
+      "status": "implemented_dispatch_baseline",
+      "requirement_refs": [
+        "60-03",
+        "60-04"
+      ],
+      "known_limits": "未注册或未定义公式返回错误，不生成占位结果。"
+    },
+    {
+      "id": "EP-PY-TRAJECTORY-SAVE",
+      "command": "spacetime.trajectory.save",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-SPACETIME"
+      ],
+      "source_symbol": "spacetime.TrajectoryStore.record",
+      "neutral_signature": {
+        "input": "{trajectory_id:string,operation:string,operation_payload?:object,input?:object,state_root?}。",
+        "output": "操作 result 和已追加 event{trajectory_id,sequence,event_hash}。",
+        "error_codes": [
+          "STORAGE_IO_ERROR",
+          "INPUT_INVALID",
+          "IDEMPOTENCY_CONFLICT"
+        ],
+        "produces_effects": true,
+        "effect_description": "执行一次操作并追加轨迹事件到显式状态根。"
+      },
+      "status": "implemented_baseline",
+      "requirement_refs": [
+        "40-12",
+        "60-04"
+      ],
+      "known_limits": "轨迹增长、压缩、保留和跨版本兼容策略仍需 90-09/90-10 完善。"
+    },
+    {
+      "id": "EP-PY-TRAJECTORY-REPLAY",
+      "command": "spacetime.trajectory.replay",
+      "aliases": [
+        "spacetime.replay"
+      ],
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-SPACETIME"
+      ],
+      "source_symbol": "spacetime.TrajectoryStore.replay",
+      "neutral_signature": {
+        "input": "{trajectory_id:string,from_sequence?:integer=0,verify?:boolean=true,state_root?}。",
+        "output": "按序重放结果、最终状态、事件计数和校验结论。",
+        "error_codes": [
+          "CHECKPOINT_CORRUPT",
+          "STORAGE_READ_FAILED",
+          "SPEC_REQUIRED"
+        ],
+        "produces_effects": false,
+        "effect_description": "只读轨迹并重算，不追加新事件。"
+      },
+      "status": "implemented_basic_replay",
+      "requirement_refs": [
+        "40-12",
+        "60-04"
+      ],
+      "known_limits": "只覆盖已登记操作和版本；不确定或未定义公式不能重放为有效结论。"
+    },
+    {
+      "id": "EP-PY-CHECKPOINT-SAVE",
+      "command": "spacetime.checkpoint.save",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-SPACETIME"
+      ],
+      "source_symbol": "spacetime.TrajectoryStore.save_checkpoint",
+      "neutral_signature": {
+        "input": "{checkpoint_id:string,trajectory_id?:string,sequence?:integer,state:object,state_root?}。",
+        "output": "checkpoint 引用、序号、状态哈希和保存结果。",
+        "error_codes": [
+          "SNAPSHOT_EXISTS",
+          "STORAGE_IO_ERROR",
+          "INPUT_INVALID"
+        ],
+        "produces_effects": true,
+        "effect_description": "原子写入时空检查点。"
+      },
+      "status": "implemented_baseline",
+      "requirement_refs": [
+        "40-12",
+        "60-08",
+        "60-04"
+      ],
+      "known_limits": "完整迁移兼容矩阵和压缩策略待补。"
+    },
+    {
+      "id": "EP-PY-CHECKPOINT-RESTORE",
+      "command": "spacetime.checkpoint.restore",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-SPACETIME"
+      ],
+      "source_symbol": "spacetime.TrajectoryStore.restore_checkpoint",
+      "neutral_signature": {
+        "input": "{checkpoint_id:string,state_root?}。",
+        "output": "已校验的 checkpoint 状态、轨迹引用和序号。",
+        "error_codes": [
+          "CHECKPOINT_NOT_FOUND",
+          "CHECKPOINT_CORRUPT",
+          "KNOWLEDGE_VERSION_INCOMPATIBLE"
+        ],
+        "produces_effects": false,
+        "effect_description": "只读恢复点，不自动继续执行。"
+      },
+      "status": "implemented_baseline",
+      "requirement_refs": [
+        "40-12",
+        "60-08",
+        "60-04"
+      ],
+      "known_limits": "跨版本恢复需显式迁移或匹配版本，不能覆盖原检查点。"
+    },
+    {
+      "id": "EP-PY-QUEUE-SUBMIT",
+      "command": "queue.submit",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-TASK"
+      ],
+      "source_symbol": "TaskEngine.queue_submit",
+      "neutral_signature": {
+        "input": "{queue?:'message_queue'|'execution_queue',message?:object,message_type?,idempotency_key?,priority?,payload?,state_root?}。",
+        "output": "message_id、sequence、queue、重复标志和路由类别。",
+        "error_codes": [
+          "IDEMPOTENCY_CONFLICT",
+          "MESSAGE_NOT_FOUND",
+          "STORAGE_IO_ERROR"
+        ],
+        "produces_effects": true,
+        "effect_description": "向显式队列追加消息及提交审计。"
+      },
+      "status": "implemented_baseline",
+      "requirement_refs": [
+        "50-01",
+        "60-04"
+      ],
+      "known_limits": "优先级、租约和多写入方参数需按版本化配置固定。"
+    },
+    {
+      "id": "EP-PY-QUEUE-CLAIM",
+      "command": "queue.claim",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-TASK"
+      ],
+      "source_symbol": "TaskEngine.queue_claim",
+      "neutral_signature": {
+        "input": "{queue?,worker?:string,limit?:integer,lease_seconds?:integer,now?:integer,state_root?}；now 为注入逻辑时间。",
+        "output": "messages 数组、lease_token、attempt、逻辑时间和队列计数。",
+        "error_codes": [
+          "INPUT_INVALID",
+          "STORAGE_IO_ERROR"
+        ],
+        "produces_effects": true,
+        "effect_description": "写入领取/租约状态，不执行消息。"
+      },
+      "status": "implemented_baseline",
+      "requirement_refs": [
+        "50-01",
+        "50-23",
+        "60-04"
+      ],
+      "known_limits": "不读取系统时钟；调用方必须提供一致逻辑时间。"
+    },
+    {
+      "id": "EP-PY-QUEUE-ACK",
+      "command": "queue.ack",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-TASK"
+      ],
+      "source_symbol": "TaskEngine.queue_ack",
+      "neutral_signature": {
+        "input": "{queue?,message_id:string,lease_token?:string,receipt?:object,state_root?}。",
+        "output": "确认结果、duplicate 标志、消息状态和当前队列计数。",
+        "error_codes": [
+          "MESSAGE_NOT_FOUND",
+          "IDEMPOTENCY_CONFLICT",
+          "TASK_STATE_TRANSITION_INVALID"
+        ],
+        "produces_effects": true,
+        "effect_description": "确认消息并保存回执；重复确认不重复推进。"
+      },
+      "status": "implemented_baseline",
+      "requirement_refs": [
+        "50-01",
+        "60-06",
+        "60-04"
+      ],
+      "known_limits": "回执与任务结果提交的崩溃一致性需结合 task.receipt 和提交日志。"
+    },
+    {
+      "id": "EP-PY-QUEUE-RECOVER",
+      "command": "queue.recover",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-TASK"
+      ],
+      "source_symbol": "TaskEngine.queue_recover",
+      "neutral_signature": {
+        "input": "{queue?,now?:integer,message_ids?:array[string],reason?:string,state_root?}。",
+        "output": "恢复消息数、各 message_id 的新 attempt/lease 状态和原因。",
+        "error_codes": [
+          "MESSAGE_NOT_FOUND",
+          "STORAGE_IO_ERROR"
+        ],
+        "produces_effects": true,
+        "effect_description": "回收过期租约并使消息可重新领取。"
+      },
+      "status": "implemented_baseline",
+      "requirement_refs": [
+        "50-23",
+        "60-04"
+      ],
+      "known_limits": "恢复次数和退避完整策略仍需版本化预算。"
+    },
+    {
+      "id": "EP-PY-QUEUE-VIEW",
+      "command": "queue.view",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-TASK"
+      ],
+      "source_symbol": "TaskEngine.queue_view",
+      "neutral_signature": {
+        "input": "{queue?,state_root?}。",
+        "output": "ready/in_flight/acked 等计数和当前消息视图。",
+        "error_codes": [
+          "STORAGE_READ_FAILED",
+          "INPUT_INVALID"
+        ],
+        "produces_effects": false,
+        "effect_description": "只读投影。"
+      },
+      "status": "implemented_baseline",
+      "requirement_refs": [
+        "50-01",
+        "60-04"
+      ],
+      "known_limits": "视图不替代任务权威记录。"
+    },
+    {
+      "id": "EP-PY-TASK-SUBMIT",
+      "command": "task.submit",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch",
+        "task_capability"
+      ],
+      "module_refs": [
+        "MOD-PY-TASK"
+      ],
+      "source_symbol": "TaskEngine.submit_task",
+      "neutral_signature": {
+        "input": "{task?:object,capability?:string,input?:object,payload?:object,task_id?,root_task_id?,parent_task_id?,step_id?,idempotency_key?,budget?,auto_execute?,state_root?}。",
+        "output": "task_id、状态、capability、预算、pending_effects、幂等 duplicate 标志和任务视图。",
+        "error_codes": [
+          "IDEMPOTENCY_CONFLICT",
+          "TASK_BUDGET_EXHAUSTED",
+          "SECRET_FIELD_FORBIDDEN",
+          "INPUT_INVALID"
+        ],
+        "produces_effects": true,
+        "effect_description": "创建任务、消息、提交审计和初始状态，不调用外部模型。"
+      },
+      "status": "implemented_baseline",
+      "requirement_refs": [
+        "00-08",
+        "50-01",
+        "60-04"
+      ],
+      "known_limits": "完整 DAG/条件步骤模型和全部命令事件仍待 50-01/50-23。"
+    },
+    {
+      "id": "EP-PY-TASK-GET",
+      "command": "task.get",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-TASK"
+      ],
+      "source_symbol": "TaskEngine.get_task",
+      "neutral_signature": {
+        "input": "{task_id:string,state_root?}。",
+        "output": "权威任务记录，包含状态、输入、结果、错误、计数、待决效果和记忆引用。",
+        "error_codes": [
+          "TASK_NOT_FOUND",
+          "STORAGE_READ_FAILED"
+        ],
+        "produces_effects": false,
+        "effect_description": "只读。"
+      },
+      "status": "implemented_baseline",
+      "requirement_refs": [
+        "00-08",
+        "60-04"
+      ],
+      "known_limits": "大输入/结果可通过引用扩展，当前完整任务 JSON 可能较大。"
+    },
+    {
+      "id": "EP-PY-TASK-EXECUTE",
+      "command": "task.execute",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-TASK",
+        "MOD-PY-SEGMENTATION",
+        "MOD-PY-SPACETIME"
+      ],
+      "source_symbol": "TaskEngine.execute_task",
+      "neutral_signature": {
+        "input": "{task_id:string,state_root?}；任务能力决定具体输入。",
+        "output": "执行后的任务视图、结果/错误、pending_effects 和 memory_refs。",
+        "error_codes": [
+          "TASK_STATE_TRANSITION_INVALID",
+          "TASK_STEP_BUDGET_EXCEEDED",
+          "KNOWLEDGE_REQUIRED",
+          "EXTERNAL_EFFECT_LIMIT"
+        ],
+        "produces_effects": true,
+        "effect_description": "推进状态、追加结果记忆并在需要时生成补数/外部/人工效果。"
+      },
+      "status": "implemented_local_and_waiting_baseline",
+      "requirement_refs": [
+        "50-01",
+        "50-24",
+        "60-04"
+      ],
+      "known_limits": "未本地实现的能力进入等待外部，不代表宿主已能执行该能力。"
+    },
+    {
+      "id": "EP-PY-TASK-RECEIPT",
+      "command": "task.receipt",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-TASK"
+      ],
+      "source_symbol": "TaskEngine.receipt",
+      "neutral_signature": {
+        "input": "{receipt?:object,task_id:string,receipt_id:string,effect_id?:string,step_id?:string,status:string,result?,payload?,knowledge_records?,input_patch?,state_root?}。",
+        "output": "applied、duplicate、late、任务状态、结果/错误和新 memory_refs。",
+        "error_codes": [
+          "EFFECT_UNKNOWN",
+          "EFFECT_RESULT_UNKNOWN",
+          "IDEMPOTENCY_CONFLICT",
+          "KNOWLEDGE_RECORDS_INVALID",
+          "TASK_STATE_TRANSITION_INVALID"
+        ],
+        "produces_effects": true,
+        "effect_description": "消费宿主回执、追加结果/审计并可能重新排队原步骤。"
+      },
+      "status": "implemented_idempotent_current_late_receipt_baseline",
+      "requirement_refs": [
+        "00-09",
+        "60-06",
+        "60-04"
+      ],
+      "known_limits": "真实外部效果的未知结果查询和取消需宿主适配器配合。"
+    },
+    {
+      "id": "EP-PY-TASK-SNAPSHOT",
+      "command": "task.snapshot",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-TASK"
+      ],
+      "source_symbol": "TaskEngine.save_snapshot",
+      "neutral_signature": {
+        "input": "{snapshot?:object,task_id:string,snapshot_id:string,checkpoint_ref?,state_root?}。",
+        "output": "snapshot_id、task_id、队列位置、pending effects、状态哈希和保存确认。",
+        "error_codes": [
+          "SNAPSHOT_EXISTS",
+          "STORAGE_IO_ERROR",
+          "TASK_NOT_FOUND"
+        ],
+        "produces_effects": true,
+        "effect_description": "保存任务、队列和待决效果快照。"
+      },
+      "status": "implemented_baseline",
+      "requirement_refs": [
+        "20-13",
+        "60-08",
+        "60-04"
+      ],
+      "known_limits": "快照保留、压缩和跨版本迁移矩阵待完善。"
+    },
+    {
+      "id": "EP-PY-TASK-RESTORE",
+      "command": "task.restore",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-TASK"
+      ],
+      "source_symbol": "TaskEngine.restore_snapshot",
+      "neutral_signature": {
+        "input": "{snapshot?:object,snapshot_id:string,state_root?}。",
+        "output": "restored、task_id、state、queue_positions、pending_effects 和 memory_refs。",
+        "error_codes": [
+          "SNAPSHOT_NOT_FOUND",
+          "CHECKPOINT_CORRUPT",
+          "KNOWLEDGE_VERSION_INCOMPATIBLE"
+        ],
+        "produces_effects": true,
+        "effect_description": "恢复任务与队列状态；恢复前应校验版本，不重放已完成外部副作用。"
+      },
+      "status": "implemented_baseline",
+      "requirement_refs": [
+        "20-13",
+        "60-08",
+        "60-04",
+        "90-10"
+      ],
+      "known_limits": "旧快照不能默认视为兼容；需显式迁移或拒绝。"
+    },
+    {
+      "id": "EP-PY-TASK-CORRECT",
+      "command": "task.correct",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-TASK"
+      ],
+      "source_symbol": "TaskEngine.correct",
+      "neutral_signature": {
+        "input": "{correction?:object,task_id:string,problem_key:string,error?:object,correction?:object,input_patch?:object,state_root?}。",
+        "output": "attempt、problem_key、新任务状态、重算步骤和记忆关联。",
+        "error_codes": [
+          "CORRECTION_LIMIT",
+          "TASK_CORRECTION_BUDGET_EXCEEDED",
+          "TASK_STATE_TRANSITION_INVALID",
+          "RECOMPUTE_BUDGET_EXCEEDED"
+        ],
+        "produces_effects": true,
+        "effect_description": "保存修正审计、重开失败步骤并重新排队；同一问题最多三次。"
+      },
+      "status": "implemented_three_attempt_baseline",
+      "requirement_refs": [
+        "50-24",
+        "50-25",
+        "60-04"
+      ],
+      "known_limits": "problem_key 规范化、无改善阈值和总预算仍需细化。"
+    },
+    {
+      "id": "EP-PY-TASK-VIEW",
+      "command": "task.view",
+      "aliases": [
+        "view.task"
+      ],
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-ADAPTERS",
+        "MOD-PY-TASK"
+      ],
+      "source_symbol": "adapters.task_view",
+      "neutral_signature": {
+        "input": "{task_id?:string,task?:object,state_root?}；提供 task 时不读取存储。",
+        "output": "面向宿主的状态、等待原因、结果/错误、可执行命令、效果和事件投影。",
+        "error_codes": [
+          "TASK_NOT_FOUND",
+          "INPUT_INVALID"
+        ],
+        "produces_effects": false,
+        "effect_description": "只读投影，不改变任务状态。"
+      },
+      "status": "implemented_baseline",
+      "requirement_refs": [
+        "60-04",
+        "E2E-11"
+      ],
+      "known_limits": "可执行命令是视图建议，实际命令仍需重新授权和校验。"
+    },
+    {
+      "id": "EP-PY-WORKER",
+      "command": "worker",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-TASK"
+      ],
+      "source_symbol": "TaskEngine.worker_run_once/worker_drain",
+      "neutral_signature": {
+        "input": "{mode?:'drain'|'run_once',queue?:'message_queue'|'execution_queue',worker?,now?,lease_seconds?,limit?,max_messages?,state_root?}。",
+        "output": "处理消息数、成功/等待/失败计数、任务结果和停止原因。",
+        "error_codes": [
+          "TASK_STEP_BUDGET_EXCEEDED",
+          "EXTERNAL_EFFECT_LIMIT",
+          "STORAGE_IO_ERROR",
+          "INPUT_INVALID"
+        ],
+        "produces_effects": true,
+        "effect_description": "领取并执行消息、推进任务和写入记忆；不是常驻网络服务。"
+      },
+      "status": "implemented_bounded_batch_worker",
+      "requirement_refs": [
+        "50-23",
+        "60-04"
+      ],
+      "known_limits": "max_messages 必须有界；不提供后台进程、HTTP 或真实外部适配器。"
+    },
+    {
+      "id": "EP-PY-MULTIMODAL-MAP",
+      "command": "multimodal.map",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch",
+        "task_capability"
+      ],
+      "module_refs": [
+        "MOD-PY-ADAPTERS"
+      ],
+      "source_symbol": "adapters.multimodal_map",
+      "neutral_signature": {
+        "input": "{modality:'text'|'image'|'audio'|'video',source_ref?,time?,space?,samples?/regions?/frames?,sample_rate?,axes?,encoding?,checksum?}；媒体必须已解码。",
+        "output": "units、coordinates、coordinate_records、cells、scene、来源、固定六元素状态和 mapping_status。",
+        "error_codes": [
+          "ENCODED_MEDIA_UNSUPPORTED",
+          "SAMPLE_RATE_INVALID",
+          "SHAPE_INCOMPATIBLE",
+          "COORDINATE_OUT_OF_BOUNDS",
+          "DIMENSION_MISSING"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯确定性映射，不解码媒体、不调用识别模型。"
+      },
+      "status": "implemented_decoded_input_basic_coordinates_v2",
+      "requirement_refs": [
+        "70-01",
+        "70-07",
+        "60-04"
+      ],
+      "known_limits": "语义映射、物理时长、运动推断和高维方向/碰撞未定义。"
+    },
+    {
+      "id": "EP-PY-REFERENCE-RESOLVE",
+      "command": "reference.resolve",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-ADAPTERS"
+      ],
+      "source_symbol": "adapters.resolve_references",
+      "neutral_signature": {
+        "input": "{text?:string,original_text?:string,mentions?:array,context?:object,context_refs?:array,memory_refs?:array,records?:array}。",
+        "output": "每个提及的原话区间、角色、record/version/target、candidate_refs、must_clarify、question 和 executable。",
+        "error_codes": [
+          "TARGET_AMBIGUOUS",
+          "TARGET_NOT_FOUND",
+          "CANDIDATE_REF_INVALID",
+          "SPAN_INVALID"
+        ],
+        "produces_effects": false,
+        "effect_description": "只解析显式上下文，不读取或发明未提供的记忆，不执行目标操作。"
+      },
+      "status": "implemented_basic_ordinal_recent_clarification",
+      "requirement_refs": [
+        "25-10",
+        "60-04",
+        "E2E-17"
+      ],
+      "known_limits": "自然语言理解规则有限；多候选必须澄清，复杂指代和语义目标仍待规范。"
+    },
+    {
+      "id": "EP-PY-SHIFT-ORGANIZE",
+      "command": "shift.organize",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-ADAPTERS"
+      ],
+      "source_symbol": "adapters.organize_shift",
+      "neutral_signature": {
+        "input": "{values:array,base?,shift?,original_refs?,mode?:'lossless'|'approximate'}；base 不得大于任一值。",
+        "output": "base/shift/width/mask、stored/remainders、original_values/original_refs、approximate_storage、precision_warning 和 restored。",
+        "error_codes": [
+          "SHIFT_MODE_INVALID",
+          "SHIFT_BASE_INVALID",
+          "SHIFT_LOSSLESS_VIOLATION",
+          "INPUT_INVALID"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯计算，不覆盖原值。"
+      },
+      "status": "implemented_baseline",
+      "requirement_refs": [
+        "20-19",
+        "60-04"
+      ],
+      "known_limits": "跨语言位宽、掩码和误差容限需进一步固定。"
+    },
+    {
+      "id": "EP-PY-SHIFT-RESTORE",
+      "command": "shift.restore",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-ADAPTERS"
+      ],
+      "source_symbol": "adapters.restore_shift",
+      "neutral_signature": {
+        "input": "shift.organize 的输出或包含 base/shift/width/mask/original_ref 的对象。",
+        "output": "恢复值、是否精确恢复、近似/溢出标记和原始引用。",
+        "error_codes": [
+          "SHIFT_REMAINDER_LENGTH",
+          "SHIFT_LOSSLESS_VIOLATION",
+          "INPUT_INVALID"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯计算。"
+      },
+      "status": "implemented_baseline",
+      "requirement_refs": [
+        "20-19",
+        "60-04"
+      ],
+      "known_limits": "近似整理只能按显式误差标记恢复，不得声称无损。"
+    },
+    {
+      "id": "EP-PY-TEST-VECTORS",
+      "command": "test.vectors",
+      "aliases": [
+        "test.run",
+        "test.vector"
+      ],
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-CLI"
+      ],
+      "source_symbol": "cli.run_vectors",
+      "neutral_signature": {
+        "input": "{cases?:array[≤1000],state_root?}；缺省运行内置确定性向量。每项含 name、command、payload 和 expect/expect_error。",
+        "output": "runner、total/passed/failed/ok、逐用例错误码/实际差异和 scope。",
+        "error_codes": [
+          "TEST_SUITE_INVALID",
+          "COMMAND_UNKNOWN"
+        ],
+        "produces_effects": false,
+        "effect_description": "在当前进程执行向量；若用例包含写命令且提供状态根，可能产生相应存储效果，测试应使用临时根。"
+      },
+      "status": "implemented_vector_runner",
+      "requirement_refs": [
+        "10-10",
+        "60-04",
+        "90-12"
+      ],
+      "known_limits": "只报告实际执行向量，不代表 154 个父任务或跨语言完整一致性。"
+    },
+    {
+      "id": "EP-PY-LOGIC-REGISTER",
+      "command": "logic.register",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch",
+        "python_api"
+      ],
+      "module_refs": [
+        "MOD-PY-LOGIC"
+      ],
+      "source_symbol": "LogicRegistry.register/register_logic via cli.dispatch",
+      "neutral_signature": {
+        "input": "logic_id、version、显式 source/path、runtime、entrypoint、dependencies、permissions、root 等注册字段。",
+        "output": "已注册逻辑记录、sha256、版本、依赖/权限检查结果和来源坐标。",
+        "error_codes": [
+          "SOURCE_INVALID",
+          "POLICY_INVALID",
+          "SECRET_FIELD_FORBIDDEN",
+          "RECORD_HASH_MISMATCH",
+          "RECORD_NOT_FOUND"
+        ],
+        "produces_effects": true,
+        "effect_description": "写入逻辑注册表和原始来源记录；不导入、不执行代码。"
+      },
+      "status": "implemented_python_cli_dispatch_and_api",
+      "requirement_refs": [
+        "25-07",
+        "60-04"
+      ],
+      "known_limits": "注册表不是沙箱；调用方必须提供受信 root 并由宿主隔离不可信代码。"
+    },
+    {
+      "id": "EP-PY-LOGIC-INVOKE",
+      "command": "logic.invoke",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch",
+        "python_api"
+      ],
+      "module_refs": [
+        "MOD-PY-LOGIC"
+      ],
+      "source_symbol": "LogicRegistry.invoke/invoke_logic via cli.dispatch",
+      "neutral_signature": {
+        "input": "{logic_id,version,entrypoint_input,root,permissions?} 及已注册函数所需上下文。",
+        "output": "受控函数返回值、逻辑版本/哈希和调用元数据。",
+        "error_codes": [
+          "RECORD_NOT_FOUND",
+          "RECORD_HASH_MISMATCH",
+          "POLICY_INVALID",
+          "SECRET_FIELD_FORBIDDEN",
+          "TASK_EXECUTION_FAILED"
+        ],
+        "produces_effects": true,
+        "effect_description": "加载并调用显式可信代码；可能按被调用函数产生效果，宿主负责资源隔离。"
+      },
+      "status": "implemented_python_cli_dispatch_and_api_explicit_trusted_load_only",
+      "requirement_refs": [
+        "25-07",
+        "60-04"
+      ],
+      "known_limits": "不提供网络、秘密或沙箱保证；不是任意表达式入口。"
+    },
+    {
+      "id": "EP-PY-LOGIC-LOAD",
+      "command": "logic.load",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_api"
+      ],
+      "module_refs": [
+        "MOD-PY-LOGIC"
+      ],
+      "source_symbol": "logic_registry.load_logic",
+      "neutral_signature": {
+        "input": "logic_id:string、version:string、root:显式注册表根及加载选项。",
+        "output": "已加载入口、版本、哈希、权限和 sandbox_enforced=false 等元数据。",
+        "error_codes": [
+          "RECORD_NOT_FOUND",
+          "RECORD_HASH_MISMATCH",
+          "SOURCE_INVALID",
+          "PATH_POLICY_INVALID"
+        ],
+        "produces_effects": true,
+        "effect_description": "可能导入已校验代码到临时模块；不自动调用。"
+      },
+      "status": "implemented_python_api_not_sandboxed",
+      "contract_status": "registered_python_api_not_cli_dispatch",
+      "dispatch_status": "direct_python_function_only",
+      "runtime_wiring_note": "exposed_via=python_api；未出现在 cli.ALL_COMMANDS。保留 API 与命令事件目录行不代表存在同名 CLI 分发分支。",
+      "requirement_refs": [
+        "25-07",
+        "60-04"
+      ],
+      "known_limits": "加载本身仍有代码执行风险，只能用于通过审查的可信版本。"
+    },
+    {
+      "id": "EP-PY-LOGIC-VERIFY",
+      "command": "logic.verify",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch",
+        "python_api"
+      ],
+      "module_refs": [
+        "MOD-PY-LOGIC"
+      ],
+      "source_symbol": "LogicRegistry.verify/verify_logic via cli.dispatch",
+      "neutral_signature": {
+        "input": "logic_id:string、version:string、root:显式注册表根。",
+        "output": "源码哈希、AST 依赖、入口、权限和注册记录一致性校验结果。",
+        "error_codes": [
+          "RECORD_NOT_FOUND",
+          "RECORD_HASH_MISMATCH",
+          "POLICY_INVALID",
+          "SOURCE_INVALID"
+        ],
+        "produces_effects": false,
+        "effect_description": "只读注册记录和显式源码，不导入代码。"
+      },
+      "status": "implemented_python_cli_dispatch_and_api",
+      "requirement_refs": [
+        "25-07",
+        "60-04",
+        "90-10"
+      ],
+      "known_limits": "静态依赖检查不能证明代码没有所有恶意行为或资源耗尽。"
+    },
+    {
+      "id": "EP-PY-CONFIG-NORMALIZE",
+      "command": "config.normalize",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-VALIDATION",
+        "MOD-PY-CLI"
+      ],
+      "source_symbol": "validation.normalize_config via cli.dispatch",
+      "neutral_signature": {
+        "input": "{config?:object,value?:object,configuration?:object}；三者均缺省时直接读取 payload 的扁平字段；不读取环境变量。",
+        "output": "补全默认值并规范化的配置对象、规范字段名、保留或丢弃未知字段策略及确定性键顺序。",
+        "error_codes": [
+          "OBJECT_INVALID",
+          "CONFIG_KEY_INVALID",
+          "CONFIG_UNKNOWN_POLICY_INVALID",
+          "FIELD_UNKNOWN",
+          "CONFIG_ALIAS_CONFLICT",
+          "CONFIG_RETRY_RANGE_INVALID",
+          "SECRET_FIELD_FORBIDDEN",
+          "TYPE_MISMATCH",
+          "MINIMUM",
+          "MAXIMUM"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯校验、别名归一化和默认值计算，不写配置文件或环境。"
+      },
+      "status": "implemented_flat_config_baseline",
+      "requirement_refs": [
+        "00-04",
+        "60-04"
+      ],
+      "known_limits": "仅覆盖已登记的扁平配置字段和旧别名；不等同所有子系统配置均已接入，也不证明跨语言默认值、别名和范围完全一致。"
+    },
+    {
+      "id": "EP-PY-CONFIG-VALIDATE",
+      "command": "config.validate",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-VALIDATION",
+        "MOD-PY-CLI"
+      ],
+      "source_symbol": "validation.validate/validate_named via cli.dispatch",
+      "neutral_signature": {
+        "input": "{config?:object,value?:object,configuration?:object,instance?:object,schema_name?:string='config',schema?:string|object,max_errors?:integer,max_depth?:integer,allow_additional?:boolean}；未提供配置对象时从 payload 提取其余字段。",
+        "output": "ValidationReport.as_dict，含 valid、ok、errors 和 error_count；每个问题有 code/path/message/schema_path。",
+        "error_codes": [
+          "SCHEMA_NOT_FOUND",
+          "SCHEMA_INVALID",
+          "SCHEMA_KEYWORD_UNSUPPORTED",
+          "VALIDATION_LIMIT_INVALID",
+          "JSON_DEPTH_LIMIT",
+          "TYPE_MISMATCH",
+          "ADDITIONAL_PROPERTY",
+          "MINIMUM",
+          "MAXIMUM",
+          "MIN_LENGTH",
+          "MAX_LENGTH"
+        ],
+        "produces_effects": false,
+        "effect_description": "只读本地 Schema 并校验给定对象，不写业务记录；校验失败通常作为报告返回，选项或 Schema 加载错误才抛出稳定错误。"
+      },
+      "status": "implemented_supported_schema_subset",
+      "requirement_refs": [
+        "00-04",
+        "10-09",
+        "60-04"
+      ],
+      "known_limits": "默认 Schema 校验不执行 normalize_config 的全部别名冲突、秘密字段递归和重试区间语义；仅支持已登记的 JSON Schema 关键字子集，不是完整 JSON Schema 实现。"
+    },
+    {
+      "id": "EP-PY-STORAGE-COMPACT",
+      "command": "storage.compact",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-STORAGE",
+        "MOD-PY-CLI"
+      ],
+      "source_symbol": "storage.RecordStore.compact",
+      "neutral_signature": {
+        "input": "{category:'knowledge'|'rule'|'logic'|'memory',state_root?,storage_root?,root?,storage?:{root}}。",
+        "output": "category、generation、manifest、compacted_file、compacted_records、default_keys、source_records、corrupt_records、changed、idempotent 和 originals_retained=true。",
+        "error_codes": [
+          "STORAGE_CATEGORY_INVALID",
+          "INDEX_SOURCE_CHANGED",
+          "INDEX_REBUILD_FAILED",
+          "STORAGE_IO_ERROR"
+        ],
+        "produces_effects": true,
+        "effect_description": "生成并原子提交逻辑紧凑代，重建派生索引；原始 main/inc JSONL 不替换、不删除，历史仍从原始源读取。"
+      },
+      "status": "implemented_lossless_logical_compaction_single_host",
+      "requirement_refs": [
+        "20-11",
+        "20-12",
+        "60-04"
+      ],
+      "known_limits": "只为具有 logical_key 且默认生效的记录选择胜者；无 logical_key、不可解析或非默认记录仍留在原始源和历史视图。未实现物理删除、过期清理、复杂冲突仲裁或多写入方协调，完整崩溃故障矩阵尚未验收。"
+    },
+    {
+      "id": "EP-PY-STORAGE-COMPACTION-STATUS",
+      "command": "storage.compaction_status",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-STORAGE",
+        "MOD-PY-CLI"
+      ],
+      "source_symbol": "storage.RecordStore.compaction_status",
+      "neutral_signature": {
+        "input": "{category:'knowledge'|'rule'|'logic'|'memory',state_root?}。",
+        "output": "category、manifest_exists、manifest_valid、active、generation 和 fallback；无有效代时 fallback=original_sources。",
+        "error_codes": [
+          "STORAGE_CATEGORY_INVALID"
+        ],
+        "produces_effects": false,
+        "effect_description": "只读清单并校验其完整性、来源身份和紧凑数据哈希，不执行压缩、修复或索引重建。"
+      },
+      "status": "implemented_compaction_status_baseline",
+      "requirement_refs": [
+        "20-07",
+        "20-11",
+        "60-04"
+      ],
+      "known_limits": "只报告当前清单是否存在并通过实现中的完整性检查；失效或损坏清单表现为 inactive 并回退原始源，不提供自动修复或损坏原因分类。"
+    },
+    {
+      "id": "EP-PY-STORAGE-SNAPSHOT-EXPORT",
+      "command": "storage.snapshot_export",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-STORAGE",
+        "MOD-PY-CLI"
+      ],
+      "source_symbol": "storage.RecordStore.export_snapshot",
+      "neutral_signature": {
+        "input": "{destination:string,category?:string,state_root?}；destination 也可用 destination_path/output/snapshot_path/path，必须是目录。",
+        "output": "manifest=snapshot.manifest.json、destination、categories、file_count、bytes、complete=true 和 originals_retained=true。",
+        "error_codes": [
+          "STORAGE_CATEGORY_INVALID",
+          "STORAGE_ROOT_INVALID",
+          "STORAGE_IO_ERROR",
+          "CHECKPOINT_CORRUPT"
+        ],
+        "produces_effects": true,
+        "effect_description": "把选定类别的原始 main/inc 字节、有效紧凑代及清单复制到目标目录；不删除源文件，清单最后原子发布。"
+      },
+      "status": "implemented_single_host_logical_snapshot_export",
+      "requirement_refs": [
+        "20-12",
+        "20-14",
+        "60-04"
+      ],
+      "known_limits": "未指定 category 时导出全部四类；目标中的无关文件不删除。它是单主机逻辑快照，不提供在线多写入方一致性、实时复制、去重压缩或跨版本迁移保证。"
+    },
+    {
+      "id": "EP-PY-STORAGE-SNAPSHOT-VERIFY",
+      "command": "storage.snapshot_verify",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-STORAGE",
+        "MOD-PY-CLI"
+      ],
+      "source_symbol": "storage.RecordStore.verify_snapshot",
+      "neutral_signature": {
+        "input": "{source:string}；source/source_path/snapshot_path/path 可为快照目录或清单文件。",
+        "output": "valid=true、schema_version、snapshot_version、categories、file_count、bytes 和 manifest_sha256。",
+        "error_codes": [
+          "CHECKPOINT_CORRUPT",
+          "CHECKPOINT_NOT_FOUND",
+          "RECORD_HASH_MISMATCH",
+          "KNOWLEDGE_VERSION_INCOMPATIBLE"
+        ],
+        "produces_effects": false,
+        "effect_description": "只读认证清单、版本、成员路径、文件大小和 SHA-256，不导入文件或修改目标存储。"
+      },
+      "status": "implemented_snapshot_integrity_verification",
+      "requirement_refs": [
+        "20-14",
+        "60-04"
+      ],
+      "known_limits": "校验通过不等于逐条业务记录有效、索引内容正确或可在所有历史版本恢复；不验证未列入清单的额外文件，也不执行跨版本数据迁移。"
+    },
+    {
+      "id": "EP-PY-STORAGE-SNAPSHOT-IMPORT",
+      "command": "storage.snapshot_import",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-STORAGE",
+        "MOD-PY-CLI"
+      ],
+      "source_symbol": "storage.RecordStore.import_snapshot",
+      "neutral_signature": {
+        "input": "{source:string,destination?:string,overwrite?:boolean=false,activate?:boolean=true,state_root?}；destination 缺省为状态根，source 与 destination 不得相同。",
+        "output": "imported/restored=true、root、source、overwrite 和 activate。",
+        "error_codes": [
+          "CHECKPOINT_CORRUPT",
+          "CHECKPOINT_NOT_FOUND",
+          "RECORD_HASH_MISMATCH",
+          "KNOWLEDGE_VERSION_INCOMPATIBLE",
+          "SNAPSHOT_EXISTS",
+          "STORAGE_ROOT_INVALID",
+          "STORAGE_IO_ERROR",
+          "INDEX_REBUILD_FAILED"
+        ],
+        "produces_effects": true,
+        "effect_description": "先验证快照，再复制成员到目标、按类别移走旧文件并重建索引；overwrite 时旧成员移入目标内备份目录，activate=false 时不安装紧凑代。"
+      },
+      "status": "implemented_snapshot_restore_baseline",
+      "requirement_refs": [
+        "20-12",
+        "20-14",
+        "60-04"
+      ],
+      "known_limits": "overwrite=false 只允许不存在或为空的目标；恢复只精确替换快照选定类别，未选类别不动。复制或校验失败会尝试回滚已替换成员，成功后的非空备份目录不自动清理；不提供跨版本迁移或多写入方部署协调。"
+    },
+    {
+      "id": "EP-PY-PREPARATION-PLAN",
+      "command": "preparation.plan",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-CLI",
+        "MOD-PY-STORAGE"
+      ],
+      "source_symbol": "preparation.build_collection_plan via cli.dispatch",
+      "neutral_signature": {
+        "input": "{capability?:string,operation?:string,command?:object,requirements?:array|object,extra_requirements?:array,versions?:object,version_pins?:object,policy?:object,steps?:array}；capability 可放在 command 或其 payload 中。",
+        "output": "capability、有序 steps、合并后的 requirements、版本固定、策略和 plan_sha256 等收集计划。",
+        "error_codes": [
+          "FIELD_REQUIRED",
+          "OPERATION_UNKNOWN",
+          "FIELD_TYPE_INVALID",
+          "OBJECT_INVALID",
+          "CONFLICT_POLICY_INVALID"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯计算需求清单、步骤依赖和显式版本固定，不读取记录、不执行规则或能力。"
+      },
+      "status": "implemented_two_capability_collection_plan",
+      "requirement_refs": [
+        "25-01",
+        "60-04"
+      ],
+      "known_limits": "当前只内置 segment 与 spacetime.add 两类能力及其部分别名，其他 capability 返回 OPERATION_UNKNOWN；计划生成成功不代表数据已收集、规则兼容、就绪检查通过或允许执行。"
+    },
+    {
+      "id": "EP-PY-PREPARATION-PREPARE",
+      "command": "preparation.prepare",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-CLI",
+        "MOD-PY-STORAGE"
+      ],
+      "source_symbol": "preparation.prepare_execution via cli.dispatch",
+      "neutral_signature": {
+        "input": "{capability?:string,command?:object,input?:any,records?:object,requirements?,extra_requirements?,slots?,rule_set?,rules?,explicit_refs?,allow_nondefault?:boolean=false,versions?,policy?,knowledge_versions?,capability_available?:boolean=true,user_required?:boolean=false,supplement_attempts?:integer,max_supplements?:integer=3,budget_exhausted?:boolean,strict_slots?:boolean=false,state_root?}。",
+        "output": "schema_version、capability、plan、collection、slots、rules、readiness、actual versions 和 execution_allowed。",
+        "error_codes": [
+          "FIELD_REQUIRED",
+          "OPERATION_UNKNOWN",
+          "FIELD_TYPE_INVALID",
+          "OBJECT_INVALID",
+          "CONFLICT_POLICY_INVALID",
+          "RULE_SET_INVALID",
+          "KNOWLEDGE_VERSION_INCOMPATIBLE",
+          "STORAGE_READ_FAILED",
+          "INDEX_REBUILD_FAILED"
+        ],
+        "produces_effects": false,
+        "effect_description": "计算收集、槽位填充、规则整理和就绪结论，不自动补数或执行目标能力；仅在提供显式存储时读取记录，索引不可用可能触发既有派生索引修复。"
+      },
+      "status": "implemented_segment_and_spacetime_add_preparation",
+      "requirement_refs": [
+        "25-02",
+        "25-03",
+        "25-04",
+        "25-06",
+        "30-16",
+        "60-04"
+      ],
+      "known_limits": "仅支持上述两类内置计划；缺失、不可读或版本不符的数据主要进入 readiness issues，而非一律抛错。并非全部知识类型、任意 JSON 树映射、全部规则操作符和所有能力的准备流程均已完成，strict_slots 只改变部分槽位行为。"
+    },
+    {
+      "id": "EP-PY-PREPARATION-CONTEXT",
+      "command": "preparation.context",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-CLI"
+      ],
+      "source_symbol": "preparation.create_run_context/verify_run_context/refresh_run_context/supplement_context/recomputation_plan via cli.dispatch",
+      "neutral_signature": {
+        "input": "{action?:'create'|'freeze'|'verify'|'validate'|'refresh'|'supplement'|'recomputation_plan'|'recompute',prepared?:object,preparation?:object,context?:object,old_context?:object,new_prepared?:object,run_id?,task_id?,step_id?,checkpoint?,completed_steps?,completed_results?,input_ref?,changes?}；缺省 action 根据输入推断。",
+        "output": "create 返回 context_id/context_version、冻结 versions、binding_sha256、步骤和完成结果；verify 返回 valid；refresh/supplement 返回父版本、变更集、受影响/失效/待重算步骤和 resume_from；recomputation_plan 返回影响子集。",
+        "error_codes": [
+          "OPERATION_UNKNOWN",
+          "FIELD_REQUIRED",
+          "FIELD_TYPE_INVALID",
+          "OBJECT_INVALID",
+          "RECORD_HASH_MISMATCH"
+        ],
+        "produces_effects": false,
+        "effect_description": "在调用方提供的 JSON 上创建、校验或派生上下文版本，不写存储、不修改旧上下文，也不实际执行重算。"
+      },
+      "status": "implemented_frozen_context_and_impact_baseline",
+      "requirement_refs": [
+        "25-05",
+        "60-04"
+      ],
+      "known_limits": "上下文不会由该命令自动持久化或与 task.snapshot 关联；影响分析依赖已声明的步骤 uses 和显式 changes，不能证明所有隐式数据依赖均被识别。生成 recompute_steps 不等于下游步骤已经重算或验收。"
+    },
+    {
+      "id": "EP-PY-TASK-RETRY",
+      "command": "task.retry",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-TASK",
+        "MOD-PY-CLI"
+      ],
+      "source_symbol": "TaskEngine.retry_task",
+      "neutral_signature": {
+        "input": "{task_id:string,now?:integer,logical_time?:integer,force?:boolean=false,retry_policy?:object,state_root?}；retry_policy 可含 base_backoff、max_backoff、max_attempts、timeout_steps。",
+        "output": "任务视图、applied、duplicate、retry_scheduled、retry_due、next_retry_at 和状态前后信息；未到期时返回等待视图。",
+        "error_codes": [
+          "TASK_NOT_FOUND",
+          "TASK_TERMINAL",
+          "TASK_STATE_TRANSITION_INVALID",
+          "TASK_BUDGET_EXHAUSTED",
+          "CONFIG_FIELD_UNKNOWN",
+          "CONFIG_ALIAS_CONFLICT",
+          "CONFIG_RETRY_RANGE_INVALID",
+          "INPUT_INVALID"
+        ],
+        "produces_effects": true,
+        "effect_description": "校验错误分类和次数预算，更新重试策略/截止时间、任务状态、操作事件并确保恢复消息；不立即执行任务。"
+      },
+      "status": "implemented_manual_retry_scheduling_baseline",
+      "requirement_refs": [
+        "50-03",
+        "50-07",
+        "60-04"
+      ],
+      "known_limits": "force 只允许对不可重试错误进行人工重试，不能复活 cancelled、terminated 或 succeeded，也不能绕过 max_steps 和 max_attempts；逻辑时间必须由调用方注入，命令本身不是后台调度器。"
+    },
+    {
+      "id": "EP-PY-TASK-RETRY-DUE",
+      "command": "task.retry_due",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-TASK",
+        "MOD-PY-CLI"
+      ],
+      "source_symbol": "TaskEngine.retry_due",
+      "neutral_signature": {
+        "input": "{now?:integer,logical_time?:integer,limit?:integer=100,task_id?:string,state_root?}；limit 范围 1～1000。",
+        "output": "now、count、tasks、task_ids 和 expired_task_ids；每个 due 任务被释放到可领取状态并清除到期时间。",
+        "error_codes": [
+          "INPUT_INVALID",
+          "STORAGE_IO_ERROR",
+          "TASK_STATE_TRANSITION_INVALID"
+        ],
+        "produces_effects": true,
+        "effect_description": "按创建顺序扫描到期重试和任务超时，迁移到期任务、记录事件并保存；不执行已释放任务。"
+      },
+      "status": "implemented_due_retry_release_baseline",
+      "requirement_refs": [
+        "50-03",
+        "50-07",
+        "60-04"
+      ],
+      "known_limits": "只处理显式状态根中的任务，task_id 不存在时表现为空结果而非 TASK_NOT_FOUND；未到期任务保持等待。它不是常驻定时器，也不保证跨进程扫描的全局吞吐或公平性。"
+    },
+    {
+      "id": "EP-PY-TASK-CANCEL",
+      "command": "task.cancel",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-TASK",
+        "MOD-PY-CLI"
+      ],
+      "source_symbol": "TaskEngine.cancel_task",
+      "neutral_signature": {
+        "input": "{task_id:string,reason?:string='operator cancelled',now?:integer,logical_time?:integer,request_id?:string,state_root?}。",
+        "output": "任务视图、state=cancelled、applied、duplicate、cancelled、state_before；终态不覆盖时还返回 ignored=true 和原因。",
+        "error_codes": [
+          "TASK_NOT_FOUND",
+          "TASK_STATE_TRANSITION_INVALID",
+          "INPUT_INVALID",
+          "STORAGE_IO_ERROR"
+        ],
+        "produces_effects": true,
+        "effect_description": "按合法迁移取消活动任务，记录原因/逻辑时间，关闭本地待决效果并取消该任务的本地排队或租约消息。"
+      },
+      "status": "implemented_idempotent_task_cancel_baseline",
+      "requirement_refs": [
+        "50-03",
+        "50-07",
+        "60-04"
+      ],
+      "known_limits": "重复 cancelled 请求按幂等重放处理；succeeded、failed、terminated 等终态不会被覆盖，某些状态返回 ignored 而不是错误。只能关闭本地效果和消息，不能撤销已发送到宿主的外部请求或远端副作用。"
+    },
+    {
+      "id": "EP-PY-TASK-TERMINATE",
+      "command": "task.terminate",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-TASK",
+        "MOD-PY-CLI"
+      ],
+      "source_symbol": "TaskEngine.terminate_task",
+      "neutral_signature": {
+        "input": "{task_id:string,reason?:string='operator terminated',now?:integer,logical_time?:integer,error_code?:string='TASK_TERMINAL',state_root?}。",
+        "output": "终止后的任务视图、state=terminated、applied 和 duplicate；已终止重复请求不重复推进。",
+        "error_codes": [
+          "TASK_NOT_FOUND",
+          "TASK_STATE_TRANSITION_INVALID",
+          "INPUT_INVALID",
+          "STORAGE_IO_ERROR"
+        ],
+        "produces_effects": true,
+        "effect_description": "以操作人错误关闭活动或失败任务，清除下次重试时间，关闭本地待决效果并取消本地任务消息，记录终止事件。"
+      },
+      "status": "implemented_operator_termination_baseline",
+      "requirement_refs": [
+        "50-03",
+        "50-07",
+        "60-04"
+      ],
+      "known_limits": "其他终态不会被终止操作覆盖；调用方应提供稳定的 error_code 和明确原因。该命令不撤销真实外部模型、搜索或人工界面已经产生的副作用，也不清理宿主远端资源。"
+    },
+    {
+      "id": "EP-PY-RESOURCE-REPORT",
+      "command": "resource.report",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-CLI",
+        "MOD-PY-TASK"
+      ],
+      "source_symbol": "resource_report.build_resource_report via cli.dispatch",
+      "neutral_signature": {
+        "input": "{segment_result?:object,segment?:object,storage_results?:object|array,storage_result?,storage?,task_result?:object,task?:object,task_id?:string,usage?:object,resource_usage?:object,request?:object,reproduction?:object,reproduce?:object,cache_entries?:integer,config?:object,collect_process_usage?:boolean=false,include_rss?:boolean=false,state_root?}。",
+        "output": "report_kind/resource.report、report_version、逻辑 I/O、扫描/读取、候选/比较/回溯、任务计数、缓存容量与占用、status_size、peak_rss_bytes、来源哈希、复现参数和限制说明；未观测指标为 null。",
+        "error_codes": [
+          "INPUT_INVALID",
+          "CONFIG_ALIAS_CONFLICT",
+          "TASK_NOT_FOUND",
+          "STORAGE_READ_FAILED"
+        ],
+        "produces_effects": false,
+        "effect_description": "聚合显式观测结果；提供 task_id 时只读任务，可选读取当前进程高水位 RSS，不写报告文件或业务记录。"
+      },
+      "status": "implemented_observed_metrics_not_benchmark",
+      "requirement_refs": [
+        "20-16",
+        "00-12",
+        "60-04"
+      ],
+      "known_limits": "汇总只覆盖本次显式提供或按 task_id 读取的结果，重复来源需调用方先去重；logical_io 不是系统调用或物理磁盘 I/O，status_size 只是所给任务视图的规范 JSON 字节数，RSS 是可选的进程级高水位。不能据此推断容器内存、完整数据库大小或得出性能实验结论。"
+    },
+    {
+      "id": "EP-PY-PATH-SCORE-UNDEFINED",
+      "command": "path_score",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-CLI",
+        "MOD-PY-SEGMENTATION"
+      ],
+      "source_symbol": "cli.dispatch explicit SPEC_REQUIRED branch",
+      "neutral_signature": {
+        "input": "任意 JSON payload；该名称只进入未定义公式拒绝分支，不执行路径评分。",
+        "output": "不产生成功结果；返回 SPEC_REQUIRED 错误且 details.command=path_score。",
+        "error_codes": [
+          "SPEC_REQUIRED"
+        ],
+        "produces_effects": false,
+        "effect_description": "无计算结果、无持久化效果，明确拒绝未定义公式。"
+      },
+      "status": "defined_rejection_only_formula_not_implemented",
+      "contract_status": "registered_rejection_path_only",
+      "dispatch_status": "cli_dispatch_returns_SPEC_REQUIRED",
+      "requirement_refs": [
+        "30-09",
+        "60-04"
+      ],
+      "decision_refs": [
+        "SEG-D08"
+      ],
+      "known_limits": "没有实现全局路径评分、跨桶校准或候选排序；不得把该拒绝路径描述为可用分词能力，也不得生成占位分数。"
+    },
+    {
+      "id": "EP-PY-SPACETIME-COLLISION-UNDEFINED",
+      "command": "spacetime.collision",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-CLI",
+        "MOD-PY-SPACETIME"
+      ],
+      "source_symbol": "cli.dispatch explicit SPEC_REQUIRED branch",
+      "neutral_signature": {
+        "input": "任意 JSON payload；该名称只进入未定义公式拒绝分支，不执行碰撞计算。",
+        "output": "不产生成功结果；返回 SPEC_REQUIRED 错误且 details.command=spacetime.collision。",
+        "error_codes": [
+          "SPEC_REQUIRED"
+        ],
+        "produces_effects": false,
+        "effect_description": "无碰撞结果、无轨迹写入或其他持久化效果。"
+      },
+      "status": "defined_rejection_only_formula_not_implemented",
+      "contract_status": "registered_rejection_path_only",
+      "dispatch_status": "cli_dispatch_returns_SPEC_REQUIRED",
+      "requirement_refs": [
+        "40-07",
+        "40-13",
+        "60-04"
+      ],
+      "known_limits": "未实现该名称所指的完整碰撞、高维/连续区域语义或大场景优化；已有 spacetime.intersect 和基础 guard 不能外推为本命令已完成。"
+    },
+    {
+      "id": "EP-PY-SPACETIME-HYPEROPERATION-UNDEFINED",
+      "command": "spacetime.hyperoperation",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-CLI",
+        "MOD-PY-SPACETIME"
+      ],
+      "source_symbol": "cli.dispatch explicit SPEC_REQUIRED branch",
+      "neutral_signature": {
+        "input": "任意 JSON payload；该名称只进入未定义公式拒绝分支，不执行超运算。",
+        "output": "不产生成功结果；返回 SPEC_REQUIRED 错误且 details.command=spacetime.hyperoperation。",
+        "error_codes": [
+          "SPEC_REQUIRED"
+        ],
+        "produces_effects": false,
+        "effect_description": "无数值结果、无轨迹写入或其他持久化效果。"
+      },
+      "status": "defined_rejection_only_formula_not_implemented",
+      "contract_status": "registered_rejection_path_only",
+      "dispatch_status": "cli_dispatch_returns_SPEC_REQUIRED",
+      "requirement_refs": [
+        "40-09",
+        "60-04"
+      ],
+      "known_limits": "扩大/缩小及超运算的符号语义、精度、除零和增长上限尚未完整定义；不得返回占位数值或宣称相关父任务验收。"
+    },
+    {
+      "id": "EP-ZIG-PING",
+      "command": "ping",
+      "implementation_language": "zig",
+      "exposed_via": [
+        "zig_cli",
+        "zig_dispatch"
+      ],
+      "module_refs": [
+        "MOD-ZIG-COMMANDS"
+      ],
+      "source_symbol": "commands.dispatch/ping",
+      "neutral_signature": {
+        "input": "payload 可空。",
+        "output": "pong、runtime=zig、zig_version、json=std.json、third_party=false 和 Zig 支持命令子集。",
+        "error_codes": [
+          "COMMAND_UNKNOWN"
+        ],
+        "produces_effects": false,
+        "effect_description": "无状态。"
+      },
+      "status": "implemented_zig_subset",
+      "requirement_refs": [
+        "60-04",
+        "60-05"
+      ],
+      "known_limits": "不包含 Python 的存储、任务、队列和完整适配器命令。"
+    },
+    {
+      "id": "EP-ZIG-TEXT-OFFSETS",
+      "command": "text.offsets",
+      "implementation_language": "zig",
+      "exposed_via": [
+        "zig_cli",
+        "zig_dispatch"
+      ],
+      "module_refs": [
+        "MOD-ZIG-TEXT"
+      ],
+      "source_symbol": "text.offsetsCommand",
+      "neutral_signature": {
+        "input": "与 EP-PY-TEXT-OFFSETS 相同的 text/start/end 码点区间。",
+        "output": "兼容的文本长度、码点区间和 UTF-8 辅助偏移。",
+        "error_codes": [
+          "TEXT_INVALID",
+          "SPAN_INVALID"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯计算。"
+      },
+      "status": "implemented_zig_baseline",
+      "requirement_refs": [
+        "10-02",
+        "60-04"
+      ],
+      "decision_refs": [
+        "SEG-D01"
+      ],
+      "known_limits": "完整跨语言偏移向量仍需按 EXP/90-12 对照报告确认。"
+    },
+    {
+      "id": "EP-ZIG-FREQUENCY-ADD",
+      "command": "frequency.add",
+      "implementation_language": "zig",
+      "exposed_via": [
+        "zig_cli",
+        "zig_dispatch"
+      ],
+      "module_refs": [
+        "MOD-ZIG-FREQUENCY"
+      ],
+      "source_symbol": "frequency.addCommand",
+      "neutral_signature": {
+        "input": "current、increment、maximum、policy 的精确数值请求；超安全整数按共享数值规范处理。",
+        "output": "更新值、精确状态和溢出/饱和警告。",
+        "error_codes": [
+          "FREQUENCY_ADD_OVERFLOW",
+          "FREQUENCY_INCREMENT_REQUIRED"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯计算，不写存储。"
+      },
+      "status": "implemented_zig_baseline",
+      "requirement_refs": [
+        "30-04",
+        "60-04"
+      ],
+      "decision_refs": [
+        "SEG-D18"
+      ],
+      "known_limits": "不包含 Python frequency.merge 的全部模式。"
+    },
+    {
+      "id": "EP-ZIG-SEGMENT",
+      "command": "segment",
+      "aliases": [
+        "segmentation"
+      ],
+      "implementation_language": "zig",
+      "exposed_via": [
+        "zig_cli",
+        "zig_dispatch"
+      ],
+      "module_refs": [
+        "MOD-ZIG-SEGMENT",
+        "MOD-ZIG-TEXT"
+      ],
+      "source_symbol": "segment.segmentCommand",
+      "neutral_signature": {
+        "input": "text、可选内联词典/规则与 profile；具体字段以共享 Schema 和 Zig 已支持子集为准。",
+        "output": "tokens、偏移、警告和统计的确定性 JSON。",
+        "error_codes": [
+          "RULE_SET_INVALID",
+          "BACKTRACK_LIMIT_REACHED",
+          "INPUT_INVALID"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯计算，无文件词典或任务副作用。"
+      },
+      "status": "implemented_zig_baseline_subset",
+      "requirement_refs": [
+        "30-07",
+        "60-04"
+      ],
+      "decision_refs": [
+        "SEG-D04",
+        "SEG-D10"
+      ],
+      "known_limits": "不支持 Python 的全部存储快照、流式、校准和任务恢复能力；跨语言差异需逐项列示。"
+    },
+    {
+      "id": "EP-ZIG-SPACETIME-GUARD",
+      "command": "spacetime.guard",
+      "implementation_language": "zig",
+      "exposed_via": [
+        "zig_cli",
+        "zig_dispatch"
+      ],
+      "module_refs": [
+        "MOD-ZIG-SPACETIME"
+      ],
+      "source_symbol": "spacetime.guardCommand",
+      "neutral_signature": {
+        "input": "A/B 时间与空间维度和场景；缺显式跨维目标时拒绝。",
+        "output": "维度守卫结果、固定六元素信息或稳定错误。",
+        "error_codes": [
+          "CROSS_DIMENSION_TARGET_REQUIRED",
+          "COORDINATE_DIMENSION_MISMATCH"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯计算。"
+      },
+      "status": "implemented_zig_basic_guard",
+      "requirement_refs": [
+        "00-06",
+        "60-04"
+      ],
+      "known_limits": "不含 Python 的 add/intersect/merge/checkpoint 完整命令集。"
+    },
+    {
+      "id": "EP-ZIG-DIRECTION",
+      "command": "direction.transform",
+      "implementation_language": "zig",
+      "exposed_via": [
+        "zig_cli",
+        "zig_dispatch"
+      ],
+      "module_refs": [
+        "MOD-ZIG-SPACETIME"
+      ],
+      "source_symbol": "spacetime.directionTransformCommand",
+      "neutral_signature": {
+        "input": "场景、方向和轴映射等已支持字段。",
+        "output": "方向转换后的坐标/场景与映射信息。",
+        "error_codes": [
+          "DIRECTION_UNKNOWN",
+          "COORDINATE_OVERFLOW",
+          "DIMENSION_MISMATCH"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯计算。"
+      },
+      "status": "implemented_zig_basic_direction",
+      "requirement_refs": [
+        "40-05",
+        "60-04"
+      ],
+      "known_limits": "高维方向与自然语言消歧未定义。"
+    },
+    {
+      "id": "EP-ZIG-SIX-VALIDATE",
+      "command": "six.validate",
+      "implementation_language": "zig",
+      "exposed_via": [
+        "zig_cli",
+        "zig_dispatch"
+      ],
+      "module_refs": [
+        "MOD-ZIG-SPACETIME"
+      ],
+      "source_symbol": "spacetime.sixValidateCommand",
+      "neutral_signature": {
+        "input": "固定六元素 unit/elements 请求。",
+        "output": "element_count=6 和 complete/partial 状态。",
+        "error_codes": [
+          "SIX_ELEMENT_COUNT_INVALID"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯校验。"
+      },
+      "status": "implemented_zig_baseline",
+      "requirement_refs": [
+        "40-01",
+        "60-04"
+      ],
+      "known_limits": "只固定槽位，不证明全部时空公式完成。"
+    },
+    {
+      "id": "EP-ZIG-PROMPT-RENDER",
+      "command": "prompt.render",
+      "implementation_language": "zig",
+      "exposed_via": [
+        "zig_cli",
+        "zig_dispatch"
+      ],
+      "module_refs": [
+        "MOD-ZIG-PROMPT"
+      ],
+      "source_symbol": "prompt.renderCommand",
+      "neutral_signature": {
+        "input": "prompt_id 和 variables；使用 Zig 内置的已注册提示词基线。",
+        "output": "渲染文本、提示词 ID/版本和剩余占位符信息。",
+        "error_codes": [
+          "PROMPT_NOT_FOUND",
+          "PROMPT_VARIABLE_MISSING",
+          "PROMPT_VARIABLE_UNDECLARED"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯渲染，不调用模型。"
+      },
+      "status": "implemented_zig_builtin_subset",
+      "requirement_refs": [
+        "50-09",
+        "60-04"
+      ],
+      "known_limits": "内置模板必须与 shared/prompts 版本逐项核对，不能仅凭相同 PR ID 宣称字节级一致。"
+    },
+    {
+      "id": "EP-ZIG-TEST-RUN",
+      "command": "test.run",
+      "implementation_language": "zig",
+      "exposed_via": [
+        "zig_cli",
+        "zig_dispatch"
+      ],
+      "module_refs": [
+        "MOD-ZIG-TEST",
+        "MOD-ZIG-COMMANDS"
+      ],
+      "source_symbol": "test_runner.run",
+      "neutral_signature": {
+        "input": "可选 cases 数组；缺省使用 Zig 内置确定性向量。",
+        "output": "total/passed/failed/ok、逐用例结果和范围说明。",
+        "error_codes": [
+          "TEST_SUITE_INVALID",
+          "COMMAND_UNKNOWN"
+        ],
+        "produces_effects": false,
+        "effect_description": "进程内执行向量，无外部效果。"
+      },
+      "status": "implemented_zig_vector_runner",
+      "requirement_refs": [
+        "10-10",
+        "60-04",
+        "90-12"
+      ],
+      "known_limits": "通过范围仅为实际执行的 Zig 向量，不是跨语言全量一致性证明。"
+    },
+    {
+      "id": "EP-PY-NUMERIC-ENCODE",
+      "command": "numeric.encode",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-CLI",
+        "MOD-PY-CONTRACTS"
+      ],
+      "source_symbol": "cli.dispatch/numeric.encode; contracts decimal/fixed/binary encoders",
+      "neutral_signature": {
+        "input": "{value/kind/type 及 decimal-v1、fixed-v1、binary-v1 或 binary reference 参数。}",
+        "output": "保留精确数值的 numeric-v1 表示；二进制内联或引用按当前输入返回。",
+        "error_codes": [
+          "NUMBER_INVALID",
+          "FIELD_REQUIRED",
+          "JSON_VALUE_INVALID"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯计算，不写状态；持久化由显式存储/任务命令负责。"
+      },
+      "status": "implemented_dispatch_baseline_scope_limited",
+      "requirement_refs": [
+        "10-01",
+        "60-04"
+      ],
+      "known_limits": "仅登记当前精确数值/二进制表示入口；命令存在或相邻向量通过不等于 10-01 全部数值规范、宿主媒体解码或全部父任务已验收。",
+      "contract_status": "registered_and_runtime_wired_promoted_from_runtime_registry",
+      "dispatch_status": "implemented_in_cli_dispatch",
+      "payload_catalog_status": "promoted_to_main_command_events_commands_and_kind_map",
+      "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。",
+      "promotion_note": "2026-12-06 从 runtime_dispatch_registry.additional_commands 提升到主 entrypoints；原 runtime 列表保留为历史与 dispatch 证据，不删除。"
+    },
+    {
+      "id": "EP-PY-NUMERIC-DECODE",
+      "command": "numeric.decode",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-CLI",
+        "MOD-PY-CONTRACTS"
+      ],
+      "source_symbol": "cli.dispatch/numeric.decode; contracts.numeric_from_json",
+      "neutral_signature": {
+        "input": "{value 或 representation：numeric-v1 decimal/fixed/binary 表示。}",
+        "output": "解码后的 decimal 文本/精确值，或二进制 data/reference 描述。",
+        "error_codes": [
+          "NUMBER_INVALID",
+          "JSON_VALUE_INVALID"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯计算，不写状态；持久化由显式存储/任务命令负责。"
+      },
+      "status": "implemented_dispatch_baseline_scope_limited",
+      "requirement_refs": [
+        "10-01",
+        "60-04"
+      ],
+      "known_limits": "仅登记当前精确数值/二进制表示入口；命令存在或相邻向量通过不等于 10-01 全部数值规范、宿主媒体解码或全部父任务已验收。",
+      "contract_status": "registered_and_runtime_wired_promoted_from_runtime_registry",
+      "dispatch_status": "implemented_in_cli_dispatch",
+      "payload_catalog_status": "promoted_to_main_command_events_commands_and_kind_map",
+      "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。",
+      "promotion_note": "2026-12-06 从 runtime_dispatch_registry.additional_commands 提升到主 entrypoints；原 runtime 列表保留为历史与 dispatch 证据，不删除。"
+    },
+    {
+      "id": "EP-PY-NUMERIC-DIVIDE",
+      "command": "numeric.divide",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-CLI",
+        "MOD-PY-CONTRACTS"
+      ],
+      "source_symbol": "cli.dispatch/numeric.divide; contracts.decimal_divide",
+      "neutral_signature": {
+        "input": "{dividend 或 left，divisor 或 right，precision?=34，rounding?=half_even。}",
+        "output": "decimal 精确字符串、numeric value、precision 和 rounding。",
+        "error_codes": [
+          "NUMBER_INVALID",
+          "POLICY_INVALID"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯计算，不写状态；持久化由显式存储/任务命令负责。"
+      },
+      "status": "implemented_dispatch_baseline_scope_limited",
+      "requirement_refs": [
+        "10-01",
+        "60-04"
+      ],
+      "known_limits": "仅登记当前精确数值/二进制表示入口；命令存在或相邻向量通过不等于 10-01 全部数值规范、宿主媒体解码或全部父任务已验收。",
+      "contract_status": "registered_and_runtime_wired_promoted_from_runtime_registry",
+      "dispatch_status": "implemented_in_cli_dispatch",
+      "payload_catalog_status": "promoted_to_main_command_events_commands_and_kind_map",
+      "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。",
+      "promotion_note": "2026-12-06 从 runtime_dispatch_registry.additional_commands 提升到主 entrypoints；原 runtime 列表保留为历史与 dispatch 证据，不删除。"
+    },
+    {
+      "id": "EP-PY-NUMERIC-FIELD-POLICY",
+      "command": "numeric.field_policy",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-CLI",
+        "MOD-PY-VALIDATION"
+      ],
+      "source_symbol": "cli.dispatch/numeric.field_policy; validation.numeric_field_policy",
+      "neutral_signature": {
+        "input": "payload 可空；返回当前数值字段策略。",
+        "output": "字段名到数值表示/校验策略的确定性声明。",
+        "error_codes": [
+          "INPUT_INVALID"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯计算，不写状态；持久化由显式存储/任务命令负责。"
+      },
+      "status": "implemented_dispatch_baseline_scope_limited",
+      "requirement_refs": [
+        "10-01",
+        "10-08",
+        "60-04"
+      ],
+      "known_limits": "只说明当前校验策略，不证明所有业务字段、跨语言表示和宿主映射均已接入。",
+      "contract_status": "registered_and_runtime_wired_promoted_from_runtime_registry",
+      "dispatch_status": "implemented_in_cli_dispatch",
+      "payload_catalog_status": "promoted_to_main_command_events_commands_and_kind_map",
+      "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。",
+      "promotion_note": "2026-12-06 从 runtime_dispatch_registry.additional_commands 提升到主 entrypoints；原 runtime 列表保留为历史与 dispatch 证据，不删除。"
+    },
+    {
+      "id": "EP-PY-CONFIG-SCHEMA",
+      "command": "config.schema",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-CLI",
+        "MOD-PY-VALIDATION"
+      ],
+      "source_symbol": "cli.dispatch/config.schema; validation.config_schema",
+      "neutral_signature": {
+        "input": "{unknown_fields?：reject|drop|preserve；也接受 policy 别名。}",
+        "output": "与 unknown_fields 策略匹配的配置 JSON Schema 子集文档。",
+        "error_codes": [
+          "INPUT_INVALID",
+          "ENUM_MISMATCH"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯计算，不写状态；持久化由显式存储/任务命令负责。"
+      },
+      "status": "implemented_dispatch_baseline_scope_limited",
+      "requirement_refs": [
+        "00-04",
+        "10-08",
+        "60-04"
+      ],
+      "known_limits": "仅覆盖当前支持的 Schema 关键字与配置字段；preserve 模式的扩展 Schema 不等于所有子系统配置已接线。",
+      "contract_status": "registered_and_runtime_wired_promoted_from_runtime_registry",
+      "dispatch_status": "implemented_in_cli_dispatch",
+      "payload_catalog_status": "promoted_to_main_command_events_commands_and_kind_map",
+      "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。",
+      "promotion_note": "2026-12-06 从 runtime_dispatch_registry.additional_commands 提升到主 entrypoints；原 runtime 列表保留为历史与 dispatch 证据，不删除。"
+    },
+    {
+      "id": "EP-PY-CONFIG-WIRING",
+      "command": "config.wiring",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-CLI",
+        "MOD-PY-VALIDATION"
+      ],
+      "source_symbol": "cli.dispatch/config.wiring; validation.config_wiring",
+      "neutral_signature": {
+        "input": "payload 可空。",
+        "output": "各配置字段当前 wired/status 以及 remaining_unit_gap 的显式报告。",
+        "error_codes": [
+          "INPUT_INVALID"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯计算，不写状态；持久化由显式存储/任务命令负责。"
+      },
+      "status": "implemented_dispatch_baseline_scope_limited",
+      "requirement_refs": [
+        "00-04",
+        "10-08",
+        "60-04"
+      ],
+      "known_limits": "输出包含未接线项；不得把 wiring 报告本身解释成所有子系统已经消费统一配置。",
+      "contract_status": "registered_and_runtime_wired_promoted_from_runtime_registry",
+      "dispatch_status": "implemented_in_cli_dispatch",
+      "payload_catalog_status": "promoted_to_main_command_events_commands_and_kind_map",
+      "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。",
+      "promotion_note": "2026-12-06 从 runtime_dispatch_registry.additional_commands 提升到主 entrypoints；原 runtime 列表保留为历史与 dispatch 证据，不删除。"
+    },
+    {
+      "id": "EP-PY-CONFIG-VALIDATE-NORMALIZED",
+      "command": "config.validate_normalized",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-CLI",
+        "MOD-PY-VALIDATION"
+      ],
+      "source_symbol": "cli.dispatch/config.validate_normalized; validation.validate_normalized_config",
+      "neutral_signature": {
+        "input": "{config 或直接 payload：按 unknown_fields 策略规范化后的配置。}",
+        "output": "按匹配策略校验的 valid/error_count/errors 报告。",
+        "error_codes": [
+          "INPUT_INVALID",
+          "ADDITIONAL_PROPERTY"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯计算，不写状态；持久化由显式存储/任务命令负责。"
+      },
+      "status": "implemented_dispatch_baseline_scope_limited",
+      "requirement_refs": [
+        "00-04",
+        "10-08",
+        "60-04"
+      ],
+      "known_limits": "只证明当前规范化配置与所选策略 Schema 的一致性；不覆盖全部子系统消费和跨语言默认值。",
+      "contract_status": "registered_and_runtime_wired_promoted_from_runtime_registry",
+      "dispatch_status": "implemented_in_cli_dispatch",
+      "payload_catalog_status": "promoted_to_main_command_events_commands_and_kind_map",
+      "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。",
+      "promotion_note": "2026-12-06 从 runtime_dispatch_registry.additional_commands 提升到主 entrypoints；原 runtime 列表保留为历史与 dispatch 证据，不删除。"
+    },
+    {
+      "id": "EP-PY-TREE-GET",
+      "command": "tree.get",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-CLI",
+        "MOD-PY-VALIDATION",
+        "MOD-PY-CONTRACTS"
+      ],
+      "source_symbol": "cli.dispatch/tree.get; validation.tree_get",
+      "neutral_signature": {
+        "input": "{root 或 value，pointer?=\"\"，max_depth?}。",
+        "output": "value/null/missing/path_out_of_bounds/path_type_error/pointer_invalid 等状态及定位信息。",
+        "error_codes": [
+          "POINTER_INVALID",
+          "JSON_DEPTH_LIMIT",
+          "LIMIT_EXCEEDED",
+          "JSON_SIZE_LIMIT"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯计算，不写状态；持久化由显式存储/任务命令负责。"
+      },
+      "status": "implemented_dispatch_baseline_scope_limited",
+      "requirement_refs": [
+        "10-12",
+        "25-02",
+        "60-04"
+      ],
+      "known_limits": "仅覆盖当前已实现的 pointer/get/merge/diff/filter/update 与显式深度、节点、字节上限；不把这些入口的登记或局部测试外推为所有大型/深层文档及全部 10-12 验收均已完成。",
+      "contract_status": "registered_and_runtime_wired_promoted_from_runtime_registry",
+      "dispatch_status": "implemented_in_cli_dispatch",
+      "payload_catalog_status": "promoted_to_main_command_events_commands_and_kind_map",
+      "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。",
+      "promotion_note": "2026-12-06 从 runtime_dispatch_registry.additional_commands 提升到主 entrypoints；原 runtime 列表保留为历史与 dispatch 证据，不删除。"
+    },
+    {
+      "id": "EP-PY-TREE-MERGE",
+      "command": "tree.merge",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-CLI",
+        "MOD-PY-VALIDATION",
+        "MOD-PY-CONTRACTS"
+      ],
+      "source_symbol": "cli.dispatch/tree.merge; validation.merge_json",
+      "neutral_signature": {
+        "input": "{base，patch，max_depth?，max_nodes?，max_bytes?}；null 为普通替换值。",
+        "output": "不修改输入的合并结果；数组和标量整体替换。",
+        "error_codes": [
+          "JSON_DEPTH_LIMIT",
+          "LIMIT_EXCEEDED",
+          "JSON_SIZE_LIMIT",
+          "JSON_VALUE_INVALID"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯计算，不写状态；持久化由显式存储/任务命令负责。"
+      },
+      "status": "implemented_dispatch_baseline_scope_limited",
+      "requirement_refs": [
+        "10-12",
+        "25-02",
+        "60-04"
+      ],
+      "known_limits": "仅覆盖当前已实现的 pointer/get/merge/diff/filter/update 与显式深度、节点、字节上限；不把这些入口的登记或局部测试外推为所有大型/深层文档及全部 10-12 验收均已完成。",
+      "contract_status": "registered_and_runtime_wired_promoted_from_runtime_registry",
+      "dispatch_status": "implemented_in_cli_dispatch",
+      "payload_catalog_status": "promoted_to_main_command_events_commands_and_kind_map",
+      "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。",
+      "promotion_note": "2026-12-06 从 runtime_dispatch_registry.additional_commands 提升到主 entrypoints；原 runtime 列表保留为历史与 dispatch 证据，不删除。"
+    },
+    {
+      "id": "EP-PY-TREE-DIFF",
+      "command": "tree.diff",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-CLI",
+        "MOD-PY-VALIDATION",
+        "MOD-PY-CONTRACTS"
+      ],
+      "source_symbol": "cli.dispatch/tree.diff; validation.diff_json",
+      "neutral_signature": {
+        "input": "{expected，actual，max_depth?，max_nodes?，max_bytes?}。",
+        "output": "按 JSON Pointer 定位的确定性差异列表。",
+        "error_codes": [
+          "JSON_DEPTH_LIMIT",
+          "LIMIT_EXCEEDED",
+          "JSON_SIZE_LIMIT",
+          "JSON_VALUE_INVALID"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯计算，不写状态；持久化由显式存储/任务命令负责。"
+      },
+      "status": "implemented_dispatch_baseline_scope_limited",
+      "requirement_refs": [
+        "10-12",
+        "60-04"
+      ],
+      "known_limits": "仅覆盖当前已实现的 pointer/get/merge/diff/filter/update 与显式深度、节点、字节上限；不把这些入口的登记或局部测试外推为所有大型/深层文档及全部 10-12 验收均已完成。",
+      "contract_status": "registered_and_runtime_wired_promoted_from_runtime_registry",
+      "dispatch_status": "implemented_in_cli_dispatch",
+      "payload_catalog_status": "promoted_to_main_command_events_commands_and_kind_map",
+      "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。",
+      "promotion_note": "2026-12-06 从 runtime_dispatch_registry.additional_commands 提升到主 entrypoints；原 runtime 列表保留为历史与 dispatch 证据，不删除。"
+    },
+    {
+      "id": "EP-PY-TREE-FILTER",
+      "command": "tree.filter",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-CLI",
+        "MOD-PY-VALIDATION",
+        "MOD-PY-CONTRACTS"
+      ],
+      "source_symbol": "cli.dispatch/tree.filter; validation.filter_tree",
+      "neutral_signature": {
+        "input": "{root 或 value，pointers?，where?，max_depth?，max_nodes?，max_bytes?}；where 仅接受声明式条件。",
+        "output": "按请求顺序的 pointer 状态记录，或符合固定 where 条件的 {pointer,value} 列表。",
+        "error_codes": [
+          "INPUT_INVALID",
+          "POINTER_INVALID",
+          "JSON_DEPTH_LIMIT",
+          "LIMIT_EXCEEDED",
+          "JSON_SIZE_LIMIT"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯计算，不写状态；持久化由显式存储/任务命令负责。"
+      },
+      "status": "implemented_dispatch_baseline_scope_limited",
+      "requirement_refs": [
+        "10-12",
+        "25-02",
+        "60-04"
+      ],
+      "known_limits": "仅覆盖当前已实现的 pointer/get/merge/diff/filter/update 与显式深度、节点、字节上限；不把这些入口的登记或局部测试外推为所有大型/深层文档及全部 10-12 验收均已完成。 filter 不执行表达式，复杂查询语言不在范围内。",
+      "contract_status": "registered_and_runtime_wired_promoted_from_runtime_registry",
+      "dispatch_status": "implemented_in_cli_dispatch",
+      "payload_catalog_status": "promoted_to_main_command_events_commands_and_kind_map",
+      "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。",
+      "promotion_note": "2026-12-06 从 runtime_dispatch_registry.additional_commands 提升到主 entrypoints；原 runtime 列表保留为历史与 dispatch 证据，不删除。"
+    },
+    {
+      "id": "EP-PY-TREE-UPDATE",
+      "command": "tree.update",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-CLI",
+        "MOD-PY-VALIDATION",
+        "MOD-PY-CONTRACTS"
+      ],
+      "source_symbol": "cli.dispatch/tree.update; validation.update_tree",
+      "neutral_signature": {
+        "input": "{root 或 value，pointer，new_value 或 value_new，create_missing?=false，及显式上限}。",
+        "output": "不修改输入的新树；支持对象成员替换/按需创建，不扩展数组或穿透 null/标量。",
+        "error_codes": [
+          "POINTER_INVALID",
+          "POINTER_NOT_FOUND",
+          "POINTER_TYPE_ERROR",
+          "JSON_DEPTH_LIMIT",
+          "LIMIT_EXCEEDED",
+          "JSON_SIZE_LIMIT"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯计算，不写状态；持久化由显式存储/任务命令负责。"
+      },
+      "status": "implemented_dispatch_baseline_scope_limited",
+      "requirement_refs": [
+        "10-12",
+        "25-02",
+        "60-04"
+      ],
+      "known_limits": "仅覆盖当前已实现的 pointer/get/merge/diff/filter/update 与显式深度、节点、字节上限；不把这些入口的登记或局部测试外推为所有大型/深层文档及全部 10-12 验收均已完成。",
+      "contract_status": "registered_and_runtime_wired_promoted_from_runtime_registry",
+      "dispatch_status": "implemented_in_cli_dispatch",
+      "payload_catalog_status": "promoted_to_main_command_events_commands_and_kind_map",
+      "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。",
+      "promotion_note": "2026-12-06 从 runtime_dispatch_registry.additional_commands 提升到主 entrypoints；原 runtime 列表保留为历史与 dispatch 证据，不删除。"
+    },
+    {
+      "id": "EP-PY-STORAGE-READ-VERSION",
+      "command": "storage.read_version",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-CLI",
+        "MOD-PY-STORAGE"
+      ],
+      "source_symbol": "cli.dispatch/storage.read_version; RecordStore.read_version",
+      "neutral_signature": {
+        "input": "{category，logical_key?，record_id?} 及显式 state_root/storage_root/root。",
+        "output": "按当前版本选择规则读取的记录及版本信息。",
+        "error_codes": [
+          "STORAGE_CATEGORY_INVALID",
+          "RECORD_NOT_FOUND",
+          "STORAGE_IO_ERROR"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯计算，不写状态；持久化由显式存储/任务命令负责。"
+      },
+      "status": "implemented_dispatch_baseline_scope_limited",
+      "requirement_refs": [
+        "20-01",
+        "20-06",
+        "60-04"
+      ],
+      "known_limits": "仅登记当前本地 JSONL/索引实现及 CLI 分发；完整并发、崩溃故障矩阵、保留策略和 20 系列验收仍以对应证据为准。",
+      "contract_status": "registered_and_runtime_wired_promoted_from_runtime_registry",
+      "dispatch_status": "implemented_in_cli_dispatch",
+      "payload_catalog_status": "promoted_to_main_command_events_commands_and_kind_map",
+      "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。",
+      "promotion_note": "2026-12-06 从 runtime_dispatch_registry.additional_commands 提升到主 entrypoints；原 runtime 列表保留为历史与 dispatch 证据，不删除。"
+    },
+    {
+      "id": "EP-PY-STORAGE-SUBMISSION-GET",
+      "command": "storage.submission_get",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-CLI",
+        "MOD-PY-STORAGE"
+      ],
+      "source_symbol": "cli.dispatch/storage.submission_get; RecordStore.get_submission",
+      "neutral_signature": {
+        "input": "{submission_id 或 submission_seq} 及显式状态根。",
+        "output": "单条任务提交事实/关联标识与载荷投影。",
+        "error_codes": [
+          "SUBMISSION_NOT_FOUND",
+          "SUBMISSION_FACT_INVALID",
+          "STORAGE_IO_ERROR"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯计算，不写状态；持久化由显式存储/任务命令负责。"
+      },
+      "status": "implemented_dispatch_baseline_scope_limited",
+      "requirement_refs": [
+        "20-18",
+        "00-08",
+        "50-01",
+        "60-04"
+      ],
+      "known_limits": "仅登记当前本地 JSONL/索引实现及 CLI 分发；完整并发、崩溃故障矩阵、保留策略和 20 系列验收仍以对应证据为准。",
+      "contract_status": "registered_and_runtime_wired_promoted_from_runtime_registry",
+      "dispatch_status": "implemented_in_cli_dispatch",
+      "payload_catalog_status": "promoted_to_main_command_events_commands_and_kind_map",
+      "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。",
+      "promotion_note": "2026-12-06 从 runtime_dispatch_registry.additional_commands 提升到主 entrypoints；原 runtime 列表保留为历史与 dispatch 证据，不删除。"
+    },
+    {
+      "id": "EP-PY-STORAGE-SUBMISSION-QUERY",
+      "command": "storage.submission_query",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-CLI",
+        "MOD-PY-STORAGE"
+      ],
+      "source_symbol": "cli.dispatch/storage.submission_query; RecordStore.submission_facts",
+      "neutral_signature": {
+        "input": "{submission_id?，task_id?，message_id?，root_task_id?，request_id?，idempotency_key?，limit?}。",
+        "output": "facts、count、流式 JSONL 投影方式及 append-only 保留/容量策略说明。",
+        "error_codes": [
+          "SUBMISSION_FACT_INVALID",
+          "STORAGE_IO_ERROR",
+          "INPUT_INVALID"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯计算，不写状态；持久化由显式存储/任务命令负责。"
+      },
+      "status": "implemented_dispatch_baseline_scope_limited",
+      "requirement_refs": [
+        "20-18",
+        "00-08",
+        "50-01",
+        "60-04"
+      ],
+      "known_limits": "仅登记当前本地 JSONL/索引实现及 CLI 分发；完整并发、崩溃故障矩阵、保留策略和 20 系列验收仍以对应证据为准。",
+      "contract_status": "registered_and_runtime_wired_promoted_from_runtime_registry",
+      "dispatch_status": "implemented_in_cli_dispatch",
+      "payload_catalog_status": "promoted_to_main_command_events_commands_and_kind_map",
+      "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。",
+      "promotion_note": "2026-12-06 从 runtime_dispatch_registry.additional_commands 提升到主 entrypoints；原 runtime 列表保留为历史与 dispatch 证据，不删除。"
+    },
+    {
+      "id": "EP-PY-STORAGE-SUBMISSION-LINEAGE",
+      "command": "storage.submission_lineage",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-CLI",
+        "MOD-PY-STORAGE"
+      ],
+      "source_symbol": "cli.dispatch/storage.submission_lineage; RecordStore.submission_lineage",
+      "neutral_signature": {
+        "input": "{submission_id?，task_id?，message_id?，idempotency_key?} 及显式状态根。",
+        "output": "提交、任务、消息与幂等键之间的世系关联结果。",
+        "error_codes": [
+          "SUBMISSION_NOT_FOUND",
+          "SUBMISSION_FACT_INVALID",
+          "STORAGE_IO_ERROR"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯计算，不写状态；持久化由显式存储/任务命令负责。"
+      },
+      "status": "implemented_dispatch_baseline_scope_limited",
+      "requirement_refs": [
+        "20-18",
+        "00-08",
+        "50-01",
+        "60-04"
+      ],
+      "known_limits": "仅登记当前本地 JSONL/索引实现及 CLI 分发；完整并发、崩溃故障矩阵、保留策略和 20 系列验收仍以对应证据为准。 世系查询不证明所有跨进程写入顺序或外部效果关联已经完整验收。",
+      "contract_status": "registered_and_runtime_wired_promoted_from_runtime_registry",
+      "dispatch_status": "implemented_in_cli_dispatch",
+      "payload_catalog_status": "promoted_to_main_command_events_commands_and_kind_map",
+      "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。",
+      "promotion_note": "2026-12-06 从 runtime_dispatch_registry.additional_commands 提升到主 entrypoints；原 runtime 列表保留为历史与 dispatch 证据，不删除。"
+    },
+    {
+      "id": "EP-PY-STORAGE-SCALE-REPORT",
+      "command": "storage.scale_report",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-CLI",
+        "MOD-PY-STORAGE"
+      ],
+      "source_symbol": "cli.dispatch/storage.scale_report; RecordStore.scale_report",
+      "neutral_signature": {
+        "input": "{category?=knowledge，query_key/logical_key?，report_cache_entries?=128}。",
+        "output": "当前存储规模、字节/记录/索引和缓存配置等可复现观测报告。",
+        "error_codes": [
+          "STORAGE_CATEGORY_INVALID",
+          "STORAGE_IO_ERROR",
+          "INPUT_INVALID"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯计算，不写状态；持久化由显式存储/任务命令负责。"
+      },
+      "status": "implemented_dispatch_baseline_scope_limited",
+      "requirement_refs": [
+        "20-16",
+        "00-12",
+        "60-04"
+      ],
+      "known_limits": "仅登记当前本地 JSONL/索引实现及 CLI 分发；完整并发、崩溃故障矩阵、保留策略和 20 系列验收仍以对应证据为准。 该报告是当前显式数据的观测，不是大规模性能基准或内存上限实验结论。",
+      "contract_status": "registered_and_runtime_wired_promoted_from_runtime_registry",
+      "dispatch_status": "implemented_in_cli_dispatch",
+      "payload_catalog_status": "promoted_to_main_command_events_commands_and_kind_map",
+      "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。",
+      "promotion_note": "2026-12-06 从 runtime_dispatch_registry.additional_commands 提升到主 entrypoints；原 runtime 列表保留为历史与 dispatch 证据，不删除。"
+    },
+    {
+      "id": "EP-PY-CONTEXT-DESCRIBE",
+      "command": "context.describe",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-CLI",
+        "MOD-PY-TASK",
+        "MOD-PY-IDENTIFIERS"
+      ],
+      "source_symbol": "cli.dispatch/context.describe; TaskEngine._context_descriptor",
+      "neutral_signature": {
+        "input": "{state_root?，host?，now?，logical_time?，strict_context?，random_seed?/random_source?}。",
+        "output": "ID 版本、严格上下文状态、默认时间/随机源策略及 system_clock_reads=false、global_random_reads=false 等描述。",
+        "error_codes": [
+          "MISSING_CONTEXT",
+          "INPUT_INVALID"
+        ],
+        "produces_effects": false,
+        "effect_description": "纯计算，不写状态；持久化由显式存储/任务命令负责。"
+      },
+      "status": "implemented_dispatch_baseline_scope_limited",
+      "requirement_refs": [
+        "00-03",
+        "60-04"
+      ],
+      "known_limits": "描述当前注入式上下文契约；兼容模式仍允许缺省逻辑零，不能据此宣称所有命令都强制显式 now/id/random。",
+      "contract_status": "registered_and_runtime_wired_promoted_from_runtime_registry",
+      "dispatch_status": "implemented_in_cli_dispatch",
+      "payload_catalog_status": "promoted_to_main_command_events_commands_and_kind_map",
+      "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。",
+      "promotion_note": "2026-12-06 从 runtime_dispatch_registry.additional_commands 提升到主 entrypoints；原 runtime 列表保留为历史与 dispatch 证据，不删除。"
+    },
+    {
+      "id": "EP-PY-TASK-EVENTS",
+      "command": "task.events",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-CLI",
+        "MOD-PY-TASK"
+      ],
+      "source_symbol": "cli.dispatch/task.events; TaskEngine.task_events",
+      "neutral_signature": {
+        "input": "{state_root?，task_id，after_sequence/event_position?=0，include_states?=false}。",
+        "output": "嵌入任务事件日志的后缀、position/next_position、run/trajectory 关联和 event_source；不创建独立事件文件。",
+        "error_codes": [
+          "TASK_NOT_FOUND",
+          "INPUT_INVALID",
+          "STORAGE_IO_ERROR"
+        ],
+        "produces_effects": true,
+        "effect_description": "只读任务及事件投影，不追加事件；底层任务存储仅在显式 root 下读取。"
+      },
+      "status": "implemented_dispatch_baseline_scope_limited",
+      "requirement_refs": [
+        "00-08",
+        "50-01",
+        "60-04"
+      ],
+      "known_limits": "仅读取现有任务内嵌事件；不证明独立事件总线、全部事件类型、保留/投递矩阵或跨写入方顺序已完成。",
+      "contract_status": "registered_and_runtime_wired_promoted_from_runtime_registry",
+      "dispatch_status": "implemented_in_cli_dispatch",
+      "payload_catalog_status": "promoted_to_main_command_events_commands_and_kind_map",
+      "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。",
+      "promotion_note": "2026-12-06 从 runtime_dispatch_registry.additional_commands 提升到主 entrypoints；原 runtime 列表保留为历史与 dispatch 证据，不删除。"
+    },
+    {
+      "id": "EP-PY-TASK-REPLAY",
+      "command": "task.replay",
+      "implementation_language": "python",
+      "exposed_via": [
+        "python_cli",
+        "python_dispatch"
+      ],
+      "module_refs": [
+        "MOD-PY-CLI",
+        "MOD-PY-TASK"
+      ],
+      "source_symbol": "cli.dispatch/task.replay; TaskEngine.replay_task_events",
+      "neutral_signature": {
+        "input": "{task_id，snapshot?/snapshot_id?，events?，after_sequence?，strict?，compare_current?}。",
+        "output": "事件折叠后的状态/位置；可选 compare_current 给出与当前完整任务状态的差异计数。",
+        "error_codes": [
+          "TASK_NOT_FOUND",
+          "SNAPSHOT_NOT_FOUND",
+          "CHECKPOINT_CORRUPT",
+          "SOURCE_INVALID",
+          "INPUT_INVALID"
+        ],
+        "produces_effects": true,
+        "effect_description": "默认只读并在内存中折叠事件；compare_current 只读取当前任务，不保存重放状态。"
+      },
+      "status": "implemented_dispatch_baseline_scope_limited",
+      "requirement_refs": [
+        "00-08",
+        "20-13",
+        "60-08",
+        "60-04"
+      ],
+      "known_limits": "只重放给定或现有事件后缀且默认不保存结果；不证明任意旧快照迁移、全部乱序/重复矩阵或完整事件溯源验收。",
+      "contract_status": "registered_and_runtime_wired_promoted_from_runtime_registry",
+      "dispatch_status": "implemented_in_cli_dispatch",
+      "payload_catalog_status": "promoted_to_main_command_events_commands_and_kind_map",
+      "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。",
+      "promotion_note": "2026-12-06 从 runtime_dispatch_registry.additional_commands 提升到主 entrypoints；原 runtime 列表保留为历史与 dispatch 证据，不删除。"
+    }
+  ],
+  "capability_declaration": {
+    "schema_version": "1.0.0",
+    "declaration_version": "1.0.0",
+    "implementation_languages": [
+      "python",
+      "zig"
+    ],
+    "python_api_names": [
+      "validation.validate_named",
+      "storage.lookup",
+      "logic.register",
+      "logic.invoke",
+      "logic.load",
+      "logic.verify",
+      "numeric.encode",
+      "numeric.decode",
+      "numeric.divide",
+      "numeric.field_policy",
+      "config.schema",
+      "config.wiring",
+      "config.validate_normalized",
+      "tree.get",
+      "tree.merge",
+      "tree.diff",
+      "tree.filter",
+      "tree.update",
+      "storage.read_version",
+      "storage.submission_get",
+      "storage.submission_query",
+      "storage.submission_lineage",
+      "storage.scale_report",
+      "context.describe",
+      "task.events",
+      "task.replay"
+    ],
+    "python_unlisted_dispatch_aliases": [
+      "spacetime.sub",
+      "spacetime.replay",
+      "spacetime.direction",
+      "direction.transform",
+      "test.run",
+      "test.vector",
+      "path_score",
+      "spacetime.collision",
+      "spacetime.hyperoperation"
+    ],
+    "python_command_names": [
+      "ping",
+      "text.offsets",
+      "frequency.add",
+      "frequency.merge",
+      "config.normalize",
+      "config.validate",
+      "storage.append",
+      "storage.get",
+      "storage.query",
+      "storage.rebuild",
+      "storage.compact",
+      "storage.compaction_status",
+      "storage.snapshot_export",
+      "storage.snapshot_verify",
+      "storage.snapshot_import",
+      "memory.append",
+      "memory.get",
+      "segment",
+      "segmentation",
+      "segment.stream",
+      "preparation.plan",
+      "preparation.prepare",
+      "preparation.context",
+      "prompt.registry",
+      "prompt.render",
+      "prompt.validate_candidate",
+      "openai.request",
+      "openai.enqueue",
+      "spacetime.guard",
+      "six.validate",
+      "spacetime.add",
+      "spacetime.subtract",
+      "spacetime.sub",
+      "spacetime.move",
+      "spacetime.cross_dimension",
+      "spacetime.intersect",
+      "spacetime.penetrate",
+      "spacetime.merge",
+      "spacetime.trajectory.save",
+      "spacetime.trajectory.replay",
+      "spacetime.replay",
+      "spacetime.checkpoint.save",
+      "spacetime.checkpoint.restore",
+      "queue.submit",
+      "queue.claim",
+      "queue.ack",
+      "queue.recover",
+      "queue.view",
+      "task.submit",
+      "task.get",
+      "task.execute",
+      "task.retry",
+      "task.retry_due",
+      "task.cancel",
+      "task.terminate",
+      "task.receipt",
+      "task.snapshot",
+      "task.restore",
+      "task.correct",
+      "task.view",
+      "view.task",
+      "resource.report",
+      "logic.register",
+      "logic.invoke",
+      "logic.verify",
+      "worker",
+      "multimodal.map",
+      "reference.resolve",
+      "shift.organize",
+      "shift.restore",
+      "spacetime.operate",
+      "direction.transform",
+      "spacetime.direction",
+      "test.vectors",
+      "test.run",
+      "test.vector",
+      "path_score",
+      "spacetime.collision",
+      "spacetime.hyperoperation"
+    ],
+    "zig_command_names": [
+      "ping",
+      "text.offsets",
+      "frequency.add",
+      "segment",
+      "segmentation",
+      "spacetime.guard",
+      "direction.transform",
+      "six.validate",
+      "prompt.render",
+      "test.run"
+    ],
+    "python_supported_commands": [
+      "ping",
+      "text.offsets",
+      "frequency.add",
+      "frequency.merge",
+      "config.normalize",
+      "config.validate",
+      "storage.append",
+      "storage.get",
+      "storage.query",
+      "storage.rebuild",
+      "storage.compact",
+      "storage.compaction_status",
+      "storage.snapshot_export",
+      "storage.snapshot_verify",
+      "storage.snapshot_import",
+      "memory.append",
+      "memory.get",
+      "segment",
+      "segmentation",
+      "segment.stream",
+      "preparation.plan",
+      "preparation.prepare",
+      "preparation.context",
+      "prompt.registry",
+      "prompt.render",
+      "prompt.validate_candidate",
+      "openai.request",
+      "openai.enqueue",
+      "spacetime.guard",
+      "six.validate",
+      "spacetime.add",
+      "spacetime.subtract",
+      "spacetime.move",
+      "spacetime.cross_dimension",
+      "spacetime.intersect",
+      "spacetime.penetrate",
+      "spacetime.merge",
+      "spacetime.trajectory.save",
+      "spacetime.trajectory.replay",
+      "spacetime.checkpoint.save",
+      "spacetime.checkpoint.restore",
+      "queue.submit",
+      "queue.claim",
+      "queue.ack",
+      "queue.recover",
+      "queue.view",
+      "task.submit",
+      "task.get",
+      "task.execute",
+      "task.retry",
+      "task.retry_due",
+      "task.cancel",
+      "task.terminate",
+      "task.receipt",
+      "task.snapshot",
+      "task.restore",
+      "task.correct",
+      "task.view",
+      "resource.report",
+      "logic.register",
+      "logic.invoke",
+      "logic.verify",
+      "worker",
+      "multimodal.map",
+      "reference.resolve",
+      "view.task",
+      "shift.organize",
+      "shift.restore",
+      "spacetime.operate",
+      "test.vectors"
+    ],
+    "python_foundation_v2_command_names": [
+      "numeric.encode",
+      "numeric.decode",
+      "numeric.divide",
+      "tree.get",
+      "tree.merge",
+      "tree.diff",
+      "tree.filter",
+      "tree.update",
+      "config.schema",
+      "config.wiring",
+      "config.validate_normalized",
+      "numeric.field_policy",
+      "storage.read_version",
+      "storage.submission_get",
+      "storage.submission_query",
+      "storage.submission_lineage",
+      "storage.scale_report"
+    ],
+    "python_context_event_command_names": [
+      "context.describe",
+      "task.events",
+      "task.replay"
+    ],
+    "python_all_dispatch_command_names": [
+      "config.normalize",
+      "config.schema",
+      "config.validate",
+      "config.validate_normalized",
+      "config.wiring",
+      "context.describe",
+      "direction.transform",
+      "frequency.add",
+      "frequency.merge",
+      "logic.invoke",
+      "logic.register",
+      "logic.verify",
+      "memory.append",
+      "memory.get",
+      "multimodal.map",
+      "numeric.decode",
+      "numeric.divide",
+      "numeric.encode",
+      "numeric.field_policy",
+      "openai.enqueue",
+      "openai.request",
+      "path_score",
+      "ping",
+      "preparation.context",
+      "preparation.plan",
+      "preparation.prepare",
+      "prompt.registry",
+      "prompt.render",
+      "prompt.validate_candidate",
+      "queue.ack",
+      "queue.claim",
+      "queue.recover",
+      "queue.submit",
+      "queue.view",
+      "reference.resolve",
+      "resource.report",
+      "segment",
+      "segment.stream",
+      "segmentation",
+      "shift.organize",
+      "shift.restore",
+      "six.validate",
+      "spacetime.add",
+      "spacetime.checkpoint.restore",
+      "spacetime.checkpoint.save",
+      "spacetime.collision",
+      "spacetime.cross_dimension",
+      "spacetime.direction",
+      "spacetime.guard",
+      "spacetime.hyperoperation",
+      "spacetime.intersect",
+      "spacetime.merge",
+      "spacetime.move",
+      "spacetime.operate",
+      "spacetime.penetrate",
+      "spacetime.replay",
+      "spacetime.sub",
+      "spacetime.subtract",
+      "spacetime.trajectory.replay",
+      "spacetime.trajectory.save",
+      "storage.append",
+      "storage.compact",
+      "storage.compaction_status",
+      "storage.get",
+      "storage.query",
+      "storage.read_version",
+      "storage.rebuild",
+      "storage.scale_report",
+      "storage.snapshot_export",
+      "storage.snapshot_import",
+      "storage.snapshot_verify",
+      "storage.submission_get",
+      "storage.submission_lineage",
+      "storage.submission_query",
+      "task.cancel",
+      "task.correct",
+      "task.events",
+      "task.execute",
+      "task.get",
+      "task.receipt",
+      "task.replay",
+      "task.restore",
+      "task.retry",
+      "task.retry_due",
+      "task.snapshot",
+      "task.submit",
+      "task.terminate",
+      "task.view",
+      "test.run",
+      "test.vector",
+      "test.vectors",
+      "text.offsets",
+      "tree.diff",
+      "tree.filter",
+      "tree.get",
+      "tree.merge",
+      "tree.update",
+      "view.task",
+      "worker"
+    ],
+    "python_runtime_dispatch_registry_ref": "runtime_dispatch_registry",
+    "python_registration_semantics": "python_command_names(79) 保留历史 SUPPORTED_COMMANDS(70)+9 个未列分支别名/拒绝名的语义；python_api_names(26) 包含原 6 个 Python 调用入口及 20 个可由 cli.dispatch 进程内调用的 foundation/context 命令。两者并集为 102 个主登记名称（93 canonical + 9 aliases），与 entrypoints[] 及 command_events.commands 精确对应。python_api_names 因此表示 Python 可调用入口投影，不等同于“仅直接函数 API”；仅 API、无 CLI 分支的 3 项已在 entrypoint contract_status 单独标明。",
+    "python_runtime_only_command_count": 0,
+    "python_dispatch_name_count": 99,
+    "python_dispatch_count_basis": "70 SUPPORTED_COMMANDS + 17 FOUNDATION_V2_COMMANDS + 3 CONTEXT_TASK_COMMANDS = 90 ALL_COMMANDS，再加 9 个已登记分支别名/未定义拒绝名 = 99；不含 3 个仅 Python API 名称 validation.validate_named、storage.lookup、logic.load。主 command_events 的 102 行 = 99 dispatch 名 + 3 个直接 API 名。",
+    "data_formats": [
+      {
+        "id": "FMT-JSON-ENVELOPE",
+        "version": "1.0.0",
+        "status": "implemented_baseline",
+        "compatibility": "只接受 schema_version=1.0.0；未知版本返回 SCHEMA_VERSION_UNSUPPORTED。"
+      },
+      {
+        "id": "FMT-STRICT-JSON",
+        "version": "1.0.0",
+        "status": "implemented_python_strict_parser",
+        "compatibility": "拒绝重复键、非有限数和超深/超大输入；大整数精确保留。"
+      },
+      {
+        "id": "FMT-KNOWLEDGE-JSONL",
+        "version": "record-v1",
+        "status": "implemented_baseline_layout_standard_pending",
+        "compatibility": "原始记录可重建索引；完整字节布局和迁移由 00-05/20 系列固定。"
+      },
+      {
+        "id": "FMT-MEMORY-JSONL",
+        "version": "memory-v1",
+        "status": "implemented_baseline",
+        "compatibility": "每条保留原结果 kind/payload；损坏尾记录不得导致前面记录丢失。"
+      },
+      {
+        "id": "FMT-TASK-SNAPSHOT",
+        "version": "snapshot-v1",
+        "status": "implemented_baseline_compatibility_matrix_pending",
+        "compatibility": "恢复前检查版本；不兼容时迁移或拒绝，不覆盖原快照。"
+      },
+      {
+        "id": "FMT-SPEC-REGISTRY",
+        "version": "1.0.0",
+        "status": "defined_and_test_validated",
+        "compatibility": "新增必填 ID 引用属于登记主版本变更；消费方必须忽略不了的新字段时按版本协商拒绝。"
+      }
+    ],
+    "rule_and_policy_versions": [
+      {
+        "id": "POLICY-SEGMENT-PROFILE",
+        "version": "1.0.0",
+        "status": "default_baseline",
+        "adr_refs": [
+          "SEG-D01",
+          "SEG-D03",
+          "SEG-D05",
+          "SEG-D06",
+          "SEG-D07",
+          "SEG-D09",
+          "SEG-D13",
+          "SEG-D14",
+          "SEG-D15",
+          "SEG-D16"
+        ]
+      },
+      {
+        "id": "POLICY-FREQUENCY-RAW-WITHIN-BUCKET",
+        "version": "1.0.0",
+        "status": "limited_baseline_final_formula_pending",
+        "adr_refs": [
+          "SEG-D16",
+          "SEG-D17",
+          "SEG-D18"
+        ]
+      },
+      {
+        "id": "PROMPT-REGISTRY",
+        "version": "1.0.0",
+        "status": "16_prompts_registered",
+        "adr_refs": [
+          "RESP-13"
+        ]
+      },
+      {
+        "id": "ERROR-CATALOG",
+        "version": "shared-current",
+        "status": "stable_codes_validated_without_modification",
+        "compatibility": "错误分类以 shared/spec/error_catalog.json 为准；新增稳定码必须先登记，调用方不得把未知码改成可重试。"
+      }
+    ],
+    "optional_capabilities": [
+      {
+        "id": "CAP-STORAGE",
+        "status": "python_available_zig_absent",
+        "required_for_core_text_segment": false,
+        "missing_behavior": "Python 可使用内联词典；无存储根时不得假定持久化。Zig 收到未知存储命令返回 COMMAND_UNKNOWN。"
+      },
+      {
+        "id": "CAP-TASK-QUEUE",
+        "status": "python_available_zig_absent",
+        "required_for_core_text_segment": false,
+        "missing_behavior": "调用方改用本地同步入口；不得宣称 Zig 支持任务恢复。"
+      },
+      {
+        "id": "CAP-EXTERNAL-AI",
+        "status": "host_effect_only",
+        "required_for_core_text_segment": false,
+        "missing_behavior": "任务进入 waiting_external；宿主无适配器时保持等待或按预算失败，不伪造模型结果。"
+      },
+      {
+        "id": "CAP-MEDIA-DECODE",
+        "status": "host_required",
+        "required_for_decoded_multimodal_mapping": true,
+        "missing_behavior": "返回 ENCODED_MEDIA_UNSUPPORTED 或要求宿主提供已解码数据。"
+      },
+      {
+        "id": "CAP-HUMAN-UI",
+        "status": "host_required",
+        "required_for_ambiguous_confirmation": true,
+        "missing_behavior": "任务保持 waiting_user 并返回澄清效果，不自动选择候选。"
+      },
+      {
+        "id": "CAP-PATH-SCORE",
+        "status": "undefined_extension",
+        "required_for_default_segment": false,
+        "missing_behavior": "请求 ambiguity_mode=path_score 返回 SPEC_REQUIRED。"
+      },
+      {
+        "id": "CAP-GLOBAL-CALIBRATION",
+        "status": "final_formula_pending",
+        "required_for_cross_bucket_frequency_ranking": false,
+        "missing_behavior": "使用 raw_within_bucket 降级或返回 INCOMPARABLE_FREQUENCY；不得启用未定义浮点评分。"
+      },
+      {
+        "id": "CAP-HIGH-DIMENSION-SEMANTICS",
+        "status": "undefined",
+        "required_for_basic_low_dimension_guard": false,
+        "missing_behavior": "仅作组织信息；方向、碰撞等未定义操作返回 SPEC_REQUIRED。"
+      }
+    ],
+    "incompatible_version_behavior": [
+      {
+        "condition": "请求 schema_version 不受支持。",
+        "error_code": "SCHEMA_VERSION_UNSUPPORTED",
+        "missing_items": [
+          "支持的 schema_version",
+          "请求方版本",
+          "迁移入口"
+        ]
+      },
+      {
+        "condition": "知识、规则或代码快照混用不兼容版本。",
+        "error_code": "KNOWLEDGE_VERSION_MIXED",
+        "missing_items": [
+          "各记录 record_id/version",
+          "兼容矩阵",
+          "可选择的统一快照"
+        ]
+      },
+      {
+        "condition": "显式知识版本与当前规则不兼容。",
+        "error_code": "KNOWLEDGE_VERSION_INCOMPATIBLE",
+        "missing_items": [
+          "所需版本范围",
+          "实际版本",
+          "迁移或替代版本"
+        ]
+      },
+      {
+        "condition": "调用某语言未实现的命令。",
+        "error_code": "COMMAND_UNKNOWN",
+        "missing_items": [
+          "command",
+          "该语言 supported_commands",
+          "可用实现语言或宿主能力"
+        ]
+      },
+      {
+        "condition": "请求尚未定义的公式。",
+        "error_code": "SPEC_REQUIRED",
+        "missing_items": [
+          "SEG/ADR 或父任务编号",
+          "待定义字段",
+          "当前可用基线"
+        ]
+      }
+    ],
+    "python_unlisted_dispatch_names_note": "python_unlisted_dispatch_aliases 保持原始 9 项，仅用于历史 SUPPORTED_COMMANDS 差集；20 个不在 SUPPORTED_COMMANDS 的 foundation/context 命令通过 python_api_names 纳入完整登记，不再混入别名字段。",
+    "python_promoted_from_runtime_registry_count": 20
+  },
+  "runtime_dispatch_registry": {
+    "schema_version": "1.0.0",
+    "captured_date": "2026-12-06",
+    "observed_at": "2026-12-06",
+    "source": "python/superintelligence/cli.py: SUPPORTED_COMMANDS, FOUNDATION_V2_COMMANDS and dispatch literal branches",
+    "semantics": "主 entrypoints[] 与 command_events.commands 现有 102 行精确对应：99 个 dispatch 名加 3 个直接 Python API。runtime_dispatch_registry 保留真实 SUPPORTED/FOUNDATION/CONTEXT/ALL 列表与 20 个命令的历史提升记录；这些命令已补完整字段、样例、六态 outcome matrix 和 kind map。presence 不代表全部需求验收，也不代表统一 kind/payload 校验已在 runtime 接线。",
+    "supported_commands": {
+      "source_symbol": "superintelligence.cli.SUPPORTED_COMMANDS",
+      "count": 70,
+      "commands": [
+        "ping",
+        "text.offsets",
+        "frequency.add",
+        "frequency.merge",
+        "config.normalize",
+        "config.validate",
+        "storage.append",
+        "storage.get",
+        "storage.query",
+        "storage.rebuild",
+        "storage.compact",
+        "storage.compaction_status",
+        "storage.snapshot_export",
+        "storage.snapshot_verify",
+        "storage.snapshot_import",
+        "memory.append",
+        "memory.get",
+        "segment",
+        "segmentation",
+        "segment.stream",
+        "preparation.plan",
+        "preparation.prepare",
+        "preparation.context",
+        "prompt.registry",
+        "prompt.render",
+        "prompt.validate_candidate",
+        "openai.request",
+        "openai.enqueue",
+        "spacetime.guard",
+        "six.validate",
+        "spacetime.add",
+        "spacetime.subtract",
+        "spacetime.move",
+        "spacetime.cross_dimension",
+        "spacetime.intersect",
+        "spacetime.penetrate",
+        "spacetime.merge",
+        "spacetime.trajectory.save",
+        "spacetime.trajectory.replay",
+        "spacetime.checkpoint.save",
+        "spacetime.checkpoint.restore",
+        "queue.submit",
+        "queue.claim",
+        "queue.ack",
+        "queue.recover",
+        "queue.view",
+        "task.submit",
+        "task.get",
+        "task.execute",
+        "task.retry",
+        "task.retry_due",
+        "task.cancel",
+        "task.terminate",
+        "task.receipt",
+        "task.snapshot",
+        "task.restore",
+        "task.correct",
+        "task.view",
+        "resource.report",
+        "logic.register",
+        "logic.invoke",
+        "logic.verify",
+        "worker",
+        "multimodal.map",
+        "reference.resolve",
+        "view.task",
+        "shift.organize",
+        "shift.restore",
+        "spacetime.operate",
+        "test.vectors"
+      ]
+    },
+    "foundation_v2_commands": {
+      "source_symbol": "superintelligence.cli.FOUNDATION_V2_COMMANDS",
+      "count": 17,
+      "commands": [
+        "numeric.encode",
+        "numeric.decode",
+        "numeric.divide",
+        "tree.get",
+        "tree.merge",
+        "tree.diff",
+        "tree.filter",
+        "tree.update",
+        "config.schema",
+        "config.wiring",
+        "config.validate_normalized",
+        "numeric.field_policy",
+        "storage.read_version",
+        "storage.submission_get",
+        "storage.submission_query",
+        "storage.submission_lineage",
+        "storage.scale_report"
+      ]
+    },
+    "all_command_list": {
+      "source_symbol": "superintelligence.cli.ALL_COMMANDS",
+      "count": 90,
+      "commands": [
+        "ping",
+        "text.offsets",
+        "frequency.add",
+        "frequency.merge",
+        "config.normalize",
+        "config.validate",
+        "storage.append",
+        "storage.get",
+        "storage.query",
+        "storage.rebuild",
+        "storage.compact",
+        "storage.compaction_status",
+        "storage.snapshot_export",
+        "storage.snapshot_verify",
+        "storage.snapshot_import",
+        "memory.append",
+        "memory.get",
+        "segment",
+        "segmentation",
+        "segment.stream",
+        "preparation.plan",
+        "preparation.prepare",
+        "preparation.context",
+        "prompt.registry",
+        "prompt.render",
+        "prompt.validate_candidate",
+        "openai.request",
+        "openai.enqueue",
+        "spacetime.guard",
+        "six.validate",
+        "spacetime.add",
+        "spacetime.subtract",
+        "spacetime.move",
+        "spacetime.cross_dimension",
+        "spacetime.intersect",
+        "spacetime.penetrate",
+        "spacetime.merge",
+        "spacetime.trajectory.save",
+        "spacetime.trajectory.replay",
+        "spacetime.checkpoint.save",
+        "spacetime.checkpoint.restore",
+        "queue.submit",
+        "queue.claim",
+        "queue.ack",
+        "queue.recover",
+        "queue.view",
+        "task.submit",
+        "task.get",
+        "task.execute",
+        "task.retry",
+        "task.retry_due",
+        "task.cancel",
+        "task.terminate",
+        "task.receipt",
+        "task.snapshot",
+        "task.restore",
+        "task.correct",
+        "task.view",
+        "resource.report",
+        "logic.register",
+        "logic.invoke",
+        "logic.verify",
+        "worker",
+        "multimodal.map",
+        "reference.resolve",
+        "view.task",
+        "shift.organize",
+        "shift.restore",
+        "spacetime.operate",
+        "test.vectors",
+        "numeric.encode",
+        "numeric.decode",
+        "numeric.divide",
+        "tree.get",
+        "tree.merge",
+        "tree.diff",
+        "tree.filter",
+        "tree.update",
+        "config.schema",
+        "config.wiring",
+        "config.validate_normalized",
+        "numeric.field_policy",
+        "storage.read_version",
+        "storage.submission_get",
+        "storage.submission_query",
+        "storage.submission_lineage",
+        "storage.scale_report",
+        "context.describe",
+        "task.events",
+        "task.replay"
+      ],
+      "note": "ALL_COMMANDS = SUPPORTED_COMMANDS + FOUNDATION_V2_COMMANDS + CONTEXT_TASK_COMMANDS；共 90 个唯一名。它不是完整分支别名集合；完整实际 dispatch/拒绝名见 all_dispatch_command_names（99）。"
+    },
+    "context_task_event_commands": [
+      "context.describe",
+      "task.events",
+      "task.replay"
+    ],
+    "command_aliases": [
+      {
+        "canonical": "segment",
+        "aliases": [
+          "segmentation"
+        ]
+      },
+      {
+        "canonical": "spacetime.add",
+        "aliases": [
+          "spacetime.subtract",
+          "spacetime.sub"
+        ]
+      },
+      {
+        "canonical": "spacetime.move",
+        "aliases": [
+          "direction.transform",
+          "spacetime.direction"
+        ]
+      },
+      {
+        "canonical": "spacetime.trajectory.replay",
+        "aliases": [
+          "spacetime.replay"
+        ]
+      },
+      {
+        "canonical": "task.view",
+        "aliases": [
+          "view.task"
+        ]
+      },
+      {
+        "canonical": "test.vectors",
+        "aliases": [
+          "test.run",
+          "test.vector"
+        ]
+      }
+    ],
+    "additional_commands": [
+      {
+        "id": "EP-PY-NUMERIC-ENCODE",
+        "command": "numeric.encode",
+        "implementation_language": "python",
+        "exposed_via": [
+          "python_cli",
+          "python_dispatch"
+        ],
+        "module_refs": [
+          "MOD-PY-CLI",
+          "MOD-PY-CONTRACTS"
+        ],
+        "source_symbol": "cli.dispatch/numeric.encode; contracts decimal/fixed/binary encoders",
+        "neutral_signature": {
+          "input": "{value/kind/type 及 decimal-v1、fixed-v1、binary-v1 或 binary reference 参数。}",
+          "output": "保留精确数值的 numeric-v1 表示；二进制内联或引用按当前输入返回。",
+          "error_codes": [
+            "NUMBER_INVALID",
+            "FIELD_REQUIRED",
+            "JSON_VALUE_INVALID"
+          ],
+          "produces_effects": false,
+          "effect_description": "纯计算，不写状态；持久化由显式存储/任务命令负责。"
+        },
+        "status": "implemented_dispatch_baseline_scope_limited",
+        "requirement_refs": [
+          "10-01",
+          "60-04"
+        ],
+        "known_limits": "仅登记当前精确数值/二进制表示入口；命令存在或相邻向量通过不等于 10-01 全部数值规范、宿主媒体解码或全部父任务已验收。",
+        "registration_scope": "runtime_dispatch_only_not_promoted_to_command_event_catalog",
+        "contract_status": "runtime_wired_full_command_event_row_pending",
+        "dispatch_status": "implemented_in_cli_dispatch",
+        "payload_catalog_status": "not_in_82_row_command_events_catalog",
+        "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。"
+      },
+      {
+        "id": "EP-PY-NUMERIC-DECODE",
+        "command": "numeric.decode",
+        "implementation_language": "python",
+        "exposed_via": [
+          "python_cli",
+          "python_dispatch"
+        ],
+        "module_refs": [
+          "MOD-PY-CLI",
+          "MOD-PY-CONTRACTS"
+        ],
+        "source_symbol": "cli.dispatch/numeric.decode; contracts.numeric_from_json",
+        "neutral_signature": {
+          "input": "{value 或 representation：numeric-v1 decimal/fixed/binary 表示。}",
+          "output": "解码后的 decimal 文本/精确值，或二进制 data/reference 描述。",
+          "error_codes": [
+            "NUMBER_INVALID",
+            "JSON_VALUE_INVALID"
+          ],
+          "produces_effects": false,
+          "effect_description": "纯计算，不写状态；持久化由显式存储/任务命令负责。"
+        },
+        "status": "implemented_dispatch_baseline_scope_limited",
+        "requirement_refs": [
+          "10-01",
+          "60-04"
+        ],
+        "known_limits": "仅登记当前精确数值/二进制表示入口；命令存在或相邻向量通过不等于 10-01 全部数值规范、宿主媒体解码或全部父任务已验收。",
+        "registration_scope": "runtime_dispatch_only_not_promoted_to_command_event_catalog",
+        "contract_status": "runtime_wired_full_command_event_row_pending",
+        "dispatch_status": "implemented_in_cli_dispatch",
+        "payload_catalog_status": "not_in_82_row_command_events_catalog",
+        "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。"
+      },
+      {
+        "id": "EP-PY-NUMERIC-DIVIDE",
+        "command": "numeric.divide",
+        "implementation_language": "python",
+        "exposed_via": [
+          "python_cli",
+          "python_dispatch"
+        ],
+        "module_refs": [
+          "MOD-PY-CLI",
+          "MOD-PY-CONTRACTS"
+        ],
+        "source_symbol": "cli.dispatch/numeric.divide; contracts.decimal_divide",
+        "neutral_signature": {
+          "input": "{dividend 或 left，divisor 或 right，precision?=34，rounding?=half_even。}",
+          "output": "decimal 精确字符串、numeric value、precision 和 rounding。",
+          "error_codes": [
+            "NUMBER_INVALID",
+            "POLICY_INVALID"
+          ],
+          "produces_effects": false,
+          "effect_description": "纯计算，不写状态；持久化由显式存储/任务命令负责。"
+        },
+        "status": "implemented_dispatch_baseline_scope_limited",
+        "requirement_refs": [
+          "10-01",
+          "60-04"
+        ],
+        "known_limits": "仅登记当前精确数值/二进制表示入口；命令存在或相邻向量通过不等于 10-01 全部数值规范、宿主媒体解码或全部父任务已验收。",
+        "registration_scope": "runtime_dispatch_only_not_promoted_to_command_event_catalog",
+        "contract_status": "runtime_wired_full_command_event_row_pending",
+        "dispatch_status": "implemented_in_cli_dispatch",
+        "payload_catalog_status": "not_in_82_row_command_events_catalog",
+        "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。"
+      },
+      {
+        "id": "EP-PY-NUMERIC-FIELD-POLICY",
+        "command": "numeric.field_policy",
+        "implementation_language": "python",
+        "exposed_via": [
+          "python_cli",
+          "python_dispatch"
+        ],
+        "module_refs": [
+          "MOD-PY-CLI",
+          "MOD-PY-VALIDATION"
+        ],
+        "source_symbol": "cli.dispatch/numeric.field_policy; validation.numeric_field_policy",
+        "neutral_signature": {
+          "input": "payload 可空；返回当前数值字段策略。",
+          "output": "字段名到数值表示/校验策略的确定性声明。",
+          "error_codes": [
+            "INPUT_INVALID"
+          ],
+          "produces_effects": false,
+          "effect_description": "纯计算，不写状态；持久化由显式存储/任务命令负责。"
+        },
+        "status": "implemented_dispatch_baseline_scope_limited",
+        "requirement_refs": [
+          "10-01",
+          "10-08",
+          "60-04"
+        ],
+        "known_limits": "只说明当前校验策略，不证明所有业务字段、跨语言表示和宿主映射均已接入。",
+        "registration_scope": "runtime_dispatch_only_not_promoted_to_command_event_catalog",
+        "contract_status": "runtime_wired_full_command_event_row_pending",
+        "dispatch_status": "implemented_in_cli_dispatch",
+        "payload_catalog_status": "not_in_82_row_command_events_catalog",
+        "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。"
+      },
+      {
+        "id": "EP-PY-CONFIG-SCHEMA",
+        "command": "config.schema",
+        "implementation_language": "python",
+        "exposed_via": [
+          "python_cli",
+          "python_dispatch"
+        ],
+        "module_refs": [
+          "MOD-PY-CLI",
+          "MOD-PY-VALIDATION"
+        ],
+        "source_symbol": "cli.dispatch/config.schema; validation.config_schema",
+        "neutral_signature": {
+          "input": "{unknown_fields?：reject|drop|preserve；也接受 policy 别名。}",
+          "output": "与 unknown_fields 策略匹配的配置 JSON Schema 子集文档。",
+          "error_codes": [
+            "INPUT_INVALID",
+            "ENUM_MISMATCH"
+          ],
+          "produces_effects": false,
+          "effect_description": "纯计算，不写状态；持久化由显式存储/任务命令负责。"
+        },
+        "status": "implemented_dispatch_baseline_scope_limited",
+        "requirement_refs": [
+          "00-04",
+          "10-08",
+          "60-04"
+        ],
+        "known_limits": "仅覆盖当前支持的 Schema 关键字与配置字段；preserve 模式的扩展 Schema 不等于所有子系统配置已接线。",
+        "registration_scope": "runtime_dispatch_only_not_promoted_to_command_event_catalog",
+        "contract_status": "runtime_wired_full_command_event_row_pending",
+        "dispatch_status": "implemented_in_cli_dispatch",
+        "payload_catalog_status": "not_in_82_row_command_events_catalog",
+        "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。"
+      },
+      {
+        "id": "EP-PY-CONFIG-WIRING",
+        "command": "config.wiring",
+        "implementation_language": "python",
+        "exposed_via": [
+          "python_cli",
+          "python_dispatch"
+        ],
+        "module_refs": [
+          "MOD-PY-CLI",
+          "MOD-PY-VALIDATION"
+        ],
+        "source_symbol": "cli.dispatch/config.wiring; validation.config_wiring",
+        "neutral_signature": {
+          "input": "payload 可空。",
+          "output": "各配置字段当前 wired/status 以及 remaining_unit_gap 的显式报告。",
+          "error_codes": [
+            "INPUT_INVALID"
+          ],
+          "produces_effects": false,
+          "effect_description": "纯计算，不写状态；持久化由显式存储/任务命令负责。"
+        },
+        "status": "implemented_dispatch_baseline_scope_limited",
+        "requirement_refs": [
+          "00-04",
+          "10-08",
+          "60-04"
+        ],
+        "known_limits": "输出包含未接线项；不得把 wiring 报告本身解释成所有子系统已经消费统一配置。",
+        "registration_scope": "runtime_dispatch_only_not_promoted_to_command_event_catalog",
+        "contract_status": "runtime_wired_full_command_event_row_pending",
+        "dispatch_status": "implemented_in_cli_dispatch",
+        "payload_catalog_status": "not_in_82_row_command_events_catalog",
+        "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。"
+      },
+      {
+        "id": "EP-PY-CONFIG-VALIDATE-NORMALIZED",
+        "command": "config.validate_normalized",
+        "implementation_language": "python",
+        "exposed_via": [
+          "python_cli",
+          "python_dispatch"
+        ],
+        "module_refs": [
+          "MOD-PY-CLI",
+          "MOD-PY-VALIDATION"
+        ],
+        "source_symbol": "cli.dispatch/config.validate_normalized; validation.validate_normalized_config",
+        "neutral_signature": {
+          "input": "{config 或直接 payload：按 unknown_fields 策略规范化后的配置。}",
+          "output": "按匹配策略校验的 valid/error_count/errors 报告。",
+          "error_codes": [
+            "INPUT_INVALID",
+            "ADDITIONAL_PROPERTY"
+          ],
+          "produces_effects": false,
+          "effect_description": "纯计算，不写状态；持久化由显式存储/任务命令负责。"
+        },
+        "status": "implemented_dispatch_baseline_scope_limited",
+        "requirement_refs": [
+          "00-04",
+          "10-08",
+          "60-04"
+        ],
+        "known_limits": "只证明当前规范化配置与所选策略 Schema 的一致性；不覆盖全部子系统消费和跨语言默认值。",
+        "registration_scope": "runtime_dispatch_only_not_promoted_to_command_event_catalog",
+        "contract_status": "runtime_wired_full_command_event_row_pending",
+        "dispatch_status": "implemented_in_cli_dispatch",
+        "payload_catalog_status": "not_in_82_row_command_events_catalog",
+        "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。"
+      },
+      {
+        "id": "EP-PY-TREE-GET",
+        "command": "tree.get",
+        "implementation_language": "python",
+        "exposed_via": [
+          "python_cli",
+          "python_dispatch"
+        ],
+        "module_refs": [
+          "MOD-PY-CLI",
+          "MOD-PY-VALIDATION",
+          "MOD-PY-CONTRACTS"
+        ],
+        "source_symbol": "cli.dispatch/tree.get; validation.tree_get",
+        "neutral_signature": {
+          "input": "{root 或 value，pointer?=\"\"，max_depth?}。",
+          "output": "value/null/missing/path_out_of_bounds/path_type_error/pointer_invalid 等状态及定位信息。",
+          "error_codes": [
+            "POINTER_INVALID",
+            "JSON_DEPTH_LIMIT",
+            "LIMIT_EXCEEDED",
+            "JSON_SIZE_LIMIT"
+          ],
+          "produces_effects": false,
+          "effect_description": "纯计算，不写状态；持久化由显式存储/任务命令负责。"
+        },
+        "status": "implemented_dispatch_baseline_scope_limited",
+        "requirement_refs": [
+          "10-12",
+          "25-02",
+          "60-04"
+        ],
+        "known_limits": "仅覆盖当前已实现的 pointer/get/merge/diff/filter/update 与显式深度、节点、字节上限；不把这些入口的登记或局部测试外推为所有大型/深层文档及全部 10-12 验收均已完成。",
+        "registration_scope": "runtime_dispatch_only_not_promoted_to_command_event_catalog",
+        "contract_status": "runtime_wired_full_command_event_row_pending",
+        "dispatch_status": "implemented_in_cli_dispatch",
+        "payload_catalog_status": "not_in_82_row_command_events_catalog",
+        "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。"
+      },
+      {
+        "id": "EP-PY-TREE-MERGE",
+        "command": "tree.merge",
+        "implementation_language": "python",
+        "exposed_via": [
+          "python_cli",
+          "python_dispatch"
+        ],
+        "module_refs": [
+          "MOD-PY-CLI",
+          "MOD-PY-VALIDATION",
+          "MOD-PY-CONTRACTS"
+        ],
+        "source_symbol": "cli.dispatch/tree.merge; validation.merge_json",
+        "neutral_signature": {
+          "input": "{base，patch，max_depth?，max_nodes?，max_bytes?}；null 为普通替换值。",
+          "output": "不修改输入的合并结果；数组和标量整体替换。",
+          "error_codes": [
+            "JSON_DEPTH_LIMIT",
+            "LIMIT_EXCEEDED",
+            "JSON_SIZE_LIMIT",
+            "JSON_VALUE_INVALID"
+          ],
+          "produces_effects": false,
+          "effect_description": "纯计算，不写状态；持久化由显式存储/任务命令负责。"
+        },
+        "status": "implemented_dispatch_baseline_scope_limited",
+        "requirement_refs": [
+          "10-12",
+          "25-02",
+          "60-04"
+        ],
+        "known_limits": "仅覆盖当前已实现的 pointer/get/merge/diff/filter/update 与显式深度、节点、字节上限；不把这些入口的登记或局部测试外推为所有大型/深层文档及全部 10-12 验收均已完成。",
+        "registration_scope": "runtime_dispatch_only_not_promoted_to_command_event_catalog",
+        "contract_status": "runtime_wired_full_command_event_row_pending",
+        "dispatch_status": "implemented_in_cli_dispatch",
+        "payload_catalog_status": "not_in_82_row_command_events_catalog",
+        "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。"
+      },
+      {
+        "id": "EP-PY-TREE-DIFF",
+        "command": "tree.diff",
+        "implementation_language": "python",
+        "exposed_via": [
+          "python_cli",
+          "python_dispatch"
+        ],
+        "module_refs": [
+          "MOD-PY-CLI",
+          "MOD-PY-VALIDATION",
+          "MOD-PY-CONTRACTS"
+        ],
+        "source_symbol": "cli.dispatch/tree.diff; validation.diff_json",
+        "neutral_signature": {
+          "input": "{expected，actual，max_depth?，max_nodes?，max_bytes?}。",
+          "output": "按 JSON Pointer 定位的确定性差异列表。",
+          "error_codes": [
+            "JSON_DEPTH_LIMIT",
+            "LIMIT_EXCEEDED",
+            "JSON_SIZE_LIMIT",
+            "JSON_VALUE_INVALID"
+          ],
+          "produces_effects": false,
+          "effect_description": "纯计算，不写状态；持久化由显式存储/任务命令负责。"
+        },
+        "status": "implemented_dispatch_baseline_scope_limited",
+        "requirement_refs": [
+          "10-12",
+          "60-04"
+        ],
+        "known_limits": "仅覆盖当前已实现的 pointer/get/merge/diff/filter/update 与显式深度、节点、字节上限；不把这些入口的登记或局部测试外推为所有大型/深层文档及全部 10-12 验收均已完成。",
+        "registration_scope": "runtime_dispatch_only_not_promoted_to_command_event_catalog",
+        "contract_status": "runtime_wired_full_command_event_row_pending",
+        "dispatch_status": "implemented_in_cli_dispatch",
+        "payload_catalog_status": "not_in_82_row_command_events_catalog",
+        "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。"
+      },
+      {
+        "id": "EP-PY-TREE-FILTER",
+        "command": "tree.filter",
+        "implementation_language": "python",
+        "exposed_via": [
+          "python_cli",
+          "python_dispatch"
+        ],
+        "module_refs": [
+          "MOD-PY-CLI",
+          "MOD-PY-VALIDATION",
+          "MOD-PY-CONTRACTS"
+        ],
+        "source_symbol": "cli.dispatch/tree.filter; validation.filter_tree",
+        "neutral_signature": {
+          "input": "{root 或 value，pointers?，where?，max_depth?，max_nodes?，max_bytes?}；where 仅接受声明式条件。",
+          "output": "按请求顺序的 pointer 状态记录，或符合固定 where 条件的 {pointer,value} 列表。",
+          "error_codes": [
+            "INPUT_INVALID",
+            "POINTER_INVALID",
+            "JSON_DEPTH_LIMIT",
+            "LIMIT_EXCEEDED",
+            "JSON_SIZE_LIMIT"
+          ],
+          "produces_effects": false,
+          "effect_description": "纯计算，不写状态；持久化由显式存储/任务命令负责。"
+        },
+        "status": "implemented_dispatch_baseline_scope_limited",
+        "requirement_refs": [
+          "10-12",
+          "25-02",
+          "60-04"
+        ],
+        "known_limits": "仅覆盖当前已实现的 pointer/get/merge/diff/filter/update 与显式深度、节点、字节上限；不把这些入口的登记或局部测试外推为所有大型/深层文档及全部 10-12 验收均已完成。 filter 不执行表达式，复杂查询语言不在范围内。",
+        "registration_scope": "runtime_dispatch_only_not_promoted_to_command_event_catalog",
+        "contract_status": "runtime_wired_full_command_event_row_pending",
+        "dispatch_status": "implemented_in_cli_dispatch",
+        "payload_catalog_status": "not_in_82_row_command_events_catalog",
+        "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。"
+      },
+      {
+        "id": "EP-PY-TREE-UPDATE",
+        "command": "tree.update",
+        "implementation_language": "python",
+        "exposed_via": [
+          "python_cli",
+          "python_dispatch"
+        ],
+        "module_refs": [
+          "MOD-PY-CLI",
+          "MOD-PY-VALIDATION",
+          "MOD-PY-CONTRACTS"
+        ],
+        "source_symbol": "cli.dispatch/tree.update; validation.update_tree",
+        "neutral_signature": {
+          "input": "{root 或 value，pointer，new_value 或 value_new，create_missing?=false，及显式上限}。",
+          "output": "不修改输入的新树；支持对象成员替换/按需创建，不扩展数组或穿透 null/标量。",
+          "error_codes": [
+            "POINTER_INVALID",
+            "POINTER_NOT_FOUND",
+            "POINTER_TYPE_ERROR",
+            "JSON_DEPTH_LIMIT",
+            "LIMIT_EXCEEDED",
+            "JSON_SIZE_LIMIT"
+          ],
+          "produces_effects": false,
+          "effect_description": "纯计算，不写状态；持久化由显式存储/任务命令负责。"
+        },
+        "status": "implemented_dispatch_baseline_scope_limited",
+        "requirement_refs": [
+          "10-12",
+          "25-02",
+          "60-04"
+        ],
+        "known_limits": "仅覆盖当前已实现的 pointer/get/merge/diff/filter/update 与显式深度、节点、字节上限；不把这些入口的登记或局部测试外推为所有大型/深层文档及全部 10-12 验收均已完成。",
+        "registration_scope": "runtime_dispatch_only_not_promoted_to_command_event_catalog",
+        "contract_status": "runtime_wired_full_command_event_row_pending",
+        "dispatch_status": "implemented_in_cli_dispatch",
+        "payload_catalog_status": "not_in_82_row_command_events_catalog",
+        "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。"
+      },
+      {
+        "id": "EP-PY-STORAGE-READ-VERSION",
+        "command": "storage.read_version",
+        "implementation_language": "python",
+        "exposed_via": [
+          "python_cli",
+          "python_dispatch"
+        ],
+        "module_refs": [
+          "MOD-PY-CLI",
+          "MOD-PY-STORAGE"
+        ],
+        "source_symbol": "cli.dispatch/storage.read_version; RecordStore.read_version",
+        "neutral_signature": {
+          "input": "{category，logical_key?，record_id?} 及显式 state_root/storage_root/root。",
+          "output": "按当前版本选择规则读取的记录及版本信息。",
+          "error_codes": [
+            "STORAGE_CATEGORY_INVALID",
+            "RECORD_NOT_FOUND",
+            "STORAGE_IO_ERROR"
+          ],
+          "produces_effects": false,
+          "effect_description": "纯计算，不写状态；持久化由显式存储/任务命令负责。"
+        },
+        "status": "implemented_dispatch_baseline_scope_limited",
+        "requirement_refs": [
+          "20-01",
+          "20-06",
+          "60-04"
+        ],
+        "known_limits": "仅登记当前本地 JSONL/索引实现及 CLI 分发；完整并发、崩溃故障矩阵、保留策略和 20 系列验收仍以对应证据为准。",
+        "registration_scope": "runtime_dispatch_only_not_promoted_to_command_event_catalog",
+        "contract_status": "runtime_wired_full_command_event_row_pending",
+        "dispatch_status": "implemented_in_cli_dispatch",
+        "payload_catalog_status": "not_in_82_row_command_events_catalog",
+        "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。"
+      },
+      {
+        "id": "EP-PY-STORAGE-SUBMISSION-GET",
+        "command": "storage.submission_get",
+        "implementation_language": "python",
+        "exposed_via": [
+          "python_cli",
+          "python_dispatch"
+        ],
+        "module_refs": [
+          "MOD-PY-CLI",
+          "MOD-PY-STORAGE"
+        ],
+        "source_symbol": "cli.dispatch/storage.submission_get; RecordStore.get_submission",
+        "neutral_signature": {
+          "input": "{submission_id 或 submission_seq} 及显式状态根。",
+          "output": "单条任务提交事实/关联标识与载荷投影。",
+          "error_codes": [
+            "SUBMISSION_NOT_FOUND",
+            "SUBMISSION_FACT_INVALID",
+            "STORAGE_IO_ERROR"
+          ],
+          "produces_effects": false,
+          "effect_description": "纯计算，不写状态；持久化由显式存储/任务命令负责。"
+        },
+        "status": "implemented_dispatch_baseline_scope_limited",
+        "requirement_refs": [
+          "20-18",
+          "00-08",
+          "50-01",
+          "60-04"
+        ],
+        "known_limits": "仅登记当前本地 JSONL/索引实现及 CLI 分发；完整并发、崩溃故障矩阵、保留策略和 20 系列验收仍以对应证据为准。",
+        "registration_scope": "runtime_dispatch_only_not_promoted_to_command_event_catalog",
+        "contract_status": "runtime_wired_full_command_event_row_pending",
+        "dispatch_status": "implemented_in_cli_dispatch",
+        "payload_catalog_status": "not_in_82_row_command_events_catalog",
+        "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。"
+      },
+      {
+        "id": "EP-PY-STORAGE-SUBMISSION-QUERY",
+        "command": "storage.submission_query",
+        "implementation_language": "python",
+        "exposed_via": [
+          "python_cli",
+          "python_dispatch"
+        ],
+        "module_refs": [
+          "MOD-PY-CLI",
+          "MOD-PY-STORAGE"
+        ],
+        "source_symbol": "cli.dispatch/storage.submission_query; RecordStore.submission_facts",
+        "neutral_signature": {
+          "input": "{submission_id?，task_id?，message_id?，root_task_id?，request_id?，idempotency_key?，limit?}。",
+          "output": "facts、count、流式 JSONL 投影方式及 append-only 保留/容量策略说明。",
+          "error_codes": [
+            "SUBMISSION_FACT_INVALID",
+            "STORAGE_IO_ERROR",
+            "INPUT_INVALID"
+          ],
+          "produces_effects": false,
+          "effect_description": "纯计算，不写状态；持久化由显式存储/任务命令负责。"
+        },
+        "status": "implemented_dispatch_baseline_scope_limited",
+        "requirement_refs": [
+          "20-18",
+          "00-08",
+          "50-01",
+          "60-04"
+        ],
+        "known_limits": "仅登记当前本地 JSONL/索引实现及 CLI 分发；完整并发、崩溃故障矩阵、保留策略和 20 系列验收仍以对应证据为准。",
+        "registration_scope": "runtime_dispatch_only_not_promoted_to_command_event_catalog",
+        "contract_status": "runtime_wired_full_command_event_row_pending",
+        "dispatch_status": "implemented_in_cli_dispatch",
+        "payload_catalog_status": "not_in_82_row_command_events_catalog",
+        "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。"
+      },
+      {
+        "id": "EP-PY-STORAGE-SUBMISSION-LINEAGE",
+        "command": "storage.submission_lineage",
+        "implementation_language": "python",
+        "exposed_via": [
+          "python_cli",
+          "python_dispatch"
+        ],
+        "module_refs": [
+          "MOD-PY-CLI",
+          "MOD-PY-STORAGE"
+        ],
+        "source_symbol": "cli.dispatch/storage.submission_lineage; RecordStore.submission_lineage",
+        "neutral_signature": {
+          "input": "{submission_id?，task_id?，message_id?，idempotency_key?} 及显式状态根。",
+          "output": "提交、任务、消息与幂等键之间的世系关联结果。",
+          "error_codes": [
+            "SUBMISSION_NOT_FOUND",
+            "SUBMISSION_FACT_INVALID",
+            "STORAGE_IO_ERROR"
+          ],
+          "produces_effects": false,
+          "effect_description": "纯计算，不写状态；持久化由显式存储/任务命令负责。"
+        },
+        "status": "implemented_dispatch_baseline_scope_limited",
+        "requirement_refs": [
+          "20-18",
+          "00-08",
+          "50-01",
+          "60-04"
+        ],
+        "known_limits": "仅登记当前本地 JSONL/索引实现及 CLI 分发；完整并发、崩溃故障矩阵、保留策略和 20 系列验收仍以对应证据为准。 世系查询不证明所有跨进程写入顺序或外部效果关联已经完整验收。",
+        "registration_scope": "runtime_dispatch_only_not_promoted_to_command_event_catalog",
+        "contract_status": "runtime_wired_full_command_event_row_pending",
+        "dispatch_status": "implemented_in_cli_dispatch",
+        "payload_catalog_status": "not_in_82_row_command_events_catalog",
+        "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。"
+      },
+      {
+        "id": "EP-PY-STORAGE-SCALE-REPORT",
+        "command": "storage.scale_report",
+        "implementation_language": "python",
+        "exposed_via": [
+          "python_cli",
+          "python_dispatch"
+        ],
+        "module_refs": [
+          "MOD-PY-CLI",
+          "MOD-PY-STORAGE"
+        ],
+        "source_symbol": "cli.dispatch/storage.scale_report; RecordStore.scale_report",
+        "neutral_signature": {
+          "input": "{category?=knowledge，query_key/logical_key?，report_cache_entries?=128}。",
+          "output": "当前存储规模、字节/记录/索引和缓存配置等可复现观测报告。",
+          "error_codes": [
+            "STORAGE_CATEGORY_INVALID",
+            "STORAGE_IO_ERROR",
+            "INPUT_INVALID"
+          ],
+          "produces_effects": false,
+          "effect_description": "纯计算，不写状态；持久化由显式存储/任务命令负责。"
+        },
+        "status": "implemented_dispatch_baseline_scope_limited",
+        "requirement_refs": [
+          "20-16",
+          "00-12",
+          "60-04"
+        ],
+        "known_limits": "仅登记当前本地 JSONL/索引实现及 CLI 分发；完整并发、崩溃故障矩阵、保留策略和 20 系列验收仍以对应证据为准。 该报告是当前显式数据的观测，不是大规模性能基准或内存上限实验结论。",
+        "registration_scope": "runtime_dispatch_only_not_promoted_to_command_event_catalog",
+        "contract_status": "runtime_wired_full_command_event_row_pending",
+        "dispatch_status": "implemented_in_cli_dispatch",
+        "payload_catalog_status": "not_in_82_row_command_events_catalog",
+        "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。"
+      },
+      {
+        "id": "EP-PY-CONTEXT-DESCRIBE",
+        "command": "context.describe",
+        "implementation_language": "python",
+        "exposed_via": [
+          "python_cli",
+          "python_dispatch"
+        ],
+        "module_refs": [
+          "MOD-PY-CLI",
+          "MOD-PY-TASK",
+          "MOD-PY-IDENTIFIERS"
+        ],
+        "source_symbol": "cli.dispatch/context.describe; TaskEngine._context_descriptor",
+        "neutral_signature": {
+          "input": "{state_root?，host?，now?，logical_time?，strict_context?，random_seed?/random_source?}。",
+          "output": "ID 版本、严格上下文状态、默认时间/随机源策略及 system_clock_reads=false、global_random_reads=false 等描述。",
+          "error_codes": [
+            "MISSING_CONTEXT",
+            "INPUT_INVALID"
+          ],
+          "produces_effects": false,
+          "effect_description": "纯计算，不写状态；持久化由显式存储/任务命令负责。"
+        },
+        "status": "implemented_dispatch_baseline_scope_limited",
+        "requirement_refs": [
+          "00-03",
+          "60-04"
+        ],
+        "known_limits": "描述当前注入式上下文契约；兼容模式仍允许缺省逻辑零，不能据此宣称所有命令都强制显式 now/id/random。",
+        "registration_scope": "runtime_dispatch_only_not_promoted_to_command_event_catalog",
+        "contract_status": "runtime_wired_full_command_event_row_pending",
+        "dispatch_status": "implemented_in_cli_dispatch",
+        "payload_catalog_status": "not_in_82_row_command_events_catalog",
+        "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。"
+      },
+      {
+        "id": "EP-PY-TASK-EVENTS",
+        "command": "task.events",
+        "implementation_language": "python",
+        "exposed_via": [
+          "python_cli",
+          "python_dispatch"
+        ],
+        "module_refs": [
+          "MOD-PY-CLI",
+          "MOD-PY-TASK"
+        ],
+        "source_symbol": "cli.dispatch/task.events; TaskEngine.task_events",
+        "neutral_signature": {
+          "input": "{state_root?，task_id，after_sequence/event_position?=0，include_states?=false}。",
+          "output": "嵌入任务事件日志的后缀、position/next_position、run/trajectory 关联和 event_source；不创建独立事件文件。",
+          "error_codes": [
+            "TASK_NOT_FOUND",
+            "INPUT_INVALID",
+            "STORAGE_IO_ERROR"
+          ],
+          "produces_effects": true,
+          "effect_description": "只读任务及事件投影，不追加事件；底层任务存储仅在显式 root 下读取。"
+        },
+        "status": "implemented_dispatch_baseline_scope_limited",
+        "requirement_refs": [
+          "00-08",
+          "50-01",
+          "60-04"
+        ],
+        "known_limits": "仅读取现有任务内嵌事件；不证明独立事件总线、全部事件类型、保留/投递矩阵或跨写入方顺序已完成。",
+        "registration_scope": "runtime_dispatch_only_not_promoted_to_command_event_catalog",
+        "contract_status": "runtime_wired_full_command_event_row_pending",
+        "dispatch_status": "implemented_in_cli_dispatch",
+        "payload_catalog_status": "not_in_82_row_command_events_catalog",
+        "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。"
+      },
+      {
+        "id": "EP-PY-TASK-REPLAY",
+        "command": "task.replay",
+        "implementation_language": "python",
+        "exposed_via": [
+          "python_cli",
+          "python_dispatch"
+        ],
+        "module_refs": [
+          "MOD-PY-CLI",
+          "MOD-PY-TASK"
+        ],
+        "source_symbol": "cli.dispatch/task.replay; TaskEngine.replay_task_events",
+        "neutral_signature": {
+          "input": "{task_id，snapshot?/snapshot_id?，events?，after_sequence?，strict?，compare_current?}。",
+          "output": "事件折叠后的状态/位置；可选 compare_current 给出与当前完整任务状态的差异计数。",
+          "error_codes": [
+            "TASK_NOT_FOUND",
+            "SNAPSHOT_NOT_FOUND",
+            "CHECKPOINT_CORRUPT",
+            "SOURCE_INVALID",
+            "INPUT_INVALID"
+          ],
+          "produces_effects": true,
+          "effect_description": "默认只读并在内存中折叠事件；compare_current 只读取当前任务，不保存重放状态。"
+        },
+        "status": "implemented_dispatch_baseline_scope_limited",
+        "requirement_refs": [
+          "00-08",
+          "20-13",
+          "60-08",
+          "60-04"
+        ],
+        "known_limits": "只重放给定或现有事件后缀且默认不保存结果；不证明任意旧快照迁移、全部乱序/重复矩阵或完整事件溯源验收。",
+        "registration_scope": "runtime_dispatch_only_not_promoted_to_command_event_catalog",
+        "contract_status": "runtime_wired_full_command_event_row_pending",
+        "dispatch_status": "implemented_in_cli_dispatch",
+        "payload_catalog_status": "not_in_82_row_command_events_catalog",
+        "contract_promotion_condition": "新增独立版本化命令目录/调整历史注册表断言后，按真实 payload 逐命令补 fields、required、正负样例、outcome matrix 与 kind_payload_map；不得仅复制名称或用任意 JSON 空 schema 冒充完整字段契约。"
+      }
+    ],
+    "runtime_only_contract_summary": {
+      "count": 20,
+      "commands": [
+        "numeric.encode",
+        "numeric.decode",
+        "numeric.divide",
+        "numeric.field_policy",
+        "config.schema",
+        "config.wiring",
+        "config.validate_normalized",
+        "tree.get",
+        "tree.merge",
+        "tree.diff",
+        "tree.filter",
+        "tree.update",
+        "storage.read_version",
+        "storage.submission_get",
+        "storage.submission_query",
+        "storage.submission_lineage",
+        "storage.scale_report",
+        "context.describe",
+        "task.events",
+        "task.replay"
+      ],
+      "contract_status": "promoted_to_main_entrypoints_commands_and_kind_payload_map",
+      "full_outcome_matrix_added": true,
+      "manual_adr_required": false,
+      "review_note": "历史 runtime additional_commands 列表作为提升来源保留；主登记以 entrypoints[] 和 command_events.commands 为准。"
+    },
+    "all_dispatch_command_names": [
+      "config.normalize",
+      "config.schema",
+      "config.validate",
+      "config.validate_normalized",
+      "config.wiring",
+      "context.describe",
+      "direction.transform",
+      "frequency.add",
+      "frequency.merge",
+      "logic.invoke",
+      "logic.register",
+      "logic.verify",
+      "memory.append",
+      "memory.get",
+      "multimodal.map",
+      "numeric.decode",
+      "numeric.divide",
+      "numeric.encode",
+      "numeric.field_policy",
+      "openai.enqueue",
+      "openai.request",
+      "path_score",
+      "ping",
+      "preparation.context",
+      "preparation.plan",
+      "preparation.prepare",
+      "prompt.registry",
+      "prompt.render",
+      "prompt.validate_candidate",
+      "queue.ack",
+      "queue.claim",
+      "queue.recover",
+      "queue.submit",
+      "queue.view",
+      "reference.resolve",
+      "resource.report",
+      "segment",
+      "segment.stream",
+      "segmentation",
+      "shift.organize",
+      "shift.restore",
+      "six.validate",
+      "spacetime.add",
+      "spacetime.checkpoint.restore",
+      "spacetime.checkpoint.save",
+      "spacetime.collision",
+      "spacetime.cross_dimension",
+      "spacetime.direction",
+      "spacetime.guard",
+      "spacetime.hyperoperation",
+      "spacetime.intersect",
+      "spacetime.merge",
+      "spacetime.move",
+      "spacetime.operate",
+      "spacetime.penetrate",
+      "spacetime.replay",
+      "spacetime.sub",
+      "spacetime.subtract",
+      "spacetime.trajectory.replay",
+      "spacetime.trajectory.save",
+      "storage.append",
+      "storage.compact",
+      "storage.compaction_status",
+      "storage.get",
+      "storage.query",
+      "storage.read_version",
+      "storage.rebuild",
+      "storage.scale_report",
+      "storage.snapshot_export",
+      "storage.snapshot_import",
+      "storage.snapshot_verify",
+      "storage.submission_get",
+      "storage.submission_lineage",
+      "storage.submission_query",
+      "task.cancel",
+      "task.correct",
+      "task.events",
+      "task.execute",
+      "task.get",
+      "task.receipt",
+      "task.replay",
+      "task.restore",
+      "task.retry",
+      "task.retry_due",
+      "task.snapshot",
+      "task.submit",
+      "task.terminate",
+      "task.view",
+      "test.run",
+      "test.vector",
+      "test.vectors",
+      "text.offsets",
+      "tree.diff",
+      "tree.filter",
+      "tree.get",
+      "tree.merge",
+      "tree.update",
+      "view.task",
+      "worker"
+    ],
+    "all_dispatch_command_count": 99
+  },
+  "host_migration_checklist": [
+    {
+      "id": "HOST-CHECK-01",
+      "area": "effects",
+      "requirement": "实现 dictionary.lookup、append、knowledge.supplement、external.ai.request、user.clarification 及结果查询/取消；每个效果使用 effect_id 和幂等键。",
+      "evidence_required": "成功、永久失败、超时、结果未知、取消、重复和迟到回执向量。",
+      "status": "host_evidence_pending"
+    },
+    {
+      "id": "HOST-CHECK-02",
+      "area": "numeric_types",
+      "requirement": "精确实现大整数、十进制字符串、词频上限、溢出/饱和和 JSON 无损序列化；不得使用会回绕的宿主默认整数。",
+      "evidence_required": "2^53-1、2^64-1、加一溢出、乘法中间值和十进制字符串跨语言对照。",
+      "status": "baseline_vectors_available_host_mapping_pending"
+    },
+    {
+      "id": "HOST-CHECK-03",
+      "area": "storage_atomicity",
+      "requirement": "区分权威 JSONL、可重建索引和缓存；追加、fsync、临时文件替换、文件锁和损坏尾块处理必须可恢复。",
+      "evidence_required": "每个崩溃点的故障注入、原始记录 sha256、重启恢复和并发追加结果。",
+      "status": "local_baseline_tested_full_fault_matrix_pending"
+    },
+    {
+      "id": "HOST-CHECK-04",
+      "area": "version_migration",
+      "requirement": "声明知识、规则、提示词、索引、任务和快照版本；旧索引可重建，不兼容快照拒绝原地恢复，破坏性变更提供迁移或显式双版本。",
+      "evidence_required": "旧版本样本、迁移前后查询一致报告、不兼容拒绝错误和回滚方案。",
+      "status": "migration_matrix_pending"
+    },
+    {
+      "id": "HOST-CHECK-05",
+      "area": "capability_declaration",
+      "requirement": "宿主启动时读取能力与版本声明，按语言和适配器报告可用命令、可选能力及缺失项；可选能力关闭不得破坏本地分词主链。",
+      "evidence_required": "能力开启/关闭矩阵、版本不兼容响应和缺失项字段检查。",
+      "status": "registry_defined_host_negotiation_pending"
+    },
+    {
+      "id": "HOST-CHECK-06",
+      "area": "security_and_dependencies",
+      "requirement": "按 dependency_boundaries.json 审查第三方包、网络、时钟、随机、环境秘密、动态代码和媒体解码；不可信逻辑必须由宿主沙箱隔离。",
+      "evidence_required": "依赖清单、导入/权限扫描、秘密字段测试和沙箱资源限制报告。",
+      "status": "repository_baseline_registered_host_review_pending"
+    }
+  ],
+  "known_limitations": [
+    {
+      "id": "LIMIT-01",
+      "classification": "defined_not_fully_verified",
+      "statement": "154 个父任务的规范与实现不能由现有命令或测试全部覆盖；task_inventory 中 pending 状态不因新增本登记而改变。",
+      "requirement_refs": [
+        "90-11"
+      ]
+    },
+    {
+      "id": "LIMIT-02",
+      "classification": "partially_verified",
+      "statement": "Python 已有存储、分词、时空、任务和适配器基线及单元测试；Zig 仅实现登记的命令子集，二者不能宣称完整功能或字节级输出相同。",
+      "requirement_refs": [
+        "90-11",
+        "90-12"
+      ]
+    },
+    {
+      "id": "LIMIT-03",
+      "classification": "experimental_or_unbenchmarked",
+      "statement": "低内存索引、分词消歧规模、时空碰撞优化和本地优先调度四个假设仍按 validation_plan 执行，尚无本登记产生的基准结论。",
+      "requirement_refs": [
+        "00-12",
+        "90-11"
+      ]
+    },
+    {
+      "id": "LIMIT-04",
+      "classification": "undefined",
+      "statement": "SEG-D02 的第 4～7 层、SEG-D08 全局路径评分、SEG-D17 最终频率公式、部分高维方向/碰撞和自然语言语义映射不得描述为已支持。",
+      "requirement_refs": [
+        "90-11"
+      ],
+      "decision_refs": [
+        "SEG-D02",
+        "SEG-D08",
+        "SEG-D17"
+      ]
+    },
+    {
+      "id": "LIMIT-05",
+      "classification": "non_goal",
+      "statement": "核心不是完整存储、网络、模型、OCR、语音识别、视频解码、鉴权或跨语言直接互调产品；不提供 HTTP 服务，也不要求宿主使用 Python 或 Zig。",
+      "requirement_refs": [
+        "90-10",
+        "90-11"
+      ]
+    },
+    {
+      "id": "LIMIT-06",
+      "classification": "host_dependent",
+      "statement": "真实模型质量、外部搜索、人工界面、多写入方部署、进程沙箱和实际内存/吞吐需由宿主环境单独验证。",
+      "requirement_refs": [
+        "90-10",
+        "90-11"
+      ]
+    },
+    {
+      "id": "LIMIT-07",
+      "classification": "current_baseline_tests_passing_with_limited_scope",
+      "statement": "2026-12-05 在 Python 3.15.2 下全量 unittest 共 309 项，结果为 Ran 309 tests OK；zig build test 通过。10-10 共享向量共 34 项，Python 期望、Zig 期望及双端共同字段比较均为 34/34 通过，failed_vectors=0。该结果只覆盖实际执行的测试和向量明确比较的共同字段，不代表完整 JSON 逐字段一致，也不代表全部父任务已完成；真实模型质量、实际性能/成本以及未定义的高维方向、碰撞和最终频率公式等限制仍然有效。",
+      "requirement_refs": [
+        "90-11",
+        "90-12"
+      ]
+    }
+  ],
+  "research_review": {
+    "requirement_id": "90-12",
+    "conclusion_classes": {
+      "verified": "有明确命令、输入、期望和可重复证据支持的限定范围结论。",
+      "partially_verified": "主链或部分向量已验证，但规模、全部边界、跨语言或宿主条件未完成。",
+      "unverified": "已有设计或计划，但缺少实验/实测证据。",
+      "falsified": "已有可复现反例证明假设或主张不成立；不得通过忽略失败样本规避。"
+    },
+    "conclusions": [
+      {
+        "id": "REVIEW-C01",
+        "class": "verified",
+        "scope": "本登记六份 JSON 可解析、ID/引用/非空约束和错误码存在性由 tests/python/test_spec_registry.py 校验。",
+        "evidence_command": "python -m unittest tests.test_spec_registry -v",
+        "follow_up": "登记结构变化时同步扩展测试。"
+      },
+      {
+        "id": "REVIEW-C02",
+        "class": "partially_verified",
+        "scope": "现有 Python 单元测试覆盖严格 JSON、错误目录、存储恢复、分词向量、基础时空、任务队列、部分多模态映射及 E2E 覆盖自检；2026-12-05 在 Python 3.15.2 下全量 309 项测试通过（Ran 309 tests OK），zig build test 亦通过。capability_declaration.python_command_names 共 79 个名称（不混入 python_api_names 的额外 API 名称），运行时 SUPPORTED_COMMANDS 为 70 个，差额为 9 个未单列分发别名；命令名称和测试通过均不覆盖全部父任务、E2E 场景的全部检查或规模假设。",
+        "evidence_command": "python --version（Python 3.15.2）；python -m unittest discover -s tests（Ran 309 tests, OK）；cd ../zig && zig build test；由 capability_declaration.python_command_names 与 superintelligence.cli.SUPPORTED_COMMANDS 计数得 79/70",
+        "follow_up": "按 validation_plan 和 90-12 保存规模、故障和对照证据；继续逐项核验父任务与 E2E 检查，不把当前全量 unittest 通过解释为全部父任务完成。"
+      },
+      {
+        "id": "REVIEW-C03",
+        "class": "unverified",
+        "scope": "低内存索引、词频消歧、时空碰撞和本地优先调度的性能/成本假设尚未运行对应最小实验。",
+        "evidence_command": "实验执行后填写 EXP-INDEX-001、EXP-SEG-001、EXP-SPACETIME-001、EXP-SCHED-001 的 evidence_to_save",
+        "follow_up": "允许否定结论；依据实测决定保留、修复或回退方案。"
+      },
+      {
+        "id": "REVIEW-C04",
+        "class": "partially_verified",
+        "scope": "2026-12-05 运行 10-10 核心向量：total=34，python_expect_pass=34，zig_expect_pass=34，cross_language_pass=34，failed_vectors=0，即 34/34 共享向量在 Python 与 Zig 双端通过。通过范围仅限各向量 normalize/compare_paths 明确记录的共同字段及期望；错误只比较稳定 code，不比较未纳入的诊断消息、details、运行时元数据和实现专有字段。因此这不是完整 JSON 逐字段一致，也不是全部命令、全部父任务或直接互调能力的一致性证明。",
+        "evidence_command": "python -m unittest tests.test_cross_language -v（共享向量 shared/vectors/core-v1.json；输出 total=34, python_expect_pass=34, zig_expect_pass=34, cross_language_pass=34, failed_vectors=0；Ran 2 tests OK）",
+        "follow_up": "新增或修改向量后继续双端重跑，并显式维护归一化和忽略字段；不得把当前共同字段结果描述为完整跨语言 JSON 一致，真实模型、实际性能/成本及未定义公式和高维语义仍按 LIMIT-03、LIMIT-04、LIMIT-06 保留限制。"
+      },
+      {
+        "id": "REVIEW-C05",
+        "class": "falsified",
+        "scope": "“ping 中列出命令或现有单元测试通过即表示 154 个父任务、全部 SEG 扩展和完整宿主产品已完成”的主张不成立；任务清单仍有 pending，且多个公式明确待规范。",
+        "evidence_command": "核对 shared/task_inventory.json 与 adr.json 的 pending/partially_determined 状态",
+        "follow_up": "发布说明和能力协商继续使用分级状态，禁止把计划功能写成已支持。"
+      }
+    ]
+  }
+}

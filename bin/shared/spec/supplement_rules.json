@@ -1,0 +1,1143 @@
+{
+  "schema_version": "1.0.0",
+  "registry_version": "1.0.0",
+  "title": "待规范项补充规则（13 项）",
+  "source": "超级智能.md 第一大块 3A 第 7 节、附录第 1～3 节；第二大块 00-05、00-06、20-03、30-06、30-11、30-12、40-06、40-07、40-08、40-09、70-02、70-07、80-07。",
+  "authority": "本文件为补齐原登记中 blocked_spec 的版本化规则草案，不替代 shared/spec/adr.json 的既有记录；adr.json 中尚未确认的条目保持原状态。",
+  "confirmation": "ai_drafted_pending_owner_review",
+  "activation": {
+    "default_profile": "none",
+    "enable_profile": "sup-v1",
+    "rule": "默认 profile=none 时相关能力继续返回 SPEC_REQUIRED，既有测试、历史证据和默认行为不变；仅在请求或配置显式指定 profile=sup-v1 时启用本文件规则。",
+    "approval": "业务负责人确认并把 profile 写入版本化配置后，才能改变默认值；未确认前不得用本文件规则重算历史结果。"
+  },
+  "calibration": {
+    "date": "2026-12-08",
+    "method": "逐条对照 超级智能.md 对应段落、现有 Python 实现与既有 ADR；只修正规范与实现、术语或错误语义的冲突，不改动 shared/acceptance 历史证据。",
+    "sources": [
+      "超级智能.md 3A 第 7.1～7.5 节、3B 第 6 节、40-12 轨迹格式",
+      "python/superintelligence/storage.py",
+      "python/superintelligence/spacetime.py",
+      "python/superintelligence/segmentation.py",
+      "python/superintelligence/adapters.py"
+    ],
+    "findings": [
+      {
+        "rule_id": "SUP-00-05",
+        "existing_support": "partial",
+        "code_refs": ["storage.py#INDEX_VERSION=3", "storage.py#_rebuild_index_unlocked", "storage.py#iter_raw"],
+        "conflict": "JSON 索引 v3 已实现；二进制 .inode 未实现。",
+        "resolution": "默认键规范化固定为 logical_key 原样 UTF-8，不做大小写折叠；.inode 只作派生加速，删除不影响查询。"
+      },
+      {
+        "rule_id": "SUP-00-06",
+        "existing_support": "partial",
+        "code_refs": ["spacetime.py#guard", "spacetime.py#add_subtract", "spacetime.py#_numeric_bounds", "spacetime.py#move", "spacetime.py#intersect", "spacetime.py#penetrate", "spacetime.py#merge"],
+        "conflict": "现有加减按 values 逐元素做精确整数运算，溢出策略为 error|saturate；六槽位区间加减、乘除与扩大/缩小未实现。",
+        "resolution": "溢出字段统一为 overflow_policy/min_value/max_value；区间与乘除、扩大/缩小标记为 sup-v1 扩展，未实现前继续 SPEC_REQUIRED。"
+      },
+      {
+        "rule_id": "SUP-20-03",
+        "existing_support": "none",
+        "code_refs": ["storage.py#_public_raw"],
+        "conflict": "编解码尚未实现。",
+        "resolution": "实现必须以 SUP-00-05 的字节布局与向量为准，且不得改变权威读取路径。"
+      },
+      {
+        "rule_id": "SUP-30-06",
+        "existing_support": "partial",
+        "code_refs": ["segmentation.py#validate_rules", "segmentation.py#_rule_actions", "segmentation.py#Candidate.sort_key"],
+        "conflict": "现有校验只接受第 1～3 层，第 4～7 层返回 SPEC_REQUIRED；候选排序含词频、长度、文本等前置键。",
+        "resolution": "第 4～7 层复用既有动作字段 mark/pos/boundary，启用要求 rules_version≥2.0.0；候选排序仍按 SEG-D05，不并入规则应用顺序。"
+      },
+      {
+        "rule_id": "SUP-30-11",
+        "existing_support": "none",
+        "code_refs": ["spacetime.py#TrajectoryStore", "segmentation.py#EX-SEG-021"],
+        "conflict": "首版只保留有序数组，无语义关联实现。",
+        "resolution": "只登记级别、证据与消歧；不得改变既有 token 顺序或偏移。"
+      },
+      {
+        "rule_id": "SUP-30-12",
+        "existing_support": "none",
+        "code_refs": ["segmentation.py#degree_scope_value_emotion_mapping"],
+        "conflict": "代码明确标记 blocked_spec。",
+        "resolution": "映射只产生有序桶与关系，不推导倍率或六变量数值。"
+      },
+      {
+        "rule_id": "SUP-40-06",
+        "existing_support": "partial",
+        "code_refs": ["spacetime.py#intersect"],
+        "conflict": "现有相交是一维离散集合并返回 defined_1d_set_difference_only。",
+        "resolution": "2～3 维为 sup-v1 扩展；连续几何边界继续 SPEC_REQUIRED。"
+      },
+      {
+        "rule_id": "SUP-40-07",
+        "existing_support": "partial",
+        "code_refs": ["spacetime.py#penetrate"],
+        "conflict": "现有实现按一维有序层与 step_size/start_layer/stop_on_hit/stop_on_miss/max_layers 遍历。",
+        "resolution": "沿用这些字段与 stopped_reason 语义；高维与碰撞面为扩展。"
+      },
+      {
+        "rule_id": "SUP-40-08",
+        "existing_support": "partial",
+        "code_refs": ["spacetime.py#merge"],
+        "conflict": "现有策略名为 coexist/source_wins/target_wins；幂等依赖 operation_id+prior_result+input_hash。",
+        "resolution": "规范改用既有策略名；overlay/reject 为 sup-v1 扩展；幂等键与重复返回语义按现有实现描述。"
+      },
+      {
+        "rule_id": "SUP-40-09",
+        "existing_support": "none",
+        "code_refs": ["spacetime.py#UNDEFINED_OPERATIONS"],
+        "conflict": "乘除、↑/↓ 当前全部返回 SPEC_REQUIRED。",
+        "resolution": "操作符表先作为规范；实现前不得用近似结果替代。"
+      },
+      {
+        "rule_id": "SUP-70-02",
+        "existing_support": "none",
+        "code_refs": ["adapters.py#text", "spacetime.py#guard"],
+        "conflict": "现有适配只保留候选与缺失状态。",
+        "resolution": "不改变现有候选/缺失语义，不补造数值。"
+      },
+      {
+        "rule_id": "SUP-70-07",
+        "existing_support": "partial",
+        "code_refs": ["adapters.py#_axis_family", "adapters.py#_positive_rate"],
+        "conflict": "适配器把 row/column 别名归并为 y/x，但不自动翻转行号；采样率/帧率有 missing 状态。",
+        "resolution": "规范不声明自动翻转；轴方向与“上/下”必须来自显式 profile，缺失时返回 SAMPLE_RATE_INVALID 或 TARGET_AMBIGUOUS。"
+      },
+      {
+        "rule_id": "SUP-80-07",
+        "existing_support": "none",
+        "code_refs": ["spacetime.py#TrajectoryStore.replay"],
+        "conflict": "视图模型尚未实现。",
+        "resolution": "只登记视图结构与投影约束；不得改变核心轨迹字段。"
+      }
+    ]
+  },
+  "global_conventions": {
+    "exact_numbers": "所有参与判定的数值使用 JSON 整数或十进制字符串；禁止宿主浮点数、NaN 和无穷参与比较或累计。",
+    "missing_policy": "缺少依据的六变量槽位保留 null 并记录 missing_reason；不得补 0、不得猜测单位。",
+    "determinism": "相同输入、相同规则与配置版本必须产生逐字节相同的结果；禁止依赖哈希遍历顺序、宿主返回顺序或系统时钟。",
+    "versioning": "公式、单位、阈值、轴顺序或优先级变化必须提升 registry_version 主版本并提供新旧对照向量；旧结果按原版本回放。",
+    "error_policy": "已知非法输入返回 error_catalog.json 中的稳定错误码；未定义子能力返回 SPEC_REQUIRED，不得用空实现或近似结果冒充。",
+    "event_order": "同一层内按 (降序 priority, 升序 layer, 升序 rule_id) 处理；命中动作按该顺序追加到轨迹。",
+    "coordinate_units": "字节偏移以字节为单位；网格坐标以整数单元为单位；时间刻度以 tick 为单位，tick 的物理含义由 70-07 的轴配置给出。"
+  },
+  "rules": [
+    {
+      "id": "SUP-00-05",
+      "requirement_id": "00-05",
+      "title": "JSON 主知识、派生索引与 .inode 字节布局",
+      "source_locator": "超级智能.md 4102-4114；3A 第 4 节；附录第 1 节",
+      "status": "defined_v1",
+      "adr_refs": [
+        "RESP-03",
+        "COMPAT-REBUILDABLE-STORAGE"
+      ],
+      "inputs": [
+        "权威来源：.json 数组记录、.jsonl 逐行记录和 .inc 增量行；每行是一个完整 JSON 对象。",
+        "派生输入：现有 JSON 索引文件的 records/default/files/key_index/index_sha256 字段。"
+      ],
+      "preconditions": [
+        "原始记录始终是权威来源；任何索引文件（含 .inode）都标记 authoritative=false。",
+        "删除 .inode 不得改变任何查询结果，只能影响读取速度。"
+      ],
+      "normative_rules": [
+        {
+          "id": "IDX-R1",
+          "text": "坐标定义：offset 为记录首字节在源文件中的 0 基偏移；end_offset 为结束字节的排他偏移；raw_bytes = end_offset - offset。"
+        },
+        {
+          "id": "IDX-R2",
+          "text": "行字节包含行终止符：若行以 LF 结束，raw_bytes 计入该 LF；CRLF 计入 2 字节；raw_sha256 对包含终止符的原始字节计算，十六进制小写。"
+        },
+        {
+          "id": "IDX-R3",
+          "text": "received_seq 为主文件内按物理行顺序的 1 基序号；不同文件之间不重排，损坏行也占用序号。"
+        },
+        {
+          "id": "IDX-R4",
+          "text": "坐标计算：第 1 行 offset=0；第 i>1 行 offset = 第 i-1 行 end_offset；同一文件内各记录区间必须首尾相接且互不重叠。"
+        },
+        {
+          "id": "IDX-R5",
+          "text": "全量索引包含原始、历史、待校验、隔离和损坏记录；默认生效视图只引用已校验且处于默认版本的记录，两者分别查询。"
+        },
+        {
+          "id": "IDX-R6",
+          "text": ".inode 是可选加速文件，固定小端序。头部 64 字节：0-7 魔数 ASCII \"SINODE1\\0\"；8-9 layout_version=1；10-11 flags（bit0 表示含默认表）；12-15 record_count(u32)；16-19 default_count(u32)；20-23 corrupt_count(u32)；24-31 body_length(u64)；32-63 body_sha256(32 字节，覆盖文件表+记录表+默认表)。"
+        },
+        {
+          "id": "IDX-R7",
+          "text": "文件表紧随头部：u16 file_count，随后每项为 u16 file_id + u16 role_length + role 的 UTF-8 字节，按 file_id 升序且不重复。"
+        },
+        {
+          "id": "IDX-R8",
+          "text": "记录表紧随文件表：按 (file_id 升序, offset 升序) 排列的定长 72 字节项：file_id(u16)、flags(u16，bit0=parse_error)、line(u32)、offset(u64)、end_offset(u64)、raw_bytes(u64)、received_seq(u64)、raw_sha256(32 字节)。"
+        },
+        {
+          "id": "IDX-R9",
+          "text": "默认表（flags bit0=1 时存在）：u32 entry_count，随后每项为 key_sha256(32 字节) + record_index(u32)，按 key_sha256 字节序升序；record_index 指向记录表下标。"
+        },
+        {
+          "id": "IDX-R10",
+          "text": "校验顺序：魔数→layout_version→头部长度→body_length 与实际字节数一致→body_sha256→record_count/default_count 与表长一致→每条坐标满足 IDX-R1/R2/R4。任一步失败即判定整个 .inode 无效。"
+        },
+        {
+          "id": "IDX-R11",
+          "text": "无效或缺失的 .inode 从 JSON 记录重建，不报错中断业务；损坏的原始行隔离为 parse_error 记录，不删除、不覆盖。"
+        }
+      ],
+      "outputs": [
+        "全量坐标表：file_id/line/offset/end_offset/raw_bytes/received_seq/raw_sha256。",
+        "默认生效视图：key_sha256 → record_index 的有序表。",
+        "重建诊断：corrupt_count、rebuild_reason 和 metrics。"
+      ],
+      "errors": [
+        "INDEX_COORDINATE_INVALID：偏移不满足 IDX-R1/R2/R4。",
+        "INDEX_SOURCE_CHANGED：源文件清单、大小或哈希与索引头不一致，需重建。",
+        "INDEX_REBUILD_FAILED：重建后仍无法通过校验。",
+        "RECORD_UTF8_INVALID / RECORD_CORRUPT：损坏行内容，进入隔离而非静默丢弃。"
+      ],
+      "test_vectors": [
+        {
+          "id": "IDX-V1",
+          "description": "两行 JSONL，含换行符，偏移与哈希可手算。",
+          "lines": [
+            "{\"kind\":\"knowledge\",\"record_id\":\"r1\"}\n",
+            "{\"kind\":\"knowledge\",\"record_id\":\"r2\"}\n"
+          ],
+          "expected": {
+            "record_1": {
+              "offset": 0,
+              "end_offset": 38,
+              "raw_bytes": 38,
+              "received_seq": 1,
+              "raw_sha256": "ba1f70b4e97d317fd9310cd0a85297b294dea1d8ed4c08a4c7a4d7cf51656eb9"
+            },
+            "record_2": {
+              "offset": 38,
+              "end_offset": 76,
+              "raw_bytes": 38,
+              "received_seq": 2,
+              "raw_sha256": "3d78f85d9632927d8e6372a3b43b451801e9bfa9c27ef80f5e942dc291f340a5"
+            },
+            "source_sha256": "4528fa73e8ab2f21ada40bc060ca9ffff6ef56fadbbe9be7c0b2865534af4bb4"
+          }
+        }
+      ],
+      "boundaries": [
+        "不规定内存映射；实现必须按块读取。",
+        "不把 .inc 的待校验记录提升为默认知识；默认指针由独立流程改变。",
+        "不同实现只需对本文件向量产生相同字节与坐标，不要求相同内部数据结构。"
+      ]
+    },
+    {
+      "id": "SUP-00-06",
+      "requirement_id": "00-06",
+      "title": "时空运算形式化",
+      "source_locator": "超级智能.md 4115-4127；3A 第 7.1～7.5 节；附录第 1～3 节",
+      "status": "defined_v1",
+      "adr_refs": [
+        "RESP-05",
+        "COMPAT-PENDING-EXPLICIT"
+      ],
+      "inputs": [
+        "场景 A（来源）与 B（目标/当前数据），各含时间、空间两个分量。",
+        "每个分量含 dimension、shape、可选 cells（坐标→值）以及固定六槽位。",
+        "运算名、方向、层、步数、边界与冲突策略。"
+      ],
+      "preconditions": [
+        "六槽位名称与顺序固定：time_base、time_coefficient、time_range、space_base、space_coefficient、space_range；维度再高也不增加槽位。",
+        "默认要求同侧同维度、同 value_type、同单位；跨维必须给出唯一 cross_dimension_mapping，否则 CROSS_DIMENSION_TARGET_REQUIRED。",
+        "缺失槽位保持 null；参与数值运算的槽位必须非缺失否则 SIX_ELEMENT_MISSING。"
+      ],
+      "normative_rules": [
+        {
+          "id": "ST-R1",
+          "text": "槽位取值：标量或 {value,value_type,unit,min,max,source}；value_type ∈ {integer,decimal,string,boolean,any}；数值槽位只接受整数或十进制字符串。"
+        },
+        {
+          "id": "ST-R2",
+          "text": "同侧校验：time 对 time、space 对 space 分别比较 dimension；不要求 time.dimension == space.dimension；shape 不一致且无逐项映射时 SHAPE_INCOMPATIBLE。"
+        },
+        {
+          "id": "ST-R3",
+          "text": "逐元素基线（现有实现）：对所选侧 values/data/value 的同形叶子做精确整数加减；六槽位按同样规则逐项处理。区间槽加减属于 sup-v1 扩展：区间加 [a.start+b.start, a.end+b.end]，区间减 [a.start-b.end, a.end-b.start]。"
+        },
+        {
+          "id": "ST-R4",
+          "text": "边界：请求可选 overflow_policy ∈ {error, saturate} 与 min_value/max_value。error 时上溢 SPACETIME_OVERFLOW、下溢 SPACETIME_UNDERFLOW；saturate 时截断到边界并标记 SPACETIME_SATURATED。未声明边界时不做隐式截断。"
+        },
+        {
+          "id": "ST-R5",
+          "text": "sup-v1 扩展：乘法为槽位乘以标量 s，范围槽两端同乘，s<0 时交换端点；除法要求 s≠0，按 28 位有效数字、ROUND_HALF_EVEN，s=0 返回 NUMBER_INVALID；非标量乘除（张量积、矩阵乘）返回 SPEC_REQUIRED。现有实现只支持整数加减，未启用前乘除仍返回 SPEC_REQUIRED。"
+        },
+        {
+          "id": "ST-R6",
+          "text": "扩大：space 轴长 L 变为 L*k，k 为整数且 k≥2；原坐标映射为 新坐标 = 旧坐标*k，新增单元为空（missing），不复制值。缩小：L 变为 floor(L/k)，保留索引 < floor(L/k) 的单元，被丢弃数量写入 dropped_cells。"
+        },
+        {
+          "id": "ST-R7",
+          "text": "↑↑ 表示连续扩大 n 次，等价因子 k^n；↓↓ 表示连续缩小 n 次；n≥1。任何扩大后的总单元数超过 max_cells（默认 1048576）返回 SPACETIME_OVERFLOW，不产生部分结果。"
+        },
+        {
+          "id": "ST-R8",
+          "text": "方向向量固定为 右+ X、左- X、上+ Y、下- Y、前+ Z、后- Z；轴顺序 [X,Y,Z]。direction_role 只能取 source_movement 或 intrusion_face，不得同一请求混用两种解释。"
+        },
+        {
+          "id": "ST-R9",
+          "text": "位移：坐标 += 向量*steps，steps 为正整数；越界时 policy=strict 返回 COORDINATE_OUT_OF_BOUNDS，policy=saturate 停在边界并标记 SPACETIME_SATURATED。位移必须记录原坐标、新坐标与方向，可逆性以反方向位移表达。"
+        },
+        {
+          "id": "ST-R10",
+          "text": "层级：layer_index 从 0 开始，0 为最外层，数值增大表示向内；默认按 layer_index 升序逐层处理，step_size≥1。"
+        },
+        {
+          "id": "ST-R11",
+          "text": "相交：两个离散坐标集合的交集；按 (坐标元组字典序) 输出。剩余边界为两侧各自的集合差，仅对离散单元成立；连续几何边界仍返回 SPEC_REQUIRED。"
+        },
+        {
+          "id": "ST-R12",
+          "text": "合并：默认 coexist（保留双方），不静默覆盖；同一坐标两侧值不同则记为冲突。只有显式策略允许时才覆盖、叠加或拒绝。"
+        },
+        {
+          "id": "ST-R13",
+          "text": "停止条件：得到所需结果、到达最内层、满足 stop_on_hit/stop_on_miss、达到 max_layers 或 max_steps。达到上限返回 stopped_reason=max_steps，不得继续。"
+        },
+        {
+          "id": "ST-R14",
+          "text": "运算性质：无边界截断时加法交换；有截断或饱和时不可假定交换。相交交换且幂等；合并按 (source_id,source_version,op_id) 幂等但不交换。"
+        }
+      ],
+      "outputs": [
+        "结果六槽位与坐标，附 guard 报告（维度、类型、单位、形状检查）。",
+        "中间状态、当前层、当前步、命中/冲突与停止原因。",
+        "轨迹：每步输入、操作、输出和版本。"
+      ],
+      "errors": [
+        "DIMENSION_MISSING / DIMENSION_MISMATCH / VALUE_TYPE_MISMATCH / SHAPE_INCOMPATIBLE",
+        "CROSS_DIMENSION_TARGET_REQUIRED / TARGET_AMBIGUOUS / TARGET_NOT_FOUND",
+        "SIX_ELEMENT_MISSING / SIX_ELEMENT_COUNT_INVALID / BOUNDS_INVALID",
+        "SPACETIME_OVERFLOW / SPACETIME_SATURATED / SPACETIME_UNDERFLOW",
+        "DIRECTION_UNKNOWN / COORDINATE_OUT_OF_BOUNDS / LAYERS_EMPTY / LIMIT_EXCEEDED",
+        "SPEC_REQUIRED：大于三维的碰撞、连续几何边界和非标量乘除。"
+      ],
+      "examples": [
+        {
+          "id": "ST-EX1",
+          "description": "同维时间槽加法，可手算。",
+          "a": {
+            "time_base": 10,
+            "time_range": [
+              2,
+              4
+            ]
+          },
+          "b": {
+            "time_base": 5,
+            "time_range": [
+              1,
+              3
+            ]
+          },
+          "op": "add",
+          "expected": {
+            "time_base": 15,
+            "time_range": [
+              3,
+              7
+            ]
+          }
+        },
+        {
+          "id": "ST-EX2",
+          "description": "一维离散相交与剩余边界，可手算。",
+          "a_cells": [
+            0,
+            2,
+            4
+          ],
+          "b_cells": [
+            2,
+            3
+          ],
+          "expected": {
+            "intersection": [
+              2
+            ],
+            "source_only": [
+              0,
+              4
+            ],
+            "target_only": [
+              3
+            ]
+          }
+        }
+      ],
+      "boundaries": [
+        "四维及以上方向、碰撞面和资源上限仍返回 SPEC_REQUIRED。",
+        "文本中“刚才/上面”等词到方向的映射由 70-02/70-07 负责，本规则只接受已解析的方向或向量。"
+      ]
+    },
+    {
+      "id": "SUP-20-03",
+      "requirement_id": "20-03",
+      "title": "可选 .inode 编码与解码",
+      "source_locator": "超级智能.md 4398-4410；SUP-00-05",
+      "status": "defined_v1",
+      "adr_refs": [
+        "RESP-03"
+      ],
+      "inputs": [
+        "SUP-00-05 定义的全量坐标表、文件表与默认表。"
+      ],
+      "preconditions": [
+        ".inode 只能由权威 JSON 记录派生；编码前必须完成坐标与哈希计算。",
+        "解码不得访问源文件内容即可恢复坐标；源文件内容校验由上层按 raw_sha256 执行。"
+      ],
+      "normative_rules": [
+        {
+          "id": "COD-R1",
+          "text": "编码：按 IDX-R6～R9 顺序写头部、文件表、记录表、默认表；整数一律小端序；字符串仅用于文件 role，UTF-8 编码，role_length 为字节数。"
+        },
+        {
+          "id": "COD-R2",
+          "text": "文件表 file_id 从 0 连续分配，顺序为源文件清单顺序；角色名重复时按清单顺序各占一个 id，不合并。"
+        },
+        {
+          "id": "COD-R3",
+          "text": "记录表按 (file_id, offset) 升序；同一 offset 不允许重复；parse_error 行仍写入并可查询。"
+        },
+        {
+          "id": "COD-R4",
+          "text": "默认表 key_sha256 = SHA-256(UTF-8(logical_key 原样))，不做大小写折叠或 Unicode 规范化；同一键多次出现时只保留最后一条已校验记录，其余留在全量记录表但不进默认表。"
+        },
+        {
+          "id": "COD-R5",
+          "text": "解码：先校验头部与 body_sha256，再读表；遇到截断、长度越界、字段非排序或计数不符一律整体判无效，返回 bool 而不抛宿主异常。"
+        },
+        {
+          "id": "COD-R6",
+          "text": "跨语言向量：编码同一坐标表必须产生逐字节相同的 .inode；解码后坐标表、raw_sha256 和默认键映射必须与输入完全相等。"
+        }
+      ],
+      "outputs": [
+        "编码结果：小端序字节流与 body_sha256。",
+        "解码结果：files、records、default、valid 标志和失败原因。"
+      ],
+      "errors": [
+        "INDEX_COORDINATE_INVALID / INDEX_SOURCE_CHANGED / INDEX_REBUILD_FAILED",
+        "SPEC_REQUIRED：未声明的 layout_version。"
+      ],
+      "test_vectors": [
+        {
+          "id": "COD-V1",
+          "description": "用 IDX-V1 的两条记录编码再解码。",
+          "input": "IDX-V1",
+          "expected": {
+            "layout_version": 1,
+            "record_count": 2,
+            "default_count": 0,
+            "roundtrip_records_equal": true
+          }
+        }
+      ],
+      "boundaries": [
+        "不定义压缩、差分或内存映射格式。",
+        "未来新增 layout_version 必须提供独立解码器和拒绝旧实现的行为说明。"
+      ]
+    },
+    {
+      "id": "SUP-30-06",
+      "requirement_id": "30-06",
+      "title": "七层规则匹配器的第 4～7 层",
+      "source_locator": "超级智能.md 4824-4836；3B 第 3 节 S06、第 6 节 SEG-D02/D03",
+      "status": "defined_v1",
+      "adr_refs": [
+        "SEG-D02",
+        "SEG-D03"
+      ],
+      "inputs": [
+        "规则文档 layers[]，每层含 layer、enabled、priority、rules[]。",
+        "分词过程中的 token 序列、符号表和已确认边界。"
+      ],
+      "preconditions": [
+        "第 1～3 层语义保持既有定义，不因本规则改变。",
+        "启用第 4～7 层要求 rules_version 主版本 ≥ 2.0.0 且该层 enabled=true；否则继续返回 SPEC_REQUIRED。"
+      ],
+      "normative_rules": [
+        {
+          "id": "LYR-R1",
+          "text": "第 4 层名称“短语层”：用既有动作字段 mark（mark_type=phrase）加 span 组合相邻 token 为短语，只读引用 token 区间，不修改 token 文本、偏移或切分。"
+        },
+        {
+          "id": "LYR-R2",
+          "text": "第 5 层名称“词性/角色层”：用既有 pos 字段给 token 或短语附加标签；pos 只能取九类已声明标签，同一单元允许多标签，按 (priority 降序, 标签升序) 输出。"
+        },
+        {
+          "id": "LYR-R3",
+          "text": "第 6 层名称“句层”：用既有 boundary 动作并声明 boundary_type=sentence 或 sentence_end=true，在 token 边界标记句子/结构边界；不得在 token 内部切分，不得合并第 1～3 层已确认的独立符号单元。"
+        },
+        {
+          "id": "LYR-R4",
+          "text": "第 7 层名称“任务意图层”：用 mark（mark_type=intent）输出意图与槽位候选；mapping 只作惰性声明元数据，只产生候选与证据，不写入正式知识、不执行效果、不改变文本或 token。"
+        },
+        {
+          "id": "LYR-R5",
+          "text": "两类顺序必须分开：规则应用顺序为 (layer 升序, priority 降序, rule_id 升序)，stop_on_match 命中后阻止后续规则；候选/选词排序仍按 SEG-D05（词频、优先级、长度、文本、层、规则 ID），不得把规则应用顺序当成选词顺序。第 4～7 层的只读注解不撤销已确认 token 边界。"
+        },
+        {
+          "id": "LYR-R6",
+          "text": "动作兼容矩阵：group/tag/sentence_boundary/intent 可共存；同一规则重复命中只记一次（幂等）；相互矛盾的 boundary 由高层号让位于低层号，并记录 suppressed 原因。"
+        },
+        {
+          "id": "LYR-R7",
+          "text": "每条命中必须携带 layer、rule_id、span、action、priority、rule_version 与 source；未声明 rule_version 视为 RULE_SET_INVALID。"
+        }
+      ],
+      "outputs": [
+        "按层与优先级排序的命中序列。",
+        "短语、标签、句边界与意图候选，附证据和被抑制规则列表。"
+      ],
+      "errors": [
+        "SPEC_REQUIRED：rules_version < 2.0.0 或层未声明 enabled。",
+        "RULE_SET_INVALID：缺 rule_version、priority 非法或动作未知。",
+        "RULE_BOUNDARY_OUT_OF_BOUNDS / RULE_CANDIDATE_OUT_OF_BOUNDS：区间越界。"
+      ],
+      "examples": [
+        {
+          "id": "LYR-EX1",
+          "description": "第 4 层把“人工 / 智能”两个 token 组为短语“人工智能”，不改变两 token 的偏移。",
+          "expected": {
+            "phrase_span": [
+              0,
+              4
+            ],
+            "token_offsets_unchanged": true
+          }
+        }
+      ],
+      "boundaries": [
+        "本规则不定义语言学意义上的通用词性体系，只规定扩展层的结构与优先级。",
+        "第 4～7 层的具体规则内容和词典由规则包版本提供，不在核心代码中硬编码。"
+      ]
+    },
+    {
+      "id": "SUP-30-11",
+      "requirement_id": "30-11",
+      "title": "前后步骤关联",
+      "source_locator": "超级智能.md 4889-4901；3A 第 7.1A 节；SEG-D11",
+      "status": "defined_v1",
+      "adr_refs": [
+        "SEG-D11"
+      ],
+      "inputs": [
+        "有序 token/短语/句子/步骤序列。",
+        "可选的显式关联规则命中或任务步骤上下文。"
+      ],
+      "preconditions": [
+        "首版默认只做 token 相邻关联；短语、句子和步骤级关联必须有显式规则或任务上下文。",
+        "关联只读，不改变单元顺序、偏移或切分。"
+      ],
+      "normative_rules": [
+        {
+          "id": "LNK-R1",
+          "text": "关联级别 level ∈ {token, phrase, sentence, step}；默认 token，按同一容器内的索引相邻确定 prev/current/next。"
+        },
+        {
+          "id": "LNK-R2",
+          "text": "phrase 级以第 4 层短语为容器；sentence 级以第 6 层句边界为容器；step 级以任务步骤 ID 为容器。容器外不建立关联。"
+        },
+        {
+          "id": "LNK-R3",
+          "text": "每个关联记录 {link_type, level, index, text_span, evidence}；evidence 至少含 rule_id 或 task_step_id，以及输入区间。"
+        },
+        {
+          "id": "LNK-R4",
+          "text": "消歧：同一方向上存在多个候选时取最近者；仍无法唯一确定则返回 null 并给出 TARGET_AMBIGUOUS 警告，不猜测。"
+        },
+        {
+          "id": "LNK-R5",
+          "text": "相邻不表示因果；不得由相邻或“先/然后”以外的词自动生成因果关系记录。"
+        }
+      ],
+      "outputs": [
+        "prev/current/next 引用或 null，附级别与证据。",
+        "歧义警告列表。"
+      ],
+      "errors": [
+        "TARGET_AMBIGUOUS：多候选无法消歧。",
+        "TARGET_NOT_FOUND：声明的容器或步骤不存在。"
+      ],
+      "examples": [
+        {
+          "id": "LNK-EX1",
+          "description": "token 序列 [甲, 乙, 丙] 在 token 级。",
+          "expected": {
+            "prev_of_乙": "甲",
+            "next_of_乙": "丙",
+            "causal_link": null
+          }
+        }
+      ],
+      "boundaries": [
+        "跨句、跨步骤的语义指代不在本规则内。",
+        "空间前驱/后继仍由 space_links 表达，不混入时间前后关联。"
+      ]
+    },
+    {
+      "id": "SUP-30-12",
+      "requirement_id": "30-12",
+      "title": "空间层级关联与比较",
+      "source_locator": "超级智能.md 4902-4914；3A 第 7.1A、7.2.1 节",
+      "status": "defined_v1",
+      "adr_refs": [
+        "SEG-D02"
+      ],
+      "inputs": [
+        "带 hierarchy 的小/同/大关联图。",
+        "带程度、范围、价值或情感表达的单元或短语。"
+      ],
+      "preconditions": [
+        "比较双方必须共享同一层级根和同一轴；跨轴比较返回 incomparable。",
+        "缺失映射时只产生 HIERARCHY_PARTIAL 警告，不补造倍率或数值。"
+      ],
+      "normative_rules": [
+        {
+          "id": "HIE-R1",
+          "text": "层级比较结果 relation ∈ {smaller, same, larger, incomparable}；A 是 B 的祖先（上层）则 A larger，B 是 A 的祖先则 A smaller，同一节点为 same，其余为 incomparable。"
+        },
+        {
+          "id": "HIE-R2",
+          "text": "多父级：收集双方所有根到节点的链；只有所有链给出同一 relation 时才返回值，否则返回 incomparable 并在 conflicts 中列出冲突链。"
+        },
+        {
+          "id": "HIE-R3",
+          "text": "程度映射使用有序桶，不使用倍率：有点/稍微=1，比较/较=2，很/非常/十分=3，极/极度=4；只能比较大小，不能相乘。"
+        },
+        {
+          "id": "HIE-R4",
+          "text": "范围比较按区间包含：A 完全在 B 内则 A smaller，B 完全在 A 内则 A larger，部分重叠或相交不明确则 incomparable，并记录 overlap。"
+        },
+        {
+          "id": "HIE-R5",
+          "text": "价值映射：正向（好/正确/成功）=+1，中性/未知=0，负向（坏/错误/失败）=-1；按整数比较。"
+        },
+        {
+          "id": "HIE-R6",
+          "text": "情感拆成价 val（-2～+2）与强度 inten（0～4）两个独立维度；禁止合并成单一分数或用于数值缩放。"
+        },
+        {
+          "id": "HIE-R7",
+          "text": "循环层级或父子关系自相矛盾返回 HIERARCHY_INVALID，比较终止。"
+        }
+      ],
+      "outputs": [
+        "relation、reason、使用的轴与链、conflicts。",
+        "程度/范围/价值/情感各自的分量结果，不合成总分。"
+      ],
+      "errors": [
+        "HIERARCHY_INVALID / HIERARCHY_PARTIAL / TARGET_AMBIGUOUS",
+        "SPEC_REQUIRED：未声明的映射类别。"
+      ],
+      "examples": [
+        {
+          "id": "HIE-EX1",
+          "description": "木 ⊂ 林 ⊂ 森。",
+          "expected": {
+            "木_vs_森": "smaller",
+            "森_vs_林": "larger",
+            "木_vs_林": "smaller"
+          }
+        },
+        {
+          "id": "HIE-EX2",
+          "description": "程度“有点”与“很”。",
+          "expected": {
+            "有点": 1,
+            "很": 3,
+            "relation": "smaller"
+          }
+        }
+      ],
+      "boundaries": [
+        "不把层级深度换成 1/2/3 等六变量数值。",
+        "同一对象存在多个父级时不以“第一个父级”静默决胜。"
+      ]
+    },
+    {
+      "id": "SUP-40-06",
+      "requirement_id": "40-06",
+      "title": "分层与相交判定",
+      "source_locator": "超级智能.md 5037-5049；3A 第 7.5 节第 4 项",
+      "status": "defined_v1",
+      "adr_refs": [
+        "RESP-05"
+      ],
+      "inputs": [
+        "有序层列表，每层含 layer_index、dimension、shape 和 cells（坐标→值）。",
+        "起始层 start_layer、步长 step_size 和停止策略。"
+      ],
+      "preconditions": [
+        "两侧层序列必须同维度、同 shape；否则返回 DIMENSION_MISMATCH 或 SHAPE_INCOMPATIBLE。",
+        "首版启用 1～3 维；大于三维返回 SPEC_REQUIRED。"
+      ],
+      "normative_rules": [
+        {
+          "id": "INT-R1",
+          "text": "层划分：layer_index 0 为最外层，按升序向内；每层是独立离散单元集合，层厚由 shape 与 cells 决定，不由数组嵌套推断。"
+        },
+        {
+          "id": "INT-R2",
+          "text": "逐层检测：从 start_layer 开始，按 step_size 访问层；对每层计算 A∩B 的坐标集合，按坐标元组字典序输出。"
+        },
+        {
+          "id": "INT-R3",
+          "text": "剩余边界：source_only = A\\B，target_only = B\\A，按层分别记录；离散集合差即剩余边界，连续几何边界返回 SPEC_REQUIRED。"
+        },
+        {
+          "id": "INT-R4",
+          "text": "停止：交集非空且 stop_on_hit=true 时停止；miss 且 stop_on_miss=true 时停止；否则继续到最内层或 max_layers。"
+        },
+        {
+          "id": "INT-R5",
+          "text": "层间叠加：外层结果不自动复制到内层；每层独立计算，跨层合并只在显式 merge 中发生。"
+        }
+      ],
+      "outputs": [
+        "每层 intersection_cells、source_only、target_only、current_layer。",
+        "next_step 与 stopped_reason。"
+      ],
+      "errors": [
+        "DIMENSION_MISMATCH / SHAPE_INCOMPATIBLE / GRID_REQUIRED / GRID_INTERVAL_INVALID",
+        "TARGET_NOT_FOUND：start_layer 越界。",
+        "SPEC_REQUIRED：大于三维或连续几何边界。"
+      ],
+      "examples": [
+        {
+          "id": "INT-EX1",
+          "description": "二维 shape [2,2]，A={(0,0),(1,1)}，B={(1,1)}。",
+          "expected": {
+            "intersection": [
+              [
+                1,
+                1
+              ]
+            ],
+            "source_only": [
+              [
+                0,
+                0
+              ]
+            ],
+            "target_only": []
+          }
+        }
+      ],
+      "boundaries": [
+        "不定义曲线/曲面求交的数值算法。",
+        "层厚与步长的默认值由配置提供，测试只固定已声明值。"
+      ]
+    },
+    {
+      "id": "SUP-40-07",
+      "requirement_id": "40-07",
+      "title": "逐步渗透状态机",
+      "source_locator": "超级智能.md 5050-5062；3A 第 7.5 节第 5 项",
+      "status": "defined_v1",
+      "adr_refs": [
+        "RESP-05"
+      ],
+      "inputs": [
+        "层序列、起始层、方向、步长 step_size、最大步数 max_steps 与停止策略。"
+      ],
+      "preconditions": [
+        "层序列非空，否则 LAYERS_EMPTY（allow_empty=true 时返回显式空结果）。",
+        "方向必须是六个方向之一，且 direction_role 唯一。"
+      ],
+      "normative_rules": [
+        {
+          "id": "PEN-R1",
+          "text": "状态集：ready → enter_layer → step → check_stop →（next_layer | halt）；每次迁移记录 step_no、layer_index、coordinate 和 reason。"
+        },
+        {
+          "id": "PEN-R2",
+          "text": "单步：沿方向向量移动一个单元（或 step_size 个单元），若目标单元存在且非空记 hit，继续或停止由 stop_on_hit 决定。"
+        },
+        {
+          "id": "PEN-R3",
+          "text": "层迁移：当前层遍历完或满足规则要求时进入下一层；层间不重置方向，除非规则显式 reset_direction=true。"
+        },
+        {
+          "id": "PEN-R4",
+          "text": "停止：得到所需结果、到达最内层、stop_on_hit/stop_on_miss 命中、达到 max_layers 或 max_steps。达到 max_steps 记 stopped_reason=max_steps 并标记 incomplete=true。"
+        },
+        {
+          "id": "PEN-R5",
+          "text": "检查点：每步后保存 {trajectory_id, seq, layer_index, coordinate, direction, hits}；恢复必须从最近检查点继续且不重复已执行步骤。"
+        },
+        {
+          "id": "PEN-R6",
+          "text": "高维：1～3 维使用坐标元组与字典序遍历；大于三维返回 SPEC_REQUIRED。"
+        }
+      ],
+      "outputs": [
+        "trajectory 事件序列、hits、visited_layers、stopped_reason、incomplete。",
+        "checkpoint 引用。"
+      ],
+      "errors": [
+        "LAYERS_EMPTY / DIRECTION_UNKNOWN / LIMIT_EXCEEDED / CHECKPOINT_NOT_FOUND / CHECKPOINT_CORRUPT",
+        "SPEC_REQUIRED：大于三维或未声明的碰撞面语义。"
+      ],
+      "examples": [
+        {
+          "id": "PEN-EX1",
+          "description": "一维两层，方向 +X，步长 1；第 1 层坐标 {0,1} 命中后按 stop_on_hit 停止。",
+          "expected": {
+            "visited_layers": 1,
+            "hits": 1,
+            "stopped_reason": "stop_on_hit",
+            "max_steps_respected": true
+          }
+        }
+      ],
+      "boundaries": [
+        "不定义浮点连续轨迹或碰撞面法线。",
+        "大场景轨迹必须分块引用，不得一次性返回全部中间量。"
+      ]
+    },
+    {
+      "id": "SUP-40-08",
+      "requirement_id": "40-08",
+      "title": "入侵式合并算子",
+      "source_locator": "超级智能.md 5063-5075；3A 第 7.5 节第 9 项；附录第 2 节第 8 条",
+      "status": "defined_v1",
+      "adr_refs": [
+        "RESP-05"
+      ],
+      "inputs": [
+        "来源 A、目标 B、方向、层、冲突策略 policy、operation_id 与可选 prior_result。"
+      ],
+      "preconditions": [
+        "A、B 同侧同维度；跨维必须给出目标映射。",
+        "未声明 policy 时使用 coexist。"
+      ],
+      "normative_rules": [
+        {
+          "id": "MRG-R1",
+          "text": "策略集沿用现有实现：coexist（默认，等价 preserve_both）、source_wins、target_wins；overlay 与 reject 为 sup-v1 扩展。其他值返回 CONFLICT_POLICY_INVALID。"
+        },
+        {
+          "id": "MRG-R2",
+          "text": "冲突判定：同一坐标两侧值不同即为冲突；值相同则合并为一条并保留双来源。"
+        },
+        {
+          "id": "MRG-R3",
+          "text": "coexist 保留双方值并给 resolution=coexist，不覆盖；source_wins/target_wins 按声明方取值并记录被丢弃方与 discarded 计数；overlay 按方向从来源到目标顺序写入；reject 存在冲突则整体不写并返回冲突清单。"
+        },
+        {
+          "id": "MRG-R4",
+          "text": "幂等：幂等键为 content_hash(a, b, side, policy, operation_id, source_version, target_version)；重复调用必须提供同一 operation_id 的 prior_result 且 input_hash 一致，此时返回首次结果并标记 duplicate=true、applied=false；不一致返回 IDEMPOTENCY_CONFLICT。跨进程持久去重由轨迹存储负责，核心不隐式保存。"
+        },
+        {
+          "id": "MRG-R5",
+          "text": "来源与轨迹：结果保留 applied_direction、policy、双方来源和操作 ID；不得静默丢弃来源。"
+        }
+      ],
+      "outputs": [
+        "cells、conflict_count、provenance、duplicate/applied、conflict_policy。"
+      ],
+      "errors": [
+        "IDEMPOTENCY_CONFLICT / CONFLICT_POLICY_INVALID / DIMENSION_MISMATCH / SHAPE_INCOMPATIBLE",
+        "SPEC_REQUIRED：超过三维的入侵面。"
+      ],
+      "examples": [
+        {
+          "id": "MRG-EX1",
+          "description": "A={(0,0):1}，B={(0,0):2}，policy=coexist。",
+          "expected": {
+            "conflict_count": 1,
+            "cells": 1,
+            "resolution": "coexist"
+          }
+        }
+      ],
+      "boundaries": [
+        "不定义物理碰撞响应或数值叠加权重。",
+        "旧版本记录按原 policy 回放，不用新默认值重算。"
+      ]
+    },
+    {
+      "id": "SUP-40-09",
+      "requirement_id": "40-09",
+      "title": "扩大/缩小运算族",
+      "source_locator": "超级智能.md 5076-5088；3A 第 7.5 节第 7 项",
+      "status": "defined_v1",
+      "adr_refs": [
+        "RESP-05"
+      ],
+      "inputs": [
+        "操作符、目标空间分量、参数（标量或整数因子）、增长上限 max_cells。"
+      ],
+      "preconditions": [
+        "每个操作符只允许一个语义；不得为同一符号保留两种解释。",
+        "所有数值使用整数或十进制字符串。"
+      ],
+      "normative_rules": [
+        {
+          "id": "SCL-R1",
+          "text": "操作符唯一语义：+ 加标量；- 减标量；* 乘非零标量；/ 除以非零标量；↑ 按整数因子 k≥2 扩大；↑↑ 连续扩大 n≥1 次（因子 k^n）；↓ 按整数因子 k≥2 缩小；↓↓ 连续缩小 n≥1 次。"
+        },
+        {
+          "id": "SCL-R2",
+          "text": "扩大/缩小只作用于 space 轴长与坐标映射，不改变六槽位数值；要缩放数值使用 * 或 /。"
+        },
+        {
+          "id": "SCL-R3",
+          "text": "缩小取 floor(L/k)，保留索引 < floor(L/k) 的单元，丢弃数量记 dropped_cells；不得四舍五入扩大。"
+        },
+        {
+          "id": "SCL-R4",
+          "text": "精度：乘除按 28 位有效数字、ROUND_HALF_EVEN；除零返回 NUMBER_INVALID；不得使用宿主浮点。"
+        },
+        {
+          "id": "SCL-R5",
+          "text": "增长上限：扩大后各轴长度乘积 > max_cells（默认 1048576）返回 SPACETIME_OVERFLOW，不返回部分结果；缩小不受此限。"
+        },
+        {
+          "id": "SCL-R6",
+          "text": "可逆性：↑ 与 ↓ 不保证互逆（缩小会丢弃单元）；结果必须标记 lossy=true 和 dropped_cells。"
+        }
+      ],
+      "outputs": [
+        "新 shape、坐标映射、dropped_cells、lossy、operator、parameters 与版本。"
+      ],
+      "errors": [
+        "NUMBER_INVALID / SPACETIME_OVERFLOW / LIMIT_EXCEEDED / OPERATION_UNKNOWN",
+        "SPEC_REQUIRED：超运算（tetration 等）未声明。"
+      ],
+      "examples": [
+        {
+          "id": "SCL-EX1",
+          "description": "一维 shape [4] 执行 ↑2 再 ↓2。",
+          "expected": {
+            "after_expand": [
+              8
+            ],
+            "after_shrink": [
+              4
+            ],
+            "lossy": true
+          }
+        }
+      ],
+      "boundaries": [
+        "不定义 ↑ 的连续或非整数因子。",
+        "不把“有点/很”等程度词解释为扩大因子。"
+      ]
+    },
+    {
+      "id": "SUP-70-02",
+      "requirement_id": "70-02",
+      "title": "文本到时空映射",
+      "source_locator": "超级智能.md 5689-5701；3A 第 7.2～7.2.2 节",
+      "status": "defined_v1",
+      "adr_refs": [
+        "RESP-14"
+      ],
+      "inputs": [
+        "原始文本、token 索引与区间、已命中规则或外部模型候选。"
+      ],
+      "preconditions": [
+        "不得为每个词强行生成六个数值；缺依据时保留 null。",
+        "外部模型输出默认是候选，必须经规则或人工确认后才能成为正式映射。"
+      ],
+      "normative_rules": [
+        {
+          "id": "TXT-R1",
+          "text": "映射类别：时间点/日期→time_base；时长/区间→time_range；顺序表达→time.logic 的 前面/中间/后面；对象/实体→space_base 引用（非数值）；动作→space_coefficient（序数强度）；数量/范围→*_range；程度→*_coefficient 序数桶。"
+        },
+        {
+          "id": "TXT-R2",
+          "text": "优先级：显式数值+单位 > 已登记规则映射 > 序数桶；同级冲突保留全部候选并返回 TARGET_AMBIGUOUS。"
+        },
+        {
+          "id": "TXT-R3",
+          "text": "每条映射记录 {text_span, token_index, target_slot, value_or_ref, unit, confidence, evidence}；evidence 含 rule_id 或 model_version。"
+        },
+        {
+          "id": "TXT-R4",
+          "text": "缺项处理：无单位保留 value 且 unit=null 并记 missing_reason=unit_missing；无依据的槽位保持 null，禁止补 0。"
+        },
+        {
+          "id": "TXT-R5",
+          "text": "不得从名词自动推出时间基数或空间系数；不得从“木/林/森”推出 1/2/3。"
+        }
+      ],
+      "outputs": [
+        "候选映射列表与最终采用映射，附缺失原因和置信级别。"
+      ],
+      "errors": [
+        "TARGET_AMBIGUOUS / UNIT_MISMATCH / KNOWLEDGE_REQUIRED",
+        "SPEC_REQUIRED：未登记的映射类别。"
+      ],
+      "examples": [
+        {
+          "id": "TXT-EX1",
+          "description": "“把刚才的数值 v 加到 B 的第二项”。",
+          "expected": {
+            "source": "v",
+            "target": "B",
+            "target_path": [
+              1
+            ],
+            "op": "add",
+            "broadcast": false
+          }
+        }
+      ],
+      "boundaries": [
+        "不做完整语义解析或指代消解的算法实现。",
+        "媒体解码后的像素/采样映射由 70-07 负责。"
+      ]
+    },
+    {
+      "id": "SUP-70-07",
+      "requirement_id": "70-07",
+      "title": "方向与层级映射配置",
+      "source_locator": "超级智能.md 5754-5766；3A 第 7.5 节多模态段",
+      "status": "defined_v1",
+      "adr_refs": [
+        "RESP-14"
+      ],
+      "inputs": [
+        "模态类型、已解码数据、采样率/帧率配置、方向描述和轴配置 profile。"
+      ],
+      "preconditions": [
+        "所有轴映射必须来自版本化 profile；没有 profile 时只接受已声明的 1～3 维默认。",
+        "物理时间只能由采样率/帧率换算；缺失时返回 SAMPLE_RATE_INVALID。"
+      ],
+      "normative_rules": [
+        {
+          "id": "AXS-R1",
+          "text": "规范轴顺序 [X,Y,Z,W,...]；+X 右、+Y 上、+Z 前；方向词固定对应 右+ X、左- X、上+ Y、下- Y、前+ Z、后- Z。"
+        },
+        {
+          "id": "AXS-R2",
+          "text": "文本：一维时间序列，tick=token 索引，unit=token；可另行形成二维结构但必须显式声明。"
+        },
+        {
+          "id": "AXS-R3",
+          "text": "图像：适配器只把 row/column 作为 y/x 的别名（_axis_family），不自动翻转行号；+Y 的实际方向由输入坐标与 profile 决定。“上/下”必须由 profile 显式给出符号，未声明时返回 TARGET_AMBIGUOUS。"
+        },
+        {
+          "id": "AXS-R4",
+          "text": "音频：axis_order 以输入 spectrum 的声明为准；axis0 默认为采样/帧 tick（unit=tick），声明频率轴时 axis1 为频率 bin（+F 为频率升高）。sample_rate/frame_rate 缺失只标记 missing，涉及物理时间换算时才返回 SAMPLE_RATE_INVALID；音频“上/下”仅在声明频率轴时指 ±F。"
+        },
+        {
+          "id": "AXS-R5",
+          "text": "视频：axis0=帧索引 tick，axis1=y（上），axis2=x（右）；帧间位移只沿 tick。"
+        },
+        {
+          "id": "AXS-R6",
+          "text": "同一方向词在空间与频率两种解释都可能成立时返回 TARGET_AMBIGUOUS，要求显式轴；不得两种解释混用。"
+        },
+        {
+          "id": "AXS-R7",
+          "text": "跨模态映射必须声明 source_axis→target_axis 和采样换算；默认不允许隐式广播或插值。"
+        }
+      ],
+      "outputs": [
+        "dimension、shape、axis_names、unit、tick 步长和映射 profile ID。"
+      ],
+      "errors": [
+        "MODALITY_UNKNOWN / SAMPLE_RATE_INVALID / PIXEL_INVALID / TARGET_AMBIGUOUS",
+        "SPEC_REQUIRED：未声明 profile 的跨模态映射。"
+      ],
+      "examples": [
+        {
+          "id": "AXS-EX1",
+          "description": "2×2 图像，(row=0,col=0) 按别名映射为 (x=0,y=0)，不自动翻转行号。",
+          "expected": {
+            "coordinate": [
+              0,
+              0
+            ],
+            "axis_names": [
+              "x",
+              "y"
+            ]
+          }
+        }
+      ],
+      "boundaries": [
+        "不定义解码器或厂商 SDK。",
+        "频率轴与空间轴永远是不同轴，不得互相覆盖。"
+      ]
+    },
+    {
+      "id": "SUP-80-07",
+      "requirement_id": "80-07",
+      "title": "碰撞轨迹视图模型",
+      "source_locator": "超级智能.md 5889-5901；40-12 轨迹格式",
+      "status": "defined_v1",
+      "adr_refs": [
+        "RESP-05"
+      ],
+      "inputs": [
+        "核心轨迹事件、检查点、A/B 引用、方向、层和冲突记录。"
+      ],
+      "preconditions": [
+        "视图只投影已执行事件；候选、等待和失败不得显示为成功。",
+        "视图不重新计算核心结果，只引用事件与检查点。"
+      ],
+      "normative_rules": [
+        {
+          "id": "VEW-R1",
+          "text": "视图对象：{view_version, trajectory_id, source_hash, steps[], index.by_seq, summary, controls}；steps 的 seq 从 1 连续递增。"
+        },
+        {
+          "id": "VEW-R2",
+          "text": "每步字段：seq、phase、layer_index、a_ref、b_ref、direction、coordinate、hits、conflicts、operations、checkpoint_ref、status ∈ {done, paused, blocked, failed}。"
+        },
+        {
+          "id": "VEW-R3",
+          "text": "控件：play/pause/seek(seq)/step；seek 使用 ≤ seq 的最近检查点加事件回放，结果必须与核心 replay 一致。"
+        },
+        {
+          "id": "VEW-R4",
+          "text": "大场景：超过 chunk_size（默认 1000 步）时输出摘要与分块 digest；digest=SHA-256(规范 JSON 分块)，可按块加载。"
+        },
+        {
+          "id": "VEW-R5",
+          "text": "坐标必须同时给出 axis_names（来自 70-07 profile），不同模态不得把频率轴标成空间轴。"
+        }
+      ],
+      "outputs": [
+        "可渲染步骤序列、索引、摘要、分块 digest 和控件状态。"
+      ],
+      "errors": [
+        "TRAJECTORY_CORRUPT / TRAJECTORY_HASH_MISMATCH / CHECKPOINT_NOT_FOUND",
+        "SPEC_REQUIRED：未声明的投影扩展。"
+      ],
+      "examples": [
+        {
+          "id": "VEW-EX1",
+          "description": "3 步轨迹，seek(2) 返回第 2 步状态。",
+          "expected": {
+            "seq": 2,
+            "replayed_from_checkpoint": true,
+            "steps_returned": 2
+          }
+        }
+      ],
+      "boundaries": [
+        "不实现图形界面或动画。",
+        "不改变核心轨迹的字段含义。"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "id": "PR-07",
+  "version": "1.0.0",
+  "name": "语言转时空映射",
+  "output_kind": "spacetime.mapping_candidates",
+  "variables": [
+    "language_units",
+    "memory_refs",
+    "direction_candidates",
+    "six_element_definitions",
+    "dimension_info",
+    "coordinate_policy"
+  ],
+  "body": "执行语言到时空结构的候选映射：language_units={{language_units}}；memory_refs={{memory_refs}}；direction_candidates={{direction_candidates}}；six_element_definitions={{six_element_definitions}}；dimension_info={{dimension_info}}；coordinate_policy={{coordinate_policy}}。每个单元只有六元素；保留输入文本位置和分词索引；顺序词只能支持前后候选，不能自动证明因果；方向歧义必须列出；程度和层级不能自动换算倍率；没有数量、单位或明确规则时数值分量返回 null；跨维目标不能唯一解析时请求澄清。输出 mappings[{source_span,token_indexes[],semantic_role,target_type,target_ref,time_slot,space_slot,value_candidate,unit,direction_candidate,evidence_pointer,uncertainty}]、cross_dimension_mappings[]、missing_slots[]、clarification_questions[]。",
+  "call_mapping": {
+    "render": "prompt.render",
+    "validate_candidate": "prompt.validate_candidate",
+    "request": "openai.request",
+    "enqueue": "openai.enqueue"
+  }
+}

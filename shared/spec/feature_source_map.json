@@ -1,0 +1,218 @@
+{
+  "schema_version": "1.0.0",
+  "map_id": "sup-v1-feature-source-map",
+  "description": "13 项补充规范与源码文件、公开函数、测试、文档的对应关系。用于回答“每个功能是否有独立函数/文件”以及跨语言覆盖情况。",
+  "status_legend": {
+    "implemented_unverified": "Python 已实现并有定向测试；跨语言或验收证据未补齐",
+    "not_implemented": "该语言尚未实现对应能力",
+    "baseline": "既有基线能力，不属于本轮 13 项补充规范"
+  },
+  "languages": {
+    "python": {
+      "root": "python",
+      "package": "python/superintelligence",
+      "runtime": "Python 3.11+；已实测 3.13.17 与 3.15.3；仓库 tools/python-3.15.2 为 Linux 随附运行时，不是 Windows 默认解释器",
+      "entry": "python -m superintelligence",
+      "test_command": "python -m unittest discover -s tests/python -p test_*.py -v",
+      "packaging": "config/package-python.ps1"
+    },
+    "zig": {
+      "root": "zig",
+      "source": "zig/src",
+      "runtime": "Zig 0.17.1",
+      "entry": "zig build run -- [request.json | JSON]",
+      "test_command": "zig build test",
+      "packaging": "shared/config/package-zig.ps1",
+      "scope": "Python 命令集的子集；本轮 13 项 SUP 能力未在 Zig 侧实现"
+    }
+  },
+  "features": [
+    {
+      "requirement": "00-05",
+      "title": "JSON 主知识与 .inode 派生索引",
+      "python": {
+        "file": "python/superintelligence/inode.py",
+        "functions": ["encode_inode_index", "decode_inode_index"]
+      },
+      "tests": ["tests/python/test_inode_codec.py"],
+      "zig": {"status": "not_implemented"},
+      "docs": ["shared/docs/python-design.md"],
+      "status": "implemented_unverified",
+      "notes": "Zig 逐字节编解码对照与共享验收证据仍待补。"
+    },
+    {
+      "requirement": "00-06",
+      "title": "时空运算形式化（六槽位/扩缩）",
+      "python": {
+        "file": "python/superintelligence/spacetime.py",
+        "functions": ["six_add_subtract", "six_scale", "expand_shrink", "execute_operation"]
+      },
+      "tests": ["tests/python/test_spacetime_sup_v1.py"],
+      "zig": {"status": "not_implemented"},
+      "docs": ["shared/docs/python-design.md"],
+      "status": "implemented_unverified",
+      "notes": "默认 profile 仍保持 SPEC_REQUIRED；仅显式 profile=sup-v1 启用。"
+    },
+    {
+      "requirement": "20-03",
+      "title": "可选 .inode 编码与解码",
+      "python": {
+        "file": "python/superintelligence/inode.py",
+        "functions": ["encode_inode_index", "decode_inode_index"]
+      },
+      "tests": ["tests/python/test_inode_codec.py"],
+      "zig": {"status": "not_implemented"},
+      "docs": ["shared/docs/python-design.md"],
+      "status": "implemented_unverified",
+      "notes": "与 00-05 共用编解码函数；Zig 对照待补。"
+    },
+    {
+      "requirement": "30-06",
+      "title": "七层 JSON 规则匹配器（第4～7层）",
+      "python": {
+        "file": "python/superintelligence/segmentation.py",
+        "functions": ["segment", "segment_stream"]
+      },
+      "tests": ["tests/python/test_segmentation_sup_v1.py"],
+      "zig": {"status": "not_implemented"},
+      "docs": ["shared/docs/python-design.md"],
+      "status": "implemented_unverified",
+      "notes": "第4～7层需要 rules_version>=2.0.0 且 layer.enabled=true。"
+    },
+    {
+      "requirement": "30-11",
+      "title": "前后步骤关联",
+      "python": {
+        "file": "python/superintelligence/segmentation.py",
+        "functions": ["segment"]
+      },
+      "tests": ["tests/python/test_segmentation_sup_v1.py"],
+      "zig": {"status": "not_implemented"},
+      "docs": ["shared/docs/python-design.md"],
+      "status": "implemented_unverified",
+      "notes": "通过 return_options.unit_links 请求 token/phrase/sentence/step 四级关联。"
+    },
+    {
+      "requirement": "30-12",
+      "title": "空间层级关联与比较",
+      "python": {
+        "file": "python/superintelligence/segmentation.py",
+        "functions": ["compare_space_hierarchy", "compare_degree", "compare_range", "compare_value", "compare_emotion"]
+      },
+      "tests": ["tests/python/test_segmentation_sup_v1.py"],
+      "zig": {"status": "not_implemented"},
+      "docs": ["shared/docs/python-design.md"],
+      "status": "implemented_unverified",
+      "notes": "五个比较函数彼此独立，避免把层级、程度、范围、价值、情感混成一个分数。"
+    },
+    {
+      "requirement": "40-06",
+      "title": "分层与相交判定",
+      "python": {
+        "file": "python/superintelligence/spacetime.py",
+        "functions": ["intersect_layers"]
+      },
+      "tests": ["tests/python/test_spacetime_sup_v1.py"],
+      "zig": {"status": "not_implemented"},
+      "docs": ["shared/docs/python-design.md"],
+      "status": "implemented_unverified",
+      "notes": "支持 1～3 维离散层；>3 维与连续几何为 SPEC_REQUIRED。"
+    },
+    {
+      "requirement": "40-07",
+      "title": "逐步渗透状态机",
+      "python": {
+        "file": "python/superintelligence/spacetime.py",
+        "functions": ["penetrate_steps"]
+      },
+      "tests": ["tests/python/test_spacetime_sup_v1.py"],
+      "zig": {"status": "not_implemented"},
+      "docs": ["shared/docs/python-design.md"],
+      "status": "implemented_unverified",
+      "notes": "支持内联 checkpoint 续跑；跨进程持久化 checkpoint 待补。"
+    },
+    {
+      "requirement": "40-08",
+      "title": "入侵式合并算子",
+      "python": {
+        "file": "python/superintelligence/spacetime.py",
+        "functions": ["merge_intrusion"]
+      },
+      "tests": ["tests/python/test_spacetime_sup_v1.py"],
+      "zig": {"status": "not_implemented"},
+      "docs": ["shared/docs/python-design.md"],
+      "status": "implemented_unverified",
+      "notes": "coexist/source_wins/target_wins/overlay/reject 五种策略；跨进程持久去重待补。"
+    },
+    {
+      "requirement": "40-09",
+      "title": "扩大/缩小运算族",
+      "python": {
+        "file": "python/superintelligence/spacetime.py",
+        "functions": ["expand_shrink", "execute_operation"]
+      },
+      "tests": ["tests/python/test_spacetime_sup_v1.py"],
+      "zig": {"status": "not_implemented"},
+      "docs": ["shared/docs/python-design.md"],
+      "status": "implemented_unverified",
+      "notes": "↑/↓ 单次与 ↑↑/↓↓ 重复语义唯一；有 max_cells 上限。"
+    },
+    {
+      "requirement": "70-02",
+      "title": "文本到时空映射",
+      "python": {
+        "file": "python/superintelligence/adapters.py",
+        "functions": ["map_language_scene"]
+      },
+      "tests": ["tests/python/test_adapters_sup_v1.py"],
+      "zig": {"status": "not_implemented"},
+      "docs": ["shared/docs/python-design.md"],
+      "status": "implemented_unverified",
+      "notes": "输出 mappings/adopted_mapping/missing；未确认模型候选不采用。"
+    },
+    {
+      "requirement": "70-07",
+      "title": "方向与层级映射配置",
+      "python": {
+        "file": "python/superintelligence/adapters.py",
+        "functions": ["map_axis_profile"]
+      },
+      "tests": ["tests/python/test_adapters_sup_v1.py"],
+      "zig": {"status": "not_implemented"},
+      "docs": ["shared/docs/python-design.md"],
+      "status": "implemented_unverified",
+      "notes": "文本/图像/音频/视频轴；上下方向必须显式 profile 符号。"
+    },
+    {
+      "requirement": "80-07",
+      "title": "碰撞轨迹视图模型",
+      "python": {
+        "file": "python/superintelligence/spacetime.py",
+        "functions": ["collision_trajectory_view"]
+      },
+      "tests": ["tests/python/test_spacetime_sup_v1.py"],
+      "zig": {"status": "not_implemented"},
+      "docs": ["shared/docs/python-design.md"],
+      "status": "implemented_unverified",
+      "notes": "只读投影；seek/checkpoint/chunk/digest；前端渲染未验证。"
+    }
+  ],
+  "baseline_modules": [
+    {"file": "python/superintelligence/contracts.py", "role": "错误、规范化 JSON、哈希、整数与码点偏移"},
+    {"file": "python/superintelligence/storage.py", "role": "JSONL 权威记录、可重建索引、快照/压缩"},
+    {"file": "python/superintelligence/task_engine.py", "role": "任务、队列、worker、重试、恢复与回执"},
+    {"file": "python/superintelligence/preparation.py", "role": "运行前准备与上下文"},
+    {"file": "python/superintelligence/prompts.py", "role": "提示词注册与渲染"},
+    {"file": "python/superintelligence/logic_registry.py", "role": "逻辑注册与调用"},
+    {"file": "python/superintelligence/cli.py", "role": "命令分发与 JSON 信封"},
+    {"file": "zig/src/main.zig", "role": "Zig CLI 入口"},
+    {"file": "zig/src/commands.zig", "role": "Zig 命令路由（Python 子集）"},
+    {"file": "zig/src/segment.zig", "role": "Zig 分词基线"},
+    {"file": "zig/src/spacetime.zig", "role": "Zig 时空基线"},
+    {"file": "zig/src/text.zig", "role": "Zig 文本偏移"},
+    {"file": "zig/src/frequency.zig", "role": "Zig 频次运算"},
+    {"file": "zig/src/jsonutil.zig", "role": "Zig JSON 工具"},
+    {"file": "zig/src/prompt.zig", "role": "Zig 提示词注册"},
+    {"file": "zig/src/test_runner.zig", "role": "Zig 测试入口"}
+  ]
+}

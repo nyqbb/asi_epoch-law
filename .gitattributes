@@ -1,0 +1,4 @@
+data/数据.inode filter=lfs diff=lfs merge=lfs -text
+other/词语.json filter=lfs diff=lfs merge=lfs -text
+source/other/词语.json filter=lfs diff=lfs merge=lfs -text
+tools/zig-x86_64-linux-0.17.1/zig filter=lfs diff=lfs merge=lfs -text

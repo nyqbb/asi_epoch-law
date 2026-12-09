@@ -1,0 +1,1114 @@
+{
+  "schema_version": "1.0.0",
+  "catalog_id": "sup-v1-test-templates",
+  "description": "按 13 项补充规范组织的可执行测试模板。每个用例包含精确输入与预期观察点；expect 采用子集匹配，expect_error 表示必须抛出对应 StableError.code。",
+  "execution": {
+    "python_working_directory": "python",
+    "direct_api": "from superintelligence import segmentation, spacetime, adapters",
+    "cli_envelope": "python -m superintelligence '{\"schema_version\":\"1.0.0\",\"id\":\"case-id\",\"command\":\"segment\",\"payload\":{...}}'",
+    "notes": [
+      "数值只使用整数或十进制字符串，禁止浮点判定。",
+      "rules_version 缺省时第 4～7 层仍为 SPEC_REQUIRED，这是预期行为。",
+      "不写入 shared/acceptance；需要存储根时必须使用显式临时目录。"
+    ]
+  },
+  "templates": [
+    {
+      "id": "SEG-01",
+      "requirement": "SUP-30-06",
+      "area": "segmentation",
+      "title": "第4层短语标注不改变分词",
+      "entrypoint": {"kind": "python_function", "module": "superintelligence.segmentation", "function": "segment"},
+      "cases": [
+        {
+          "name": "phrase_mark",
+          "input": {
+            "text": "人工智能",
+            "rules": {
+              "rules_version": "2.0.0",
+              "source": "templates",
+              "layers": [{
+                "layer": 4, "enabled": true, "priority": 0,
+                "rules": [{
+                  "rule_id": "phrase.ai", "rule_version": "2.0.0", "priority": 100,
+                  "conditions": [{"op": "text_in", "values": ["人工"]}],
+                  "actions": [{"op": "mark", "mark_type": "phrase", "span": [0, 4]}]
+                }]
+              }]
+            }
+          },
+          "expect": {
+            "text_length": 4,
+            "phrases": [{"span": {"start": 0, "end": 4}, "text": "人工智能", "layer": 4, "rule_id": "phrase.ai", "action": "mark", "rule_version": "2.0.0"}]
+          }
+        }
+      ],
+      "notes": "tokens 必须与无规则基线一致；短语只做只读注解。"
+    },
+    {
+      "id": "SEG-02",
+      "requirement": "SUP-30-06",
+      "area": "segmentation",
+      "title": "第4～7层版本与启用门控",
+      "entrypoint": {"kind": "python_function", "module": "superintelligence.segmentation", "function": "segment"},
+      "cases": [
+        {
+          "name": "missing_rules_version",
+          "input": {"text": "甲", "rules": {"layers": [{"layer": 4, "enabled": true, "rules": []}]}},
+          "expect_error": "SPEC_REQUIRED"
+        },
+        {
+          "name": "old_rules_version",
+          "input": {"text": "甲", "rules": {"rules_version": "1.9.9", "layers": [{"layer": 4, "enabled": true, "rules": []}]}},
+          "expect_error": "SPEC_REQUIRED"
+        },
+        {
+          "name": "missing_enabled",
+          "input": {"text": "甲", "rules": {"rules_version": "2.0.0", "layers": [{"layer": 4, "rules": []}]}},
+          "expect_error": "SPEC_REQUIRED"
+        },
+        {
+          "name": "bad_version_text",
+          "input": {"text": "甲", "rules": {"rules_version": "two", "layers": [{"layer": 4, "enabled": true, "rules": []}]}},
+          "expect_error": "RULE_SET_INVALID"
+        },
+        {
+          "name": "unknown_layer",
+          "input": {"text": "甲", "rules": {"rules_version": "2.0.0", "layers": [{"layer": 8, "enabled": true, "rules": []}]}},
+          "expect_error": "RULE_SET_INVALID"
+        }
+      ],
+      "notes": "门控失败必须是稳定错误，不得静默忽略第4～7层。"
+    },
+    {
+      "id": "SEG-03",
+      "requirement": "SUP-30-06",
+      "area": "segmentation",
+      "title": "第5层多标签词性按优先级排序",
+      "entrypoint": {"kind": "python_function", "module": "superintelligence.segmentation", "function": "segment"},
+      "cases": [
+        {
+          "name": "pos_priority_order",
+          "input": {
+            "text": "人工智能",
+            "rules": {
+              "rules_version": "2.0.0",
+              "layers": [{
+                "layer": 5, "enabled": true,
+                "rules": [
+                  {"rule_id": "pos.low", "rule_version": "2.0.0", "priority": 10, "conditions": [{"op": "at_start"}], "actions": [{"op": "mark", "pos": ["动词", "名词"], "span": [0, 2]}]},
+                  {"rule_id": "pos.high", "rule_version": "2.0.0", "priority": 100, "conditions": [{"op": "at_start"}], "actions": [{"op": "mark", "pos": ["代词"], "span": [0, 2]}]}
+                ]
+              }]
+            }
+          },
+          "expect": {
+            "pos_tags": [
+              {"rule_id": "pos.high", "pos": ["代词"]},
+              {"rule_id": "pos.low", "pos": ["动词", "名词"]}
+            ]
+          }
+        }
+      ],
+      "notes": "只接受 EX-SEG-020.S04 的九类词性；非法标签记录为 invalid_pos_candidates。"
+    },
+    {
+      "id": "SEG-04",
+      "requirement": "SUP-30-06",
+      "area": "segmentation",
+      "title": "第6层句边界与命中证据",
+      "entrypoint": {"kind": "python_function", "module": "superintelligence.segmentation", "function": "segment"},
+      "cases": [
+        {
+          "name": "sentence_boundary",
+          "input": {
+            "text": "甲乙丙",
+            "rules": {
+              "rules_version": "2.0.0",
+              "source": "templates",
+              "layers": [{
+                "layer": 6, "enabled": true,
+                "rules": [{"rule_id": "sentence.one", "rule_version": "2.0.0", "priority": 100, "conditions": [{"op": "at_start"}], "actions": [{"op": "boundary", "length": 2, "boundary_type": "sentence"}]}]
+              }]
+            }
+          },
+          "expect": {
+            "sentence_boundaries": [{"span": {"start": 0, "end": 2}, "action": "boundary", "layer": 6, "rule_id": "sentence.one"}],
+            "rule_hits": [{"span": {"start": 0, "end": 2}, "action": "boundary", "priority": 100, "rule_version": "2.0.0"}]
+          }
+        },
+        {
+          "name": "lower_layer_wins",
+          "input": {
+            "text": "甲乙丙",
+            "rules": {
+              "rules_version": "2.0.0",
+              "layers": [
+                {"layer": 6, "enabled": true, "rules": [{"rule_id": "sentence.low", "rule_version": "2.0.0", "priority": 10, "conditions": [{"op": "at_start"}], "actions": [{"op": "boundary", "length": 2, "boundary_type": "sentence"}]}]},
+                {"layer": 7, "enabled": true, "rules": [{"rule_id": "sentence.high", "rule_version": "2.0.0", "priority": 100, "conditions": [{"op": "at_start"}], "actions": [{"op": "boundary", "length": 3, "boundary_type": "sentence"}]}]}
+              ]
+            }
+          },
+          "expect": {
+            "sentence_boundaries": [{"rule_id": "sentence.low"}],
+            "suppressed_rules": [{"rule_id": "sentence.high", "winner_rule_id": "sentence.low", "reason": "lower_layer_boundary_wins"}]
+          }
+        }
+      ],
+      "notes": "低层边界优先；被抑制规则必须带原因，不得静默丢弃。"
+    },
+    {
+      "id": "SEG-05",
+      "requirement": "SUP-30-06",
+      "area": "segmentation",
+      "title": "第7层意图候选只读",
+      "entrypoint": {"kind": "python_function", "module": "superintelligence.segmentation", "function": "segment"},
+      "cases": [
+        {
+          "name": "intent_candidate",
+          "input": {
+            "text": "查询天气",
+            "rules": {
+              "rules_version": "2.0.0",
+              "layers": [{
+                "layer": 7, "enabled": true,
+                "rules": [{
+                  "rule_id": "intent.query", "rule_version": "2.0.0", "priority": 100,
+                  "conditions": [{"op": "text_in", "values": ["查询"]}],
+                  "actions": [{"op": "mark", "mark_type": "intent", "mark": "query", "span": [0, 2], "mapping": {"kind": "readonly_projection"}}]
+                }]
+              }]
+            }
+          },
+          "expect": {
+            "intent_candidates": [{"mark": "query", "mark_type": "intent", "mapping": {"kind": "readonly_projection"}, "span": {"start": 0, "end": 2}}]
+          }
+        }
+      ],
+      "notes": "意图不得改写 tokens 或注入 marks；只做候选投影。"
+    },
+    {
+      "id": "SEG-06",
+      "requirement": "SUP-30-06",
+      "area": "segmentation",
+      "title": "规则幂等、禁用层与越界",
+      "entrypoint": {"kind": "python_function", "module": "superintelligence.segmentation", "function": "segment"},
+      "cases": [
+        {
+          "name": "duplicate_rule",
+          "input": {
+            "text": "甲乙",
+            "rules": {
+              "rules_version": "2.0.0",
+              "layers": [{"layer": 4, "enabled": true, "rules": [
+                {"rule_id": "phrase.same", "rule_version": "2.0.0", "priority": 100, "conditions": [{"op": "text_in", "values": ["甲乙"]}], "actions": [{"op": "mark", "mark_type": "phrase", "span": [0, 2]}]},
+                {"rule_id": "phrase.same", "rule_version": "2.0.0", "priority": 100, "conditions": [{"op": "text_in", "values": ["甲乙"]}], "actions": [{"op": "mark", "mark_type": "phrase", "span": [0, 2]}]}
+              ]}]
+            }
+          },
+          "expect": {"phrases": [{"rule_id": "phrase.same"}], "rule_hits": [{"rule_id": "phrase.same"}]}
+        },
+        {
+          "name": "disabled_layer",
+          "input": {
+            "text": "人工智能",
+            "rules": {"rules_version": "2.0.0", "layers": [{"layer": 4, "enabled": false, "rules": [{"rule_id": "phrase.ai", "rule_version": "2.0.0", "conditions": [{"op": "text_in", "values": ["人工"]}], "actions": [{"op": "mark", "mark_type": "phrase", "span": [0, 4]}]}]}]}
+          },
+          "expect": {"phrases": [], "rule_hits": []}
+        },
+        {
+          "name": "span_out_of_bounds",
+          "input": {
+            "text": "人工智能",
+            "rules": {"rules_version": "2.0.0", "layers": [{"layer": 4, "enabled": true, "rules": [{"rule_id": "phrase.bad", "rule_version": "2.0.0", "conditions": [{"op": "text_in", "values": ["人工"]}], "actions": [{"op": "mark", "mark_type": "phrase", "span": [0, 99]}]}]}]}
+          },
+          "expect_error": "RULE_BOUNDARY_OUT_OF_BOUNDS"
+        }
+      ]
+    },
+    {
+      "id": "SEG-07",
+      "requirement": "SUP-30-06",
+      "area": "segmentation",
+      "title": "扩展规则 span 相对匹配位置",
+      "entrypoint": {"kind": "python_function", "module": "superintelligence.segmentation", "function": "segment"},
+      "cases": [
+        {
+          "name": "relative_span",
+          "input": {
+            "text": "查询天气",
+            "rules": {"rules_version": "2.0.0", "layers": [{"layer": 4, "enabled": true, "rules": [{"rule_id": "phrase.weather", "rule_version": "2.0.0", "conditions": [{"op": "text_in", "values": ["天气"]}], "actions": [{"op": "mark", "mark_type": "phrase", "span": [0, 2]}]}]}]}
+          },
+          "expect": {"phrases": [{"span": {"start": 2, "end": 4}, "text": "天气"}]}
+        }
+      ],
+      "notes": "span 是相对匹配起点的偏移，不是绝对文本下标。"
+    },
+    {
+      "id": "SEG-08",
+      "requirement": "SUP-30-06",
+      "area": "segmentation",
+      "title": "流式扩展注解使用全局偏移",
+      "entrypoint": {"kind": "python_function", "module": "superintelligence.segmentation", "function": "segment_stream"},
+      "cases": [
+        {
+          "name": "stream_global_offsets",
+          "input": {
+            "payload": {
+              "text": "",
+              "rules": {"rules_version": "2.0.0", "layers": [{"layer": 4, "enabled": true, "rules": [{"rule_id": "phrase.ai", "rule_version": "2.0.0", "conditions": [{"op": "text_in", "values": ["人工"]}], "actions": [{"op": "mark", "mark_type": "phrase", "span": [0, 4]}]}]}]}
+            },
+            "chunks": ["人工", "智能"]
+          },
+          "expect": {"phrases": [{"span": {"start": 0, "end": 4}, "text": "人工智能"}]}
+        }
+      ]
+    },
+    {
+      "id": "LINK-01",
+      "requirement": "SUP-30-11",
+      "area": "segmentation",
+      "title": "token 级前后关联",
+      "entrypoint": {"kind": "python_function", "module": "superintelligence.segmentation", "function": "segment"},
+      "cases": [
+        {
+          "name": "token_chain",
+          "input": {"text": "甲乙丙", "return_options": {"unit_links": {"level": "token"}}},
+          "expect": {
+            "unit_links": {
+              "level": "token",
+              "unit_count": 3,
+              "links": [
+                {"index": 0, "prev": null, "next": "tok-1-2", "link_type": "adjacent", "directed": true, "causal": false},
+                {"index": 1, "prev": "tok-0-1", "next": "tok-2-3"},
+                {"index": 2, "prev": "tok-1-2", "next": null}
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "LINK-02",
+      "requirement": "SUP-30-11",
+      "area": "segmentation",
+      "title": "sentence 级前后关联",
+      "entrypoint": {"kind": "python_function", "module": "superintelligence.segmentation", "function": "segment"},
+      "cases": [
+        {
+          "name": "sentence_chain",
+          "input": {"text": "甲。乙。", "return_options": {"unit_links": {"level": "sentence"}}},
+          "expect": {"unit_links": {"unit_count": 2, "links": [{"unit_id": "s1", "prev": null, "next": "s2"}, {"unit_id": "s2", "prev": "s1", "next": null}]}}
+        }
+      ]
+    },
+    {
+      "id": "LINK-03",
+      "requirement": "SUP-30-11",
+      "area": "segmentation",
+      "title": "phrase 级前后关联使用第4层 span",
+      "entrypoint": {"kind": "python_function", "module": "superintelligence.segmentation", "function": "segment"},
+      "cases": [
+        {
+          "name": "phrase_chain",
+          "input": {
+            "text": "人工智能天气",
+            "rules": {"rules_version": "2.0.0", "layers": [{"layer": 4, "enabled": true, "rules": [
+              {"rule_id": "phrase.ren", "rule_version": "2.0.0", "conditions": [{"op": "text_in", "values": ["人工"]}], "actions": [{"op": "mark", "mark_type": "phrase", "span": [0, 4]}]},
+              {"rule_id": "phrase.weather", "rule_version": "2.0.0", "conditions": [{"op": "text_in", "values": ["天气"]}], "actions": [{"op": "mark", "mark_type": "phrase", "span": [0, 2]}]}
+            ]}]},
+            "return_options": {"unit_links": {"level": "phrase"}}
+          },
+          "expect": {"unit_links": {"unit_count": 2, "links": [{"text_span": {"start": 0, "end": 4}, "evidence": {"rule_id": "phrase.ren"}}, {"text_span": {"start": 4, "end": 6}, "evidence": {"rule_id": "phrase.weather"}}]}}
+        }
+      ]
+    },
+    {
+      "id": "LINK-04",
+      "requirement": "SUP-30-11",
+      "area": "segmentation",
+      "title": "step 级关联使用显式步骤容器",
+      "entrypoint": {"kind": "python_function", "module": "superintelligence.segmentation", "function": "segment"},
+      "cases": [
+        {
+          "name": "step_chain",
+          "input": {"text": "甲乙", "return_options": {"unit_links": {"level": "step", "steps": [{"step_id": "s1", "text_span": [0, 1]}, {"step_id": "s2", "text_span": [1, 2]}]}}},
+          "expect": {"unit_links": {"links": [{"unit_id": "s1", "prev": null, "next": "s2", "evidence": {"task_step_id": "s1"}}, {"unit_id": "s2", "prev": "s1", "next": null, "evidence": {"task_step_id": "s2"}}]}}
+        },
+        {
+          "name": "step_missing_container",
+          "input": {"text": "甲", "return_options": {"unit_links": {"level": "step"}}},
+          "expect_error": "TARGET_NOT_FOUND"
+        },
+        {
+          "name": "step_ambiguous",
+          "input": {"text": "甲乙丙", "return_options": {"unit_links": {"level": "step", "steps": [{"step_id": "s1", "text_span": [0, 1]}, {"step_id": "s2", "text_span": [1, 2]}, {"step_id": "s3", "text_span": [1, 2]}]}}},
+          "expect": {"unit_links": {"links": [{"unit_id": "s1", "next": null}], "warnings": [{"code": "TARGET_AMBIGUOUS"}]}}
+        }
+      ],
+      "notes": "最近邻同距时不得猜测；warnings 同时上浮到顶层 warnings。"
+    },
+    {
+      "id": "HIER-01",
+      "requirement": "SUP-30-12",
+      "area": "segmentation",
+      "title": "空间层级木林森比较",
+      "entrypoint": {"kind": "python_function", "module": "superintelligence.segmentation", "function": "compare_space_hierarchy"},
+      "cases": [
+        {
+          "name": "mu_lin_sen",
+          "input": {"left": "木", "right": "森", "hierarchy": {"nodes": {"木": {"parent": "林"}, "林": {"parent": "森"}, "森": {}}}},
+          "expect": {"relation": "smaller"}
+        },
+        {
+          "name": "sen_lin",
+          "input": {"left": "森", "right": "林", "hierarchy": {"nodes": {"木": {"parent": "林"}, "林": {"parent": "森"}, "森": {}}}},
+          "expect": {"relation": "larger"}
+        },
+        {
+          "name": "same_node",
+          "input": {"left": "林", "right": "林", "hierarchy": {"nodes": {"木": {"parent": "林"}, "林": {"parent": "森"}, "森": {}}}},
+          "expect": {"relation": "same"}
+        }
+      ]
+    },
+    {
+      "id": "HIER-02",
+      "requirement": "SUP-30-12",
+      "area": "segmentation",
+      "title": "层级异常：无关、缺节点、多父与循环",
+      "entrypoint": {"kind": "python_function", "module": "superintelligence.segmentation", "function": "compare_space_hierarchy"},
+      "cases": [
+        {
+          "name": "unrelated",
+          "input": {"left": "木", "right": "石", "hierarchy": {"nodes": {"木": {}, "石": {}}}},
+          "expect": {"relation": "incomparable", "conflicts": []}
+        },
+        {
+          "name": "missing_node",
+          "input": {"left": "木", "right": "未知", "hierarchy": {"nodes": {"木": {"parent": "林"}, "林": {}}}},
+          "expect": {"relation": "incomparable", "partial": true, "warnings": [{"code": "HIERARCHY_PARTIAL"}]}
+        },
+        {
+          "name": "multi_parent_conflict",
+          "input": {"left": "木", "right": "林", "hierarchy": {"nodes": {"木": {"parents": ["林", "草"]}, "林": {"parent": "森"}, "草": {"parent": "森"}, "森": {}}}},
+          "expect": {"relation": "incomparable"}
+        },
+        {
+          "name": "cycle",
+          "input": {"left": "木", "right": "林", "hierarchy": {"nodes": {"木": {"parent": "林"}, "林": {"parent": "木"}}}},
+          "expect_error": "HIERARCHY_INVALID"
+        },
+        {
+          "name": "cross_axis",
+          "input": {"left": "木", "right": "森", "hierarchy": {"nodes": {"木": {"axis": "x"}, "森": {"axis": "y"}}}},
+          "expect": {"relation": "incomparable", "reason": "cross_axis"}
+        }
+      ]
+    },
+    {
+      "id": "CMP-01",
+      "requirement": "SUP-30-12",
+      "area": "segmentation",
+      "title": "程度桶与范围/价值/情感比较",
+      "entrypoint": {"kind": "python_function", "module": "superintelligence.segmentation", "function": "compare_degree"},
+      "cases": [
+        {
+          "name": "degree_buckets",
+          "input": {"left": "有点", "right": "很"},
+          "expect": {"left": {"bucket": 1}, "right": {"bucket": 3}, "relation": "smaller", "multiplier": null}
+        },
+        {
+          "name": "degree_unknown",
+          "input": {"left": "有点", "right": "没声明"},
+          "expect_error": "SPEC_REQUIRED"
+        }
+      ],
+      "notes": "compare_range / compare_value / compare_emotion 见 CMP-02 与 CMP-03。"
+    },
+    {
+      "id": "CMP-02",
+      "requirement": "SUP-30-12",
+      "area": "segmentation",
+      "title": "范围包含与部分重叠",
+      "entrypoint": {"kind": "python_function", "module": "superintelligence.segmentation", "function": "compare_range"},
+      "cases": [
+        {"name": "contained", "input": {"left": [1, 3], "right": [0, 5]}, "expect": {"relation": "smaller"}},
+        {"name": "contains", "input": {"left": [0, 5], "right": [1, 3]}, "expect": {"relation": "larger"}},
+        {"name": "partial_overlap", "input": {"left": [0, 3], "right": [2, 5]}, "expect": {"relation": "incomparable", "overlap": {"start": 2, "end": 3}}},
+        {"name": "same", "input": {"left": [1, 2], "right": [1, 2]}, "expect": {"relation": "same"}}
+      ]
+    },
+    {
+      "id": "CMP-03",
+      "requirement": "SUP-30-12",
+      "area": "segmentation",
+      "title": "价值符号与情感双维",
+      "entrypoint": {"kind": "python_function", "module": "superintelligence.segmentation", "function": "compare_value"},
+      "cases": [
+        {"name": "good_bad", "input": {"left": "好", "right": "坏"}, "expect": {"relation": "larger"}},
+        {"name": "unknown_good", "input": {"left": "未知", "right": "好"}, "expect": {"relation": "smaller"}},
+        {"name": "unregistered_value", "input": {"left": "好", "right": "没声明"}, "expect_error": "SPEC_REQUIRED"}
+      ]
+    },
+    {
+      "id": "CMP-04",
+      "requirement": "SUP-30-12",
+      "area": "segmentation",
+      "title": "情感 valence 与 intensity 分离",
+      "entrypoint": {"kind": "python_function", "module": "superintelligence.segmentation", "function": "compare_emotion"},
+      "cases": [
+        {
+          "name": "two_components",
+          "input": {"left": {"valence": 2, "intensity": 1}, "right": {"valence": 1, "intensity": 3}},
+          "expect": {"components": {"valence": {"relation": "larger"}, "intensity": {"relation": "smaller"}}, "combined_score": null}
+        }
+      ]
+    },
+    {
+      "id": "SIX-01",
+      "requirement": "SUP-00-06",
+      "area": "spacetime",
+      "title": "六槽位区间加法与减法",
+      "entrypoint": {"kind": "python_function", "module": "superintelligence.spacetime", "function": "six_add_subtract"},
+      "cases": [
+        {
+          "name": "interval_add",
+          "input": {"payload": {"profile": "sup-v1", "side": "time", "a": {"dimension": 1, "time_base": 10, "time_range": [2, 4]}, "b": {"dimension": 1, "time_base": 5, "time_range": [1, 3]}}, "op": "add"},
+          "expect": {"six_elements": {"time_base": 15, "time_range": [3, 7], "space_base": null}, "missing_slots": ["time_coefficient", "space_base", "space_coefficient", "space_range"], "formula_status": "defined_six_slot_interval_add_sub_sup_v1"}
+        },
+        {
+          "name": "interval_subtract",
+          "input": {"payload": {"profile": "sup-v1", "side": "time", "a": {"dimension": 1, "time_range": [2, 4]}, "b": {"dimension": 1, "time_range": [1, 3]}}, "op": "subtract"},
+          "expect": {"six_elements": {"time_range": [-1, 3]}}
+        },
+        {
+          "name": "missing_slot",
+          "input": {"payload": {"profile": "sup-v1", "side": "time", "a": {"dimension": 1, "time_base": 1}, "b": {"dimension": 1}}, "op": "add"},
+          "expect_error": "SIX_ELEMENT_MISSING"
+        }
+      ]
+    },
+    {
+      "id": "SIX-02",
+      "requirement": "SUP-00-06",
+      "area": "spacetime",
+      "title": "六槽位溢出与饱和策略",
+      "entrypoint": {"kind": "python_function", "module": "superintelligence.spacetime", "function": "six_add_subtract"},
+      "cases": [
+        {
+          "name": "overflow_error",
+          "input": {"payload": {"profile": "sup-v1", "side": "time", "a": {"dimension": 1, "time_base": 10}, "b": {"dimension": 1, "time_base": 5}, "max_value": 12}, "op": "add"},
+          "expect_error": "SPACETIME_OVERFLOW"
+        },
+        {
+          "name": "overflow_saturate",
+          "input": {"payload": {"profile": "sup-v1", "side": "time", "a": {"dimension": 1, "time_base": 10}, "b": {"dimension": 1, "time_base": 5}, "max_value": 12, "overflow_policy": "saturate"}, "op": "add"},
+          "expect": {"six_elements": {"time_base": 12}, "warnings": [{"code": "SPACETIME_SATURATED"}]}
+        }
+      ]
+    },
+    {
+      "id": "SIX-03",
+      "requirement": "SUP-00-06",
+      "area": "spacetime",
+      "title": "标量乘除、负端点与精度",
+      "entrypoint": {"kind": "python_function", "module": "superintelligence.spacetime", "function": "six_scale"},
+      "cases": [
+        {
+          "name": "multiply",
+          "input": {"payload": {"profile": "sup-v1", "side": "time", "a": {"dimension": 1, "time_base": 10, "time_range": [2, 4]}, "scalar": 3}, "op": "multiply"},
+          "expect": {"six_elements": {"time_base": 30, "time_range": [6, 12]}}
+        },
+        {
+          "name": "divide",
+          "input": {"payload": {"profile": "sup-v1", "side": "time", "a": {"dimension": 1, "time_base": 10, "time_range": [2, 4]}, "scalar": 4}, "op": "divide"},
+          "expect": {"six_elements": {"time_base": "2.5", "time_range": ["0.5", 1]}}
+        },
+        {
+          "name": "negative_swap",
+          "input": {"payload": {"profile": "sup-v1", "side": "time", "a": {"dimension": 1, "time_base": 10, "time_range": [2, 4]}, "scalar": -1}, "op": "multiply"},
+          "expect": {"six_elements": {"time_range": [-4, -2]}}
+        },
+        {
+          "name": "precision_half_even",
+          "input": {"payload": {"profile": "sup-v1", "side": "time", "a": {"dimension": 1, "time_base": 1}, "scalar": 3}, "op": "divide"},
+          "expect": {"six_elements": {"time_base": "0.3333333333333333333333333333"}, "precision": 28, "rounding": "half_even"}
+        },
+        {
+          "name": "divide_by_zero",
+          "input": {"payload": {"profile": "sup-v1", "side": "time", "a": {"dimension": 1, "time_base": 10}, "scalar": 0}, "op": "divide"},
+          "expect_error": "NUMBER_INVALID"
+        },
+        {
+          "name": "non_scalar",
+          "input": {"payload": {"profile": "sup-v1", "side": "time", "a": {"dimension": 1, "time_base": 10}, "scalar": [1, 2]}, "op": "multiply"},
+          "expect_error": "SPEC_REQUIRED"
+        }
+      ]
+    },
+    {
+      "id": "EXP-01",
+      "requirement": "SUP-40-09",
+      "area": "spacetime",
+      "title": "扩大/缩小/重复与掉格",
+      "entrypoint": {"kind": "python_function", "module": "superintelligence.spacetime", "function": "execute_operation"},
+      "cases": [
+        {
+          "name": "expand_2d",
+          "input": {"operation": "expand", "payload": {"profile": "sup-v1", "space": {"dimension": 2, "shape": [3, 2], "cells": [[0, 0], [2, 1]]}, "axis": "X", "k": 2}},
+          "expect": {"new_shape": [6, 2], "kept_cells": [{"coordinate": [0, 0]}, {"coordinate": [4, 1]}], "old_cell_count": 6, "new_cell_count": 12, "missing_cell_count": 10, "factor": 2}
+        },
+        {
+          "name": "expand_repeat",
+          "input": {"operation": "↑↑", "payload": {"profile": "sup-v1", "space": {"dimension": 1, "shape": [3], "cells": [2]}, "axis": 0, "k": 2, "n": 3}},
+          "expect": {"new_shape": [24], "factor": 8, "kept_cells": [{"coordinate": [16]}]}
+        },
+        {
+          "name": "shrink_dropped",
+          "input": {"operation": "shrink", "payload": {"profile": "sup-v1", "space": {"dimension": 1, "shape": [8], "cells": [1, 5]}, "axis": 0, "k": 2}},
+          "expect": {"new_shape": [4], "kept_cells": [{"coordinate": [1]}], "dropped_cells": 4, "dropped_occupied_cells": 1}
+        },
+        {
+          "name": "expand_metadata",
+          "input": {"operation": "↑", "payload": {"profile": "sup-v1", "space": {"dimension": 1, "shape": [4]}, "axis": 0, "k": 2}},
+          "expect": {"lossy": false, "operator": "↑", "parameters": {"k": 2, "n": 1, "axis_index": 0}, "version": "sup-v1"}
+        },
+        {
+          "name": "shrink_lossy",
+          "input": {"operation": "↓", "payload": {"profile": "sup-v1", "space": {"dimension": 1, "shape": [8]}, "axis": 0, "k": 2}},
+          "expect": {"lossy": true, "dropped_cells": 4, "operator": "↓"}
+        }
+      ]
+    },
+    {
+      "id": "EXP-02",
+      "requirement": "SUP-40-09",
+      "area": "spacetime",
+      "title": "扩缩参数与容量错误",
+      "entrypoint": {"kind": "python_function", "module": "superintelligence.spacetime", "function": "execute_operation"},
+      "cases": [
+        {
+          "name": "k_too_small",
+          "input": {"operation": "expand", "payload": {"profile": "sup-v1", "space": {"dimension": 1, "shape": [4]}, "axis": 0, "k": 1}},
+          "expect_error": "NUMBER_OUT_OF_RANGE"
+        },
+        {
+          "name": "n_zero",
+          "input": {"operation": "↑↑", "payload": {"profile": "sup-v1", "space": {"dimension": 1, "shape": [4]}, "axis": 0, "k": 2, "n": 0}},
+          "expect_error": "NUMBER_OUT_OF_RANGE"
+        },
+        {
+          "name": "repeat_without_repeat_operator",
+          "input": {"operation": "expand", "payload": {"profile": "sup-v1", "space": {"dimension": 1, "shape": [4]}, "axis": 0, "k": 2, "n": 2}},
+          "expect_error": "POLICY_INVALID"
+        },
+        {
+          "name": "axis_out_of_range",
+          "input": {"operation": "expand", "payload": {"profile": "sup-v1", "space": {"dimension": 1, "shape": [4]}, "axis": 1, "k": 2}},
+          "expect_error": "DIMENSION_MISMATCH"
+        },
+        {
+          "name": "max_cells",
+          "input": {"operation": "expand", "payload": {"profile": "sup-v1", "space": {"dimension": 2, "shape": [1024, 1024]}, "axis": 0, "k": 2}},
+          "expect_error": "SPACETIME_OVERFLOW"
+        },
+        {
+          "name": "cell_out_of_bounds",
+          "input": {"operation": "expand", "payload": {"profile": "sup-v1", "space": {"dimension": 1, "shape": [3], "cells": [3]}, "axis": 0, "k": 2}},
+          "expect_error": "COORDINATE_OUT_OF_BOUNDS"
+        }
+      ]
+    },
+    {
+      "id": "RGE-01",
+      "requirement": "SUP-40-06",
+      "area": "spacetime",
+      "title": "分层相交 1～3 维",
+      "entrypoint": {"kind": "python_function", "module": "superintelligence.spacetime", "function": "intersect_layers"},
+      "cases": [
+        {
+          "name": "two_dimensional",
+          "input": {
+            "a_layers": [{"layer_index": 0, "layer_id": "L0", "dimension": 2, "shape": [2, 2], "cells": [[0, 0], [1, 1]]}],
+            "b_layers": [{"layer_index": 0, "layer_id": "L0", "dimension": 2, "shape": [2, 2], "cells": [[1, 1]]}]
+          },
+          "expect": {"layers": [{"intersection": [[1, 1]], "source_only": [[0, 0]], "target_only": []}], "formula_status": "defined_1d_to_3d_discrete_layer_intersection_sup_v1"}
+        },
+        {
+          "name": "three_dimensional",
+          "input": {
+            "a_layers": [{"layer_index": 0, "dimension": 3, "shape": [2, 2, 2], "cells": [{"coordinates": [0, 0, 0], "value": "a"}, {"coordinates": [1, 1, 1], "value": "b"}]}],
+            "b_layers": [{"layer_index": 0, "dimension": 3, "shape": [2, 2, 2], "cells": [{"coordinates": [1, 1, 1], "value": "c"}]}]
+          },
+          "expect": {"layers": [{"intersection": [[1, 1, 1]], "intersection_cells": [{"source_value": "b", "target_value": "c"}]}]}
+        },
+        {
+          "name": "four_dimensional",
+          "input": {
+            "a_layers": [{"layer_index": 0, "dimension": 4, "shape": [2, 2, 2, 2], "cells": [[0, 0, 0, 0]]}],
+            "b_layers": [{"layer_index": 0, "dimension": 4, "shape": [2, 2, 2, 2], "cells": [[0, 0, 0, 0]]}]
+          },
+          "expect_error": "SPEC_REQUIRED"
+        }
+      ]
+    },
+    {
+      "id": "RGE-02",
+      "requirement": "SUP-40-06",
+      "area": "spacetime",
+      "title": "分层相交停止策略与错误",
+      "entrypoint": {"kind": "python_function", "module": "superintelligence.spacetime", "function": "intersect_layers"},
+      "cases": [
+        {
+          "name": "stop_on_hit",
+          "input": {
+            "a_layers": [{"layer_index": 0, "dimension": 1, "shape": [4], "cells": [0]}, {"layer_index": 1, "dimension": 1, "shape": [4], "cells": [1]}],
+            "b_layers": [{"layer_index": 0, "dimension": 1, "shape": [4], "cells": [0]}, {"layer_index": 1, "dimension": 1, "shape": [4], "cells": [2]}],
+            "stop_on_hit": true
+          },
+          "expect": {"visited_layers": 1, "stopped_reason": "stop_on_hit"}
+        },
+        {
+          "name": "continue_to_innermost",
+          "input": {
+            "a_layers": [{"layer_index": 0, "dimension": 1, "shape": [4], "cells": [0]}, {"layer_index": 1, "dimension": 1, "shape": [4], "cells": [1]}],
+            "b_layers": [{"layer_index": 0, "dimension": 1, "shape": [4], "cells": [0]}, {"layer_index": 1, "dimension": 1, "shape": [4], "cells": [2]}]
+          },
+          "expect": {"visited_layers": 2, "layers": [{"intersection": [[0]]}, {"intersection": []}], "stopped_reason": "innermost_layer_reached"}
+        },
+        {
+          "name": "stop_on_miss",
+          "input": {
+            "a_layers": [{"layer_index": 0, "dimension": 1, "shape": [4], "cells": [0]}, {"layer_index": 1, "dimension": 1, "shape": [4], "cells": [1]}],
+            "b_layers": [{"layer_index": 0, "dimension": 1, "shape": [4], "cells": [0]}, {"layer_index": 1, "dimension": 1, "shape": [4], "cells": [2]}],
+            "start_layer": 1,
+            "stop_on_miss": true
+          },
+          "expect": {"stopped_reason": "stop_on_miss"}
+        },
+        {
+          "name": "max_layers",
+          "input": {
+            "a_layers": [{"layer_index": 0, "dimension": 1, "shape": [8], "cells": [0]}, {"layer_index": 1, "dimension": 1, "shape": [8], "cells": [1]}, {"layer_index": 2, "dimension": 1, "shape": [8], "cells": [2]}],
+            "b_layers": [{"layer_index": 0, "dimension": 1, "shape": [8], "cells": [4]}, {"layer_index": 1, "dimension": 1, "shape": [8], "cells": [5]}, {"layer_index": 2, "dimension": 1, "shape": [8], "cells": [6]}],
+            "max_layers": 1
+          },
+          "expect": {"visited_layers": 1, "stopped_reason": "max_layers", "incomplete": true, "next_layer_index": 1}
+        },
+        {
+          "name": "dimension_mismatch",
+          "input": {"a_layers": [{"layer_index": 0, "dimension": 1, "shape": [2], "cells": [0]}], "b_layers": [{"layer_index": 0, "dimension": 2, "shape": [2, 2], "cells": [[0, 0]]}]},
+          "expect_error": "DIMENSION_MISMATCH"
+        },
+        {
+          "name": "shape_incompatible",
+          "input": {"a_layers": [{"layer_index": 0, "dimension": 2, "shape": [2, 2], "cells": [[0, 0]]}], "b_layers": [{"layer_index": 0, "dimension": 2, "shape": [3, 3], "cells": [[0, 0]]}]},
+          "expect_error": "SHAPE_INCOMPATIBLE"
+        },
+        {
+          "name": "grid_required",
+          "input": {"a_layers": [{"layer_index": 0, "dimension": 2, "shape": [2, 2]}], "b_layers": [{"layer_index": 0, "dimension": 2, "shape": [2, 2], "cells": [[0, 0]]}]},
+          "expect_error": "GRID_REQUIRED"
+        },
+        {
+          "name": "grid_interval_invalid",
+          "input": {"a_layers": [{"layer_index": 0, "dimension": 2, "shape": [2, 2], "cells": [[2, 0]]}], "b_layers": [{"layer_index": 0, "dimension": 2, "shape": [2, 2], "cells": [[0, 0]]}]},
+          "expect_error": "GRID_INTERVAL_INVALID"
+        },
+        {
+          "name": "continuous_geometry",
+          "input": {
+            "a_layers": [{"layer_index": 0, "dimension": 2, "shape": [2, 2], "cells": [[0, 0]], "geometry": {"type": "curve"}}],
+            "b_layers": [{"layer_index": 0, "dimension": 2, "shape": [2, 2], "cells": [[0, 0]]}]
+          },
+          "expect_error": "SPEC_REQUIRED"
+        }
+      ]
+    },
+    {
+      "id": "PEN-01",
+      "requirement": "SUP-40-07",
+      "area": "spacetime",
+      "title": "逐步渗透停止策略",
+      "entrypoint": {"kind": "python_function", "module": "superintelligence.spacetime", "function": "penetrate_steps"},
+      "cases": [
+        {
+          "name": "stop_on_hit",
+          "input": {"layers": [{"layer_index": 0, "dimension": 1, "shape": [5], "cells": [0, 1]}], "start_coordinate": [0], "direction": "+X", "step_size": 1, "max_steps": 10, "stop_on_hit": true},
+          "expect": {"visited_layers": 1, "hits": [{"coordinate": [1]}], "stopped_reason": "stop_on_hit", "max_steps_respected": true}
+        },
+        {
+          "name": "stop_on_miss",
+          "input": {"layers": [{"layer_index": 0, "dimension": 1, "shape": [5], "cells": [0, 3]}], "start_coordinate": [0], "direction": "+X", "stop_on_miss": true},
+          "expect": {"hits": [], "stopped_reason": "stop_on_miss"}
+        },
+        {
+          "name": "max_steps",
+          "input": {"layers": [{"layer_index": 0, "dimension": 1, "shape": [10], "cells": [0]}], "start_coordinate": [0], "direction": "+X", "max_steps": 2},
+          "expect": {"steps_executed": 2, "stopped_reason": "max_steps", "incomplete": true}
+        },
+        {
+          "name": "layer_transition",
+          "input": {"layers": [{"layer_index": 0, "dimension": 1, "shape": [3], "cells": [0]}, {"layer_index": 1, "dimension": 1, "shape": [3], "cells": [0]}], "start_coordinate": [0], "direction": "+X", "max_steps": 20},
+          "expect": {"visited_layers": 2, "stopped_reason": "innermost_layer_reached"}
+        }
+      ]
+    },
+    {
+      "id": "PEN-02",
+      "requirement": "SUP-40-07",
+      "area": "spacetime",
+      "title": "渗透 checkpoint 续跑",
+      "entrypoint": {"kind": "python_function", "module": "superintelligence.spacetime", "function": "penetrate_steps"},
+      "cases": [
+        {
+          "name": "first_segment",
+          "input": {"layers": [{"layer_index": 0, "dimension": 1, "shape": [10], "cells": [0, 3]}], "start_coordinate": [0], "direction": "+X", "max_steps": 1, "trajectory_id": "pen-test"},
+          "expect": {"checkpoint": {"seq": 1, "coordinate": [1]}}
+        },
+        {
+          "name": "resume_from_checkpoint",
+          "input": {"layers": [{"layer_index": 0, "dimension": 1, "shape": [10], "cells": [0, 3]}], "direction": "+X", "max_steps": 10, "stop_on_hit": true, "checkpoint": {"trajectory_id": "pen-test", "seq": 1, "coordinate": [1]}},
+          "expect": {"resumed": true, "stopped_reason": "stop_on_hit", "hits": [{"coordinate": [3]}], "checkpoint": {"seq": 3}}
+        }
+      ],
+      "notes": "resume 用例的 checkpoint 应采用 first_segment 的实际输出；此处给出结构等价的最小快照。"
+    },
+    {
+      "id": "PEN-03",
+      "requirement": "SUP-40-07",
+      "area": "spacetime",
+      "title": "渗透异常与高维门控",
+      "entrypoint": {"kind": "python_function", "module": "superintelligence.spacetime", "function": "penetrate_steps"},
+      "cases": [
+        {"name": "empty_layers_allowed", "input": {"layers": [], "allow_empty": true}, "expect": {"stopped_reason": "empty_layers"}},
+        {"name": "empty_layers_rejected", "input": {"layers": []}, "expect_error": "LAYERS_EMPTY"},
+        {"name": "unknown_direction", "input": {"layers": [{"layer_index": 0, "dimension": 1, "shape": [3], "cells": [0]}], "start_coordinate": [0], "direction": "sideways"}, "expect_error": "DIRECTION_UNKNOWN"},
+        {"name": "four_dimensional", "input": {"layers": [{"layer_index": 0, "dimension": 4, "shape": [2, 2, 2, 2], "cells": [[0, 0, 0, 0]]}], "start_coordinate": [0, 0, 0, 0], "direction": "+X"}, "expect_error": "SPEC_REQUIRED"},
+        {"name": "checkpoint_not_found", "input": {"layers": [{"layer_index": 0, "dimension": 1, "shape": [3], "cells": [0]}], "checkpoint": "cp-1"}, "expect_error": "CHECKPOINT_NOT_FOUND"},
+        {"name": "checkpoint_corrupt", "input": {"layers": [{"layer_index": 0, "dimension": 1, "shape": [3], "cells": [0]}], "checkpoint": {"trajectory_id": "x"}}, "expect_error": "CHECKPOINT_CORRUPT"}
+      ]
+    },
+    {
+      "id": "MRG-01",
+      "requirement": "SUP-40-08",
+      "area": "spacetime",
+      "title": "入侵式合并五种策略",
+      "entrypoint": {"kind": "python_function", "module": "superintelligence.spacetime", "function": "merge_intrusion"},
+      "cases": [
+        {
+          "name": "coexist",
+          "input": {"a": {"dimension": 2, "shape": [2, 2], "cells": [{"coordinates": [0, 0], "value": 1}], "source": "A"}, "b": {"dimension": 2, "shape": [2, 2], "cells": [{"coordinates": [0, 0], "value": 2}], "source": "B"}, "conflict_policy": "coexist"},
+          "expect": {"conflict_count": 1, "cells": [{"resolution": "coexist"}], "applied": true}
+        },
+        {
+          "name": "same_value",
+          "input": {"a": {"dimension": 2, "shape": [2, 2], "cells": [{"coordinates": [0, 0], "value": 5}], "source": "A"}, "b": {"dimension": 2, "shape": [2, 2], "cells": [{"coordinates": [0, 0], "value": 5}], "source": "B"}},
+          "expect": {"conflict_count": 0, "cells": [{"resolution": "same", "sources": {"a": "A", "b": "B"}}]}
+        },
+        {
+          "name": "source_wins",
+          "input": {"a": {"dimension": 2, "shape": [2, 2], "cells": [{"coordinates": [0, 0], "value": 1}], "source": "A"}, "b": {"dimension": 2, "shape": [2, 2], "cells": [{"coordinates": [0, 0], "value": 2}], "source": "B"}, "conflict_policy": "source_wins"},
+          "expect": {"cells": [{"value": 1, "discarded": {"source": "b"}}]}
+        },
+        {
+          "name": "target_wins",
+          "input": {"a": {"dimension": 2, "shape": [2, 2], "cells": [{"coordinates": [0, 0], "value": 1}], "source": "A"}, "b": {"dimension": 2, "shape": [2, 2], "cells": [{"coordinates": [0, 0], "value": 2}], "source": "B"}, "conflict_policy": "target_wins"},
+          "expect": {"cells": [{"value": 2}], "conflict_values_discarded": 1}
+        },
+        {
+          "name": "overlay",
+          "input": {"a": {"dimension": 2, "shape": [2, 2], "cells": [{"coordinates": [0, 0], "value": 1}], "source": "A"}, "b": {"dimension": 2, "shape": [2, 2], "cells": [{"coordinates": [0, 0], "value": 2}], "source": "B"}, "conflict_policy": "overlay", "direction": "+X"},
+          "expect": {"applied_direction": "+X", "cells": [{"value": 2, "overwritten": {"value": 1}}]}
+        },
+        {
+          "name": "reject",
+          "input": {"a": {"dimension": 2, "shape": [2, 2], "cells": [{"coordinates": [0, 0], "value": 1}], "source": "A"}, "b": {"dimension": 2, "shape": [2, 2], "cells": [{"coordinates": [0, 0], "value": 2}], "source": "B"}, "conflict_policy": "reject"},
+          "expect": {"applied": false, "status": "rejected", "cells": [], "conflicts": [{"source_value": 1}]}
+        }
+      ]
+    },
+    {
+      "id": "MRG-02",
+      "requirement": "SUP-40-08",
+      "area": "spacetime",
+      "title": "合并幂等重放与参数错误",
+      "entrypoint": {"kind": "python_function", "module": "superintelligence.spacetime", "function": "merge_intrusion"},
+      "cases": [
+        {
+          "name": "replay_duplicate",
+          "input": {
+            "a": {"dimension": 2, "shape": [2, 2], "cells": [{"coordinates": [0, 0], "value": 1}], "source": "A"},
+            "b": {"dimension": 2, "shape": [2, 2], "cells": [{"coordinates": [0, 0], "value": 2}], "source": "B"},
+            "conflict_policy": "coexist",
+            "operation_id": "op-1",
+            "prior_result": {"duplicate": false, "applied": true, "input_hash": "6b2f0e3a5c1d4e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f"}
+          },
+          "expect": {"duplicate": true, "applied": false}
+        },
+        {
+          "name": "idempotency_conflict",
+          "input": {
+            "a": {"dimension": 2, "shape": [2, 2], "cells": [{"coordinates": [0, 0], "value": 1}], "source": "A"},
+            "b": {"dimension": 2, "shape": [2, 2], "cells": [{"coordinates": [0, 0], "value": 2}], "source": "B"},
+            "conflict_policy": "coexist",
+            "operation_id": "op-1",
+            "prior_result": {"duplicate": false, "applied": true, "input_hash": "0000000000000000000000000000000000000000000000000000000000000000"}
+          },
+          "expect_error": "IDEMPOTENCY_CONFLICT"
+        },
+        {
+          "name": "invalid_policy",
+          "input": {"a": {"dimension": 2, "shape": [2, 2], "cells": [{"coordinates": [0, 0], "value": 1}]}, "b": {"dimension": 2, "shape": [2, 2], "cells": [{"coordinates": [0, 0], "value": 2}]}, "conflict_policy": "priority"},
+          "expect_error": "CONFLICT_POLICY_INVALID"
+        },
+        {
+          "name": "dimension_mismatch",
+          "input": {"a": {"dimension": 2, "shape": [2, 2], "cells": [{"coordinates": [0, 0], "value": 1}]}, "b": {"dimension": 1, "shape": [2], "cells": [0]}},
+          "expect_error": "DIMENSION_MISMATCH"
+        },
+        {
+          "name": "shape_incompatible",
+          "input": {"a": {"dimension": 2, "shape": [2, 2], "cells": [{"coordinates": [0, 0], "value": 1}]}, "b": {"dimension": 2, "shape": [3, 3], "cells": [{"coordinates": [0, 0], "value": 2}]}},
+          "expect_error": "SHAPE_INCOMPATIBLE"
+        },
+        {
+          "name": "four_dimensional",
+          "input": {"a": {"dimension": 4, "shape": [2, 2, 2, 2], "cells": [[0, 0, 0, 0]]}, "b": {"dimension": 4, "shape": [2, 2, 2, 2], "cells": [[0, 0, 0, 0]]}},
+          "expect_error": "SPEC_REQUIRED"
+        }
+      ],
+      "notes": "replay_duplicate 的 prior_result 应替换为首次执行的完整结果；input_hash 必须与首次输入一致。"
+    },
+    {
+      "id": "VIEW-01",
+      "requirement": "SUP-80-07",
+      "area": "spacetime",
+      "title": "碰撞轨迹视图 seek 与 checkpoint",
+      "entrypoint": {"kind": "python_function", "module": "superintelligence.spacetime", "function": "collision_trajectory_view"},
+      "cases": [
+        {
+          "name": "seek_checkpoint",
+          "input": {
+            "trajectory_id": "tr-1",
+            "axis_names": ["x"],
+            "steps": [
+              {"seq": 1, "phase": "penetrate", "layer_index": 0, "a_ref": "A", "b_ref": "B", "direction": "+X", "coordinate": [0], "hits": [], "conflicts": [], "operations": ["penetrate"], "checkpoint_ref": null, "status": "done"},
+              {"seq": 2, "phase": "penetrate", "layer_index": 0, "a_ref": "A", "b_ref": "B", "direction": "+X", "coordinate": [1], "hits": [], "conflicts": [], "operations": ["penetrate"], "checkpoint_ref": "cp-1", "status": "done"},
+              {"seq": 3, "phase": "penetrate", "layer_index": 0, "a_ref": "A", "b_ref": "B", "direction": "+X", "coordinate": [2], "hits": [], "conflicts": [], "operations": ["penetrate"], "checkpoint_ref": null, "status": "done"}
+            ],
+            "seek": 2
+          },
+          "expect": {"seek": {"seq": 2, "steps_returned": 2, "replayed_from_checkpoint": true, "step": {"status": "done"}}, "recomputed": false}
+        },
+        {
+          "name": "seq_not_continuous",
+          "input": {"trajectory_id": "tr-1", "steps": [{"seq": 1, "status": "done"}, {"seq": 3, "status": "done"}]},
+          "expect_error": "TRAJECTORY_CORRUPT"
+        },
+        {
+          "name": "candidate_status",
+          "input": {"trajectory_id": "tr-1", "steps": [{"seq": 1, "status": "candidate"}]},
+          "expect_error": "TRAJECTORY_CORRUPT"
+        },
+        {
+          "name": "source_hash_mismatch",
+          "input": {"trajectory_id": "tr-1", "steps": [{"seq": 1, "status": "done"}], "source_hash": "0000000000000000000000000000000000000000000000000000000000000000"},
+          "expect_error": "TRAJECTORY_HASH_MISMATCH"
+        },
+        {
+          "name": "checkpoint_not_found",
+          "input": {"trajectory_id": "tr-1", "steps": [{"seq": 1, "status": "done"}], "seek": 1, "seek_checkpoint_ref": "cp-missing"},
+          "expect_error": "CHECKPOINT_NOT_FOUND"
+        }
+      ]
+    },
+    {
+      "id": "VIEW-02",
+      "requirement": "SUP-80-07",
+      "area": "spacetime",
+      "title": "轨迹视图分块与只读约束",
+      "entrypoint": {"kind": "python_function", "module": "superintelligence.spacetime", "function": "collision_trajectory_view"},
+      "cases": [
+        {
+          "name": "chunked_digests",
+          "input": {
+            "trajectory_id": "tr-1",
+            "steps": [
+              {"seq": 1, "status": "done"}, {"seq": 2, "status": "done"},
+              {"seq": 3, "status": "done"}, {"seq": 4, "status": "done"},
+              {"seq": 5, "status": "done"}
+            ],
+            "chunk_size": 2
+          },
+          "expect": {"steps": [], "summary": {"chunked": true, "step_count": 5}, "chunks": [{"count": 2}, {"count": 2}, {"count": 1}]}
+        },
+        {
+          "name": "coordinate_requires_axis_names",
+          "input": {"trajectory_id": "tr-1", "steps": [{"seq": 1, "status": "done", "coordinate": [1]}]},
+          "expect_error": "SPEC_REQUIRED"
+        },
+        {
+          "name": "declared_projection",
+          "input": {"trajectory_id": "tr-1", "steps": [{"seq": 1, "status": "done"}], "projection": "render3d"},
+          "expect_error": "SPEC_REQUIRED"
+        }
+      ]
+    },
+    {
+      "id": "MAP-01",
+      "requirement": "SUP-70-02",
+      "area": "adapters",
+      "title": "文本到六槽位显式绑定",
+      "entrypoint": {"kind": "python_function", "module": "superintelligence.adapters", "function": "map_language_scene"},
+      "cases": [
+        {
+          "name": "explicit_binding_missing_unit",
+          "input": {"text": "把 5 加到 B", "slot_bindings": [{"slot": "space_range", "value": 5, "start": 2, "end": 3}]},
+          "expect": {
+            "adopted_mapping": {"space_range": {"value_or_ref": 5, "unit": null, "missing_reason": "unit_missing"}},
+            "mappings": [{"status": "explicit", "priority": 3, "target_slot": "space_range", "evidence": [{"rule_id": "explicit.slot_binding.v1"}], "text_span": {"start": 2, "end": 3, "text": "5"}}]
+          }
+        },
+        {
+          "name": "nouns_not_six_values",
+          "input": {"text": "木林森", "tokens": [{"text": "木", "start": 0, "end": 1, "pos": "名词"}, {"text": "林", "start": 1, "end": 2, "pos": "名词"}, {"text": "森", "start": 2, "end": 3, "pos": "名词"}]},
+          "expect": {"adopted_mapping": {"time_base": null, "time_coefficient": null, "time_range": null, "space_base": null, "space_coefficient": null, "space_range": null}}
+        }
+      ]
+    },
+    {
+      "id": "MAP-02",
+      "requirement": "SUP-70-02",
+      "area": "adapters",
+      "title": "数量目标、模型候选与冲突",
+      "entrypoint": {"kind": "python_function", "module": "superintelligence.adapters", "function": "map_language_scene"},
+      "cases": [
+        {
+          "name": "quantity_with_target",
+          "input": {"text": "3秒", "quantity_target": "time_range"},
+          "expect": {"adopted_mapping": {"time_range": {"value_or_ref": 3, "unit": "秒"}}}
+        },
+        {
+          "name": "quantity_without_target",
+          "input": {"text": "3秒"},
+          "expect": {"adopted_mapping": {"time_range": null}, "questions": [{"code": "TARGET_AMBIGUOUS"}]}
+        },
+        {
+          "name": "unconfirmed_model_candidate",
+          "input": {"text": "甲", "model_candidates": [{"target_slot": "space_base", "value_or_ref": 9, "model_version": "model-1", "start": 0, "end": 1}]},
+          "expect": {"adopted_mapping": {"space_base": null}, "mappings": [{"target_slot": "space_base", "priority": 0}]}
+        },
+        {
+          "name": "confirmed_model_candidate",
+          "input": {"text": "甲", "model_candidates": [{"target_slot": "space_base", "value_or_ref": 9, "model_version": "model-1", "start": 0, "end": 1, "confirmed": true}]},
+          "expect": {"adopted_mapping": {"space_base": {"value_or_ref": 9, "priority": 2}}}
+        },
+        {
+          "name": "same_priority_conflict",
+          "input": {"text": "甲乙", "slot_bindings": [{"slot": "time_base", "value": 1, "start": 0, "end": 1}, {"slot": "time_base", "value": 2, "start": 1, "end": 2}]},
+          "expect": {"adopted_mapping": {"time_base": null}, "questions": [{"reason": "same_priority_slot_conflict"}]}
+        },
+        {
+          "name": "unknown_model_slot",
+          "input": {"text": "甲", "model_candidates": [{"target_slot": "unknown_slot", "value_or_ref": 1, "model_version": "m", "start": 0, "end": 1}]},
+          "expect_error": "SPEC_REQUIRED"
+        }
+      ]
+    },
+    {
+      "id": "AXIS-01",
+      "requirement": "SUP-70-07",
+      "area": "adapters",
+      "title": "图像/文本轴与方向",
+      "entrypoint": {"kind": "python_function", "module": "superintelligence.adapters", "function": "map_axis_profile"},
+      "cases": [
+        {
+          "name": "image_row_column_no_flip",
+          "input": {"modality": "image", "shape": [2, 2], "pixel": [1, 0], "axis_profile": {"profile_id": "img-v1"}},
+          "expect": {"coordinate": [0, 1], "axis_names": ["x", "y"], "unit": "pixel", "profile_id": "img-v1"}
+        },
+        {
+          "name": "image_up_requires_profile",
+          "input": {"modality": "image", "shape": [2, 2], "direction": "上"},
+          "expect_error": "TARGET_AMBIGUOUS"
+        },
+        {
+          "name": "image_up_positive",
+          "input": {"modality": "image", "shape": [2, 2], "direction": "上", "axis_profile": {"positive_y": "up"}},
+          "expect": {"direction": {"sign": 1}}
+        },
+        {
+          "name": "image_up_negative",
+          "input": {"modality": "image", "shape": [2, 2], "direction": "上", "axis_profile": {"positive_y": "down"}},
+          "expect": {"direction": {"sign": -1}}
+        },
+        {
+          "name": "image_right",
+          "input": {"modality": "image", "shape": [2, 2], "direction": "右"},
+          "expect": {"direction": {"axis_index": 0, "sign": 1}}
+        },
+        {
+          "name": "text_tick",
+          "input": {"modality": "text", "length": 5},
+          "expect": {"dimension": 1, "axis_names": ["t"], "unit": "token", "tick_step": 1}
+        }
+      ]
+    },
+    {
+      "id": "AXIS-02",
+      "requirement": "SUP-70-07",
+      "area": "adapters",
+      "title": "音频/视频轴、跨模态与采样率",
+      "entrypoint": {"kind": "python_function", "module": "superintelligence.adapters", "function": "map_axis_profile"},
+      "cases": [
+        {
+          "name": "audio_up_without_frequency_axis",
+          "input": {"modality": "audio", "direction": "上"},
+          "expect_error": "TARGET_AMBIGUOUS"
+        },
+        {
+          "name": "audio_up_with_frequency_axis",
+          "input": {"modality": "audio", "direction": "上", "axis_profile": {"frequency_axis": true, "axis_order": ["tick", "frequency"]}},
+          "expect": {"direction": {"axis_name": "f", "sign": 1}, "sample_rate_status": "missing"}
+        },
+        {
+          "name": "audio_physical_time_without_rate",
+          "input": {"modality": "audio", "physical_time": true, "axis_profile": {"frequency_axis": true}},
+          "expect_error": "SAMPLE_RATE_INVALID"
+        },
+        {
+          "name": "video_axes",
+          "input": {"modality": "video", "direction": "上"},
+          "expect": {"axis_names": ["t", "y", "x"], "direction": {"sign": 1}}
+        },
+        {
+          "name": "video_unknown_direction",
+          "input": {"modality": "video", "direction": "前"},
+          "expect_error": "DIRECTION_UNKNOWN"
+        },
+        {
+          "name": "video_physical_time_without_rate",
+          "input": {"modality": "video", "physical_time": true},
+          "expect_error": "SAMPLE_RATE_INVALID"
+        },
+        {
+          "name": "cross_modal_missing_mapping",
+          "input": {"modality": "audio", "cross_modal": {"source_axis": "tick"}},
+          "expect_error": "SPEC_REQUIRED"
+        },
+        {
+          "name": "cross_modal_explicit",
+          "input": {"modality": "audio", "cross_modal": {"source_axis": "tick", "target_axis": "t", "sample_rate": 16000}},
+          "expect": {"cross_modal": {"implicit_broadcast": false, "sample_rate": 16000}}
+        },
+        {
+          "name": "unknown_modality",
+          "input": {"modality": "hologram"},
+          "expect_error": "MODALITY_UNKNOWN"
+        }
+      ]
+    }
+  ]
+}

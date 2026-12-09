@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "id": "PR-05",
+  "version": "1.0.0",
+  "name": "逻辑步骤与补全流程生成",
+  "output_kind": "logic.definition_candidate",
+  "variables": [
+    "task_goal",
+    "available_capabilities",
+    "current_state",
+    "budget",
+    "existing_logic",
+    "prompt_registry"
+  ],
+  "body": "生成声明式步骤建议：task_goal={{task_goal}}；available_capabilities={{available_capabilities}}；current_state={{current_state}}；budget={{budget}}；existing_logic={{existing_logic}}；prompt_registry={{prompt_registry}}。只能引用已注册能力和 prompt_registry 中存在的提示词；每一步必须有输入、输出、缺失处理、错误处理和尝试上限；每个独立问题最多三次矫正，全任务另受预算限制；不得写无限重试；不得把模型输出直接设为正式知识或可执行代码。输出 logic_id、steps[{step_id,capability,prompt_id,input_refs,output_ref,on_missing,on_error,max_attempts}]、termination_conditions[]、required_permissions[]、assumptions[]。",
+  "call_mapping": {
+    "render": "prompt.render",
+    "validate_candidate": "prompt.validate_candidate",
+    "request": "openai.request",
+    "enqueue": "openai.enqueue"
+  }
+}

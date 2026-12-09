@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://superintelligence.local/schemas/envelope.schema.json",
+  "title": "通用版本化信封",
+  "type": "object",
+  "required": ["schema_version", "kind", "id", "payload", "extensions"],
+  "properties": {
+    "schema_version": {"const": "1.0.0", "default": "1.0.0"},
+    "kind": {"type": "string", "minLength": 1, "maxLength": 128},
+    "id": {"type": "string", "minLength": 1, "maxLength": 512},
+    "payload": {},
+    "extensions": {"type": "object", "additionalProperties": true, "default": {}}
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>《大道至简·以简驭繁》总目录</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+
+<!-- 引入带拼音的楷体：澳声通拼音文楷 (ToneOZ Pinyin WenKai) -->
+<link rel="stylesheet" href="https://unpkg.com/@chinese-fonts/toneoz-pinyin-wenkai/dist/toneoz-pinyin-wenkai/results.css" />
+<!-- 引入普通楷体作为备用：霞鹜文楷 (LXGW WenKai) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@callmebill/lxgw-wenkai-web@latest/style.css" />
+
+<style>
+  :root{
+    --ink:#2b1d14; --muted:#6b5040; --line:#d8b99a;
+    --bg-soft:#fdf3e7; --accent:#c96a1b; --accent-deep:#7b3f1d;
+    --choco:#5a3520; --choco-light:#8a5a3c;
+    --wrap-bg:#fffaf3; --page-bg:#f6e9d8; --table-head:#f2dcc2;
+    --def-bg:#fbebd6; --thm-bg:#f3ede0;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%; scroll-behavior:smooth}
+  body{
+    margin:0;
+    padding:clamp(.8em,3vw,3em) clamp(.6em,3vw,1.5em) clamp(2em,6vw,5em);
+    background:var(--page-bg); color:var(--ink);
+    /* 优先使用拼音楷体，然后是普通楷体，最后是系统默认 */
+    font-family: "ToneOZ-Pinyin-WenKai", "LXGW WenKai", "KaiTi", "STKaiti", sans-serif;
+    /* 加大行高，防止拼音遮挡 */
+    line-height:2.2; font-size:clamp(15px,1.05vw + 11px,18px);
+    overflow-wrap:break-word; word-break:break-word;
+  }
+
+  /* ---------- 加载动画样式 ---------- */
+  .loader-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--page-bg);
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    transition: opacity 0.6s ease, visibility 0.6s ease;
+  }
+  .loader-overlay.hidden {
+    opacity: 0;
+    visibility: hidden;
+  }
+  .spinner {
+    width: 50px;
+    height: 50px;
+    border: 4px solid rgba(201, 106, 27, 0.2);
+    border-top: 4px solid var(--accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 20px;
+  }
+  .loader-text {
+    color: var(--choco);
+    font-size: 1.1em;
+    letter-spacing: 0.2em;
+    margin-left: 0.2em; /* 补偿字距 */
+  }
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  #app{
+    max-width:1000px; margin:0 auto; background:var(--wrap-bg);
+    padding:clamp(1em,3.5vw,3em) clamp(.8em,4vw,3em) clamp(2em,5vw,4em);
+    box-shadow:0 0 0 1px var(--line),0 10px 30px rgba(90,53,32,.08);
+    border-radius:3px;
+  }
+  .side-trigger{
+    position:fixed; top:14px; right:14px;
+    width:38px; height:38px; border-radius:8px;
+    background:var(--accent); opacity:.85;
+    border:none; cursor:pointer; z-index:1001;
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:18px; line-height:1;
+    box-shadow:0 3px 10px rgba(201,106,27,.32);
+    transition:opacity .18s, background .18s, transform .18s;
+    user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent;
+    padding:0;
+  }
+  .side-trigger::after{content:"☰"; font-size:18px; line-height:1}
+  .side-trigger:hover{opacity:1; background:var(--accent-deep); transform:scale(1.04)}
+  .side-trigger:active{transform:scale(.94)}
+  .side-trigger.open{background:var(--choco); opacity:1}
+  .side-trigger.open::after{content:"×"; font-size:22px; font-weight:400}
+  .side-backdrop{
+    position:fixed; inset:0; background:rgba(43,29,20,.18);
+    z-index:999; opacity:0; pointer-events:none; transition:opacity .22s;
+  }
+  .side-backdrop.show{opacity:1; pointer-events:auto}
+  .side-panel{
+    position:fixed; top:0; right:0; bottom:0;
+    width:min(290px, 82vw);
+    background:var(--wrap-bg);
+    border-left:1px solid var(--line);
+    box-shadow:-6px 0 28px rgba(90,53,32,.18);
+    z-index:1000;
+    display:flex; flex-direction:column;
+    transform:translateX(105%);
+    transition:transform .26s cubic-bezier(.4,.0,.2,1);
+  }
+  .side-panel.show{transform:translateX(0)}
+  .side-head{
+    padding:.75em 3.9em .75em 1em;
+    background:var(--choco); color:#fff;
+    display:flex; align-items:center;
+    letter-spacing:.12em;
+    min-height:66px;
+  }
+  .side-head .title{font-size:1.05em; font-weight:700}
+  .side-toc{flex:1 1 auto; min-height:0; overflow-y:auto; padding:.65em .85em; scrollbar-width:thin}
+  .side-toc ol{margin:0; padding-left:1.15em}
+  .side-toc li{margin:.2em 0}
+  .side-toc a{
+    color:var(--accent-deep); text-decoration:none;
+    display:inline-block; padding:.1em .22em; border-radius:3px;
+    font-size:.92em; line-height:1.6;
+  }
+  .side-toc a:hover{background:var(--def-bg); color:var(--accent)}
+  .side-toc > ol > li > a{font-weight:700; color:var(--choco)}
+  .side-actions{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:1px;
+    background:var(--line); border-top:1px solid var(--line);
+  }
+  .side-actions button{
+    border:none; padding:.8em 0; cursor:pointer;
+    font-family:inherit; font-size:.86em;
+    background:var(--wrap-bg); color:var(--choco);
+    transition:background .15s, color .15s; letter-spacing:.02em;
+    white-space:nowrap;
+  }
+  .side-actions button:hover{background:var(--def-bg); color:var(--accent-deep)}
+  .side-actions button:nth-child(1){color:var(--accent-deep)}
+  .side-hint{
+    position:fixed; top:60px; right:14px;
+    background:var(--choco); color:#fff;
+    padding:.35em .75em; border-radius:6px; font-size:.8em;
+    z-index:1002; pointer-events:none;
+    opacity:0; transition:opacity .2s;
+    letter-spacing:.05em;
+    white-space:nowrap;
+  }
+  .side-hint.show{opacity:1}
+  .shot-mask{
+    position:fixed; inset:0; background:rgba(43,29,20,.55);
+    z-index:2000; display:none; align-items:center; justify-content:center;
+    color:#fff; letter-spacing:.15em; font-size:1.1em;
+  }
+  .shot-mask.show{display:flex}
+  .shot-mask .box{background:var(--choco); padding:1.1em 1.9em; border-radius:10px; box-shadow:0 12px 36px rgba(0,0,0,.35); text-align:center; line-height:1.7}
+  .shot-mask .box small{display:block; opacity:.7; font-size:.8em; margin-top:.35em; letter-spacing:.05em}
+
+  /* ---------- 扉页：完美居中 ---------- */
+  .title-page{
+    min-height:80vh;
+    min-height:calc(100svh - 4em);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center; 
+    padding:clamp(2em,6vw,4em) 0;
+    border-bottom:3px double var(--choco);
+    margin-bottom:clamp(1.5em,4vw,3em);
+  }
+  .title-page .book-title{
+    display:block;
+    font-size:clamp(2.2em,6vw,3.5em);
+    color:var(--choco);
+    margin:0 0 1.1em;
+    line-height:1.5; 
+    font-weight:700;
+    text-align:center;
+  }
+  .title-page .book-title .title-line{
+    display:inline-block;
+    letter-spacing:0.15em;
+    margin-right:-0.15em; 
+  }
+  .title-page .book-title .title-line-wrap{
+    display:block;
+    text-align:center;
+  }
+  
+  .title-page .series{
+    font-size:clamp(1.05em,2.2vw,1.35em);
+    letter-spacing:.55em;
+    margin-right:-.55em;
+    color:var(--muted);
+    margin:0 0 2.4em;
+  }
+  .title-page .author{
+    font-size:clamp(1.15em,2.1vw,1.35em);
+    letter-spacing:.3em;
+    margin-right:-.3em;
+    color:var(--ink);
+    margin:0 0 .9em;
+  }
+  .title-page .date{
+    font-size:clamp(.95em,1.6vw,1.1em);
+    letter-spacing:.22em;
+    margin-right:-.22em;
+    color:var(--muted);
+    margin:0;
+  }
+
+  h2{font-size:clamp(1.3em,2.6vw,1.8em);letter-spacing:.1em;margin:clamp(2em,5vw,3em) 0 .8em;padding-bottom:.25em;border-bottom:2px solid var(--accent);color:var(--accent-deep);scroll-margin-top:1em;text-align:center;line-height:1.6}
+  h3{font-size:clamp(1.08em,1.4vw,1.32em);margin:clamp(1.6em,4vw,2.4em) 0 .7em;color:var(--choco);scroll-margin-top:1em;line-height:1.6}
+  h3::before{content:"";display:inline-block;width:.45em;height:.45em;background:var(--accent);margin-right:.6em;vertical-align:middle;transform:rotate(45deg)}
+  h4{font-size:clamp(1em,1.1vw,1.1em);margin:clamp(1.2em,3vw,1.8em) 0 .5em;color:var(--choco-light);line-height:1.6}
+  section.chapter,section.section{scroll-margin-top:1em}
+  p{margin:.55em 0;text-align:justify;text-indent:2em}
+  .preface{margin:2em 0 1em}
+  .def-card{margin:1.2em 0;border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--wrap-bg);border-radius:3px;overflow:hidden}
+  .def-card .def-head{padding:.6em .9em;background:var(--def-bg);color:var(--ink);text-indent:0;border-bottom:1px solid var(--line)}
+  .def-card .def-head strong{color:var(--accent-deep);font-weight:700;margin-right:.5em}
+  .def-card .def-body{padding:.2em 1em .8em;text-indent:0}
+  .def-card .def-body p{text-indent:2em;margin:.5em 0}
+  .thm-card{margin:1.2em 0;border:1px solid var(--line);border-left:4px solid var(--choco-light);background:var(--wrap-bg);border-radius:3px;overflow:hidden}
+  .thm-card .thm-head{padding:.6em .9em;background:var(--thm-bg);color:var(--choco);font-weight:700;text-indent:0;border-bottom:1px solid var(--line)}
+  .thm-card .thm-body{padding:.2em 1em .8em;text-indent:0}
+  .thm-card .thm-body p{text-indent:2em;margin:.5em 0}
+  .cor-card{margin:1.2em 0;border:1px solid var(--line);border-left:4px solid var(--muted);background:#fbf8f1;border-radius:3px;overflow:hidden}
+  .cor-card .cor-head{padding:.6em .9em;background:#efe9dd;color:var(--muted);font-weight:700;text-indent:0;border-bottom:1px solid var(--line)}
+  .cor-card .cor-body{padding:.2em 1em .8em;text-indent:0}
+  .cor-card .cor-body p{text-indent:2em;margin:.5em 0}
+  pre.formula{font-family:"JetBrains Mono","Consolas","Courier New",monospace;background:var(--bg-soft);border-left:4px solid var(--choco-light);color:var(--choco);padding:.7em 1em;margin:.7em 0;font-size:clamp(.8em,1vw,.96em);line-height:1.65;white-space:pre-wrap;overflow-x:auto;border-radius:2px;text-indent:0}
+  .def-card pre.formula,.thm-card pre.formula,.cor-card pre.formula{background:#fffdf8}
+  .table-wrap{width:100%;overflow-x:auto;margin:.9em 0;border:1px solid transparent}
+  table{border-collapse:collapse;width:100%;min-width:480px;font-size:clamp(.8em,.95vw,.96em)}
+  table.compact{min-width:0}
+  th,td{border:1px solid var(--line);padding:.5em .7em;vertical-align:top}
+  th{background:var(--table-head);text-align:center;font-weight:700;color:var(--choco)}
+  td{color:var(--ink)}
+  ul,ol{margin:.5em 0 .8em;padding-left:1.8em}
+  li{margin:.2em 0;text-indent:0}
+  li::marker{color:var(--accent)}
+  .end-mark{text-align:center;letter-spacing:.35em;font-size:clamp(1.05em,1.5vw,1.2em);margin-top:2em;color:var(--accent-deep);text-indent:0}
+  .print-toc{display:none}
+
+  @media print{
+    @page{ size:A4; margin:12mm 10mm 14mm; }
+    html,body{ background:#fff !important; }
+    body{
+      padding:0 !important; margin:0 !important;
+      font-size:10.8pt; line-height:1.7;
+      -webkit-print-color-adjust:exact; print-color-adjust:exact;
+    }
+    #app{
+      max-width:none; width:auto; margin:0; padding:0;
+      box-shadow:none !important; border-radius:0; background:#fff;
+    }
+    .loader-overlay,.side-trigger,.side-panel,.side-backdrop,.side-hint,.shot-mask{ display:none !important; }
+    .title-page{
+      height:268mm; min-height:0 !important;
+      display:flex !important; flex-direction:column !important;
+      align-items:center; justify-content:center;
+      text-align:center; padding:0 !important; margin:0 !important;
+      border-bottom:none !important; overflow:hidden;
+      page-break-after:always !important; break-after:page !important;
+      page-break-inside:avoid !important; break-inside:avoid !important;
+    }
+    .title-page .book-title{
+      font-size:34pt;
+      margin:0 0 1em;
+      color:#5a3520;
+      font-weight:700;
+    }
+    .title-page .book-title .title-line{
+      letter-spacing:0.15em;
+      margin-right:-0.15em;
+    }
+    .title-page .book-title .title-line-wrap{
+      display:block;
+      text-align:center;
+    }
+    .title-page .series{
+      font-size:14pt;
+      letter-spacing:.55em;
+      margin-right:-.55em;
+      margin-bottom: 2.6em;
+      color:#6b5040;
+    }
+    .title-page .author{
+      font-size:13pt;
+      letter-spacing:.3em;
+      margin-right:-.3em;
+      margin-bottom: .6em;
+    }
+    .title-page .date{
+      font-size:11pt;
+      letter-spacing:.22em;
+      margin-right:-.22em;
+    }
+    .print-toc{
+      display:block !important;
+      page-break-after:always !important; break-after:page !important;
+      page-break-inside:avoid !important; break-inside:avoid !important;
+      margin:0 !important; padding:0 !important;
+    }
+    .print-toc-title{
+      text-align:center; font-size:17pt; font-weight:700;
+      letter-spacing:.45em; margin-right:-.45em; color:#5a3520;
+      margin:0 0 7mm; padding-bottom:2.5mm; border-bottom:2px solid #c96a1b;
+    }
+    .print-toc-cols{column-count:2; column-gap:12mm; column-rule:1px solid #e3cdb4; column-fill:balance;}
+    .print-toc-cols ol{margin:0; padding:0; list-style:none;}
+    .print-toc-cols > ol > li{margin:0 0 5mm; page-break-inside:avoid; break-inside:avoid;}
+    .print-toc-cols > ol > li > ol{margin:1.5mm 0 0; padding-left:1.5em;}
+    .print-toc-cols > ol > li > ol > li{font-size:9.5pt;line-height:1.75;color:#4a3527;text-indent:0;}
+    .print-toc-cols .ptoc-ch{font-size:10.5pt;font-weight:700;color:#5a3520;letter-spacing:.06em;}
+    section.chapter,section.section,.subsection,.def-card,.thm-card,.cor-card{
+      page-break-inside:auto !important; break-inside:auto !important;
+    }
+    .def-card,.thm-card,.cor-card{ margin:.7em 0; }
+    h2,h3,h4{page-break-after:auto !important;break-after:auto !important;page-break-inside:avoid;break-inside:avoid;}
+    h2{ font-size:15pt; margin:.9em 0 .4em; padding-bottom:.2em; }
+    h3{ font-size:12.5pt; margin:.8em 0 .3em; }
+    h4{ font-size:11pt; margin:.6em 0 .25em; }
+    .table-wrap{ overflow:visible !important; margin:.6em 0; }
+    table{ min-width:0 !important; width:100% !important; font-size:9pt; }
+    th,td{ padding:.28em .45em; }
+    p{ margin:.35em 0; orphans:3; widows:3; }
+    pre.formula{font-size:9pt;white-space:pre-wrap;overflow:visible;page-break-inside:avoid;break-inside:avoid;margin:.45em 0;padding:.45em .7em;}
+    .end-mark{ margin-top:1em; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 加载遮罩层 -->
+<div id="loader" class="loader-overlay">
+  <div class="spinner"></div>
+  <div class="loader-text">加载中…</div>
+</div>
+
+<div id="app"></div>
+
+<button id="sideTrigger" class="side-trigger" aria-label="菜单"></button>
+<div class="side-hint" id="sideHint">已回到顶部</div>
+<div class="side-backdrop" id="sideBackdrop"></div>
+
+<aside class="side-panel" id="sidePanel">
+  <div class="side-head">
+    <span class="title">目录</span>
+  </div>
+  <div class="side-toc" id="tocBody"></div>
+  <div class="side-actions">
+    <button id="btnTxt">TXT</button>
+    <button id="btnMd">MD</button>
+    <button id="btnPdf">PDF</button>
+    <button id="btnJpg">JPG</button>
+  </div>
+</aside>
+
+<div class="shot-mask" id="shotMask">
+  <div class="box">正在生成长图…<small>整页渲染需要几秒</small></div>
+</div>
+
+<script type="application/json" id="doc-data">
+{
+  "type": "document",
+  "title": "《大道至简·以简驭繁》总目录",
+  "bookTitle": "大道至简 以简驭繁",
+  "series": "纪元哲学体系",
+  "author": "元清",
+  "date": "二零二六年十月",
+  "prefaceTitle": "纪元宣言",
+  "preface": [
+    "纪元新启破混沌，万象归序启新篇。",
+    "禀赋间域能量合，铸就认知新基石。",
+    "洞察本质明真境，实践之路达自由。",
+    "无疆世界自此始，纪元之光耀前路。"
+  ],
+  "children": [
+    {
+      "type": "chapter",
+      "title": "简道通览",
+      "children": [
+        {
+          "type": "section",
+          "title": "要义总览",
+          "children": [
+            {
+              "type": "para",
+              "text": "《大道至简》与《以简驭繁》两大系列著作，构成了完整的“纪元哲学”认知体系。前者致力于理论框架的构建，后者专注于实践方法的探索，二者相辅相成，为读者提供了从认知到实践的全方位指导。"
+            },
+            {
+              "type": "para",
+              "text": "两大系列共同秉持开放的认知立场：它们不设定固化的思维限制，也不指向唯一的理解路径。我们鼓励你立足于自身经验、他人视角或任何可能的位置来运用书中的框架与方法，并将其与你所处的现实进行自由的结合、验证与再创造。本书旨在成为你探索之旅中的一位同行者与工具提供者，而非一位规定路线的导航员。"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "title": "系列定位",
+          "children": [
+            {
+              "type": "para",
+              "text": "《大道至简》系列着重于理论体系的构建与认知框架的建立，通过严谨的逻辑推导和系统化的概念阐释，帮助读者建立对世界本质的深刻理解。该系列适合追求系统性认知和理论深度的读者。"
+            },
+            {
+              "type": "para",
+              "text": "《以简驭繁》系列侧重于实践应用与操作方法的探索，提供具体可行的实践方案和操作指南，将抽象理论转化为可执行的方法论。该系列适合注重实践应用和操作效果的读者。"
+            },
+            {
+              "type": "para",
+              "text": "两大系列虽各有侧重，但在核心理念上高度统一，共同构建了一个完整的认知-实践闭环。"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "title": "体系价值",
+          "children": [
+            {
+              "type": "para",
+              "text": "两大系列著作以其独特的视角和系统的架构，为现代读者提供了一套全新的认知工具和实践方法。无论是追求理论深度的思想探索者，还是注重实践效果的方法践行者，都能在这一体系中找到适合自己的路径。建议读者根据自身需求和兴趣特点，选择适合的入门路径，逐步深入这一丰富而深邃的思想体系。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "chapter",
+      "title": "驭繁纲目",
+      "children": [
+        {
+          "type": "section",
+          "title": "大道至简系列",
+          "children": [
+            {
+              "type": "para",
+              "text": "本系列侧重理论构建与认知框架建立，通过三卷完成从元规则到专业领域的体系化建构。编号以 D 开头。"
+            },
+            {
+              "type": "thm-card",
+              "name": "卷一书籍：《大道至简·纪元定则》（D-001）",
+              "content": [
+                {
+                  "type": "list",
+                  "ordered": false,
+                  "items": [
+                    "【内容定位】元规则奠基卷",
+                    "【内容概要】构建纪元哲学的第一性原理、符号系统及人工智能的元规则体系",
+                    "【核心价值】确立认知宇宙的根基规则与元认知框架",
+                    "【阅读门槛】★★★★★",
+                    "【推荐指数】★★★★★",
+                    "【适用读者】哲学研究者、人工智能理论家、系统构建者",
+                    "【适合什么样的读者】适合希望从零建立一套完整认知框架、愿意从第一性原理出发推导世界结构的人；适合不满足于现成结论、愿意自己动手检验公理与符号系统的人；适合哲学、数学、人工智能、系统论等领域的专业研究者与深度爱好者。",
+                    "【目录详情】",
+                    "├── 第一章 宇宙法则",
+                    "│   ├── 第零节 无极·全零",
+                    "│   ├── 第一节 太极·全一",
+                    "│   ├── 第二节 两仪·时空",
+                    "│   ├── 第三节 三才·容器",
+                    "│   ├── 第四节 四象·间域",
+                    "│   ├── 第五节 五行·算式",
+                    "│   ├── 第六节 六爻·数据",
+                    "│   ├── 第七节 七合·两式",
+                    "│   ├── 第八节 八卦·运算",
+                    "│   ├── 第九节 九归·终果",
+                    "│   └── 第十节 总表·归位",
+                    "├── 第二章 数学法则",
+                    "│   ├── 第一节 基始本源",
+                    "│   ├── 第二节 数性界定",
+                    "│   ├── 第三节 衍生法则",
+                    "│   ├── 第四节 序列律则",
+                    "│   ├── 第五节 奇偶通变",
+                    "│   ├── 第六节 体系总纲",
+                    "│   ├── 第七节 符号排布与矩阵",
+                    "│   │   ├── 7.1 符号系统",
+                    "│   │   ├── 7.2 矩阵释义",
+                    "│   │   └── 7.3 矩阵全图",
+                    "│   └── 第八节 数学法则结语"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "thm-card",
+              "name": "卷二书籍：《大道至简·纪元时空》（D-003）",
+              "content": [
+                {
+                  "type": "list",
+                  "ordered": false,
+                  "items": [
+                    "【内容定位】理论基础卷",
+                    "【内容概要】构建“禀赋-间域-能量”三原理论框架，提出“万物操作系统”核心隐喻",
+                    "【核心价值】建立跨学科认知方式，提供统一分析框架",
+                    "【阅读门槛】★★★★★",
+                    "【推荐指数】★★★★☆",
+                    "【适用读者】哲学研究者、系统论学者、跨学科探索者",
+                    "【适合什么样的读者】适合已经接触过《纪元定则》、希望进一步把元规则落到时空结构上的人；适合喜欢用统一框架解释自然、社会、技术现象的系统论学者；适合不愿停留在单一学科、愿意跨领域建立连接的人。",
+                    "【目录详情】",
+                    "├── 第一篇 时空法则",
+                    "│   ├── 第一节 太极初始",
+                    "│   ├── 第二节 两仪绑定",
+                    "│   ├── 第三节 三才封装",
+                    "│   ├── 第四节 四象度量",
+                    "│   ├── 第五节 五行计算",
+                    "│   ├── 第六节 六爻聚合",
+                    "│   ├── 第七节 七合叠加",
+                    "│   ├── 第八节 八卦算子",
+                    "│   ├── 第九节 九归收敛",
+                    "│   └── 第十节 十方普适",
+                    "├── 第二篇 时空推演",
+                    "│   ├── 第一节 总体架构",
+                    "│   ├── 第二节 执行引擎",
+                    "│   ├── 第三节 任务引擎",
+                    "│   └── 第四节 界面内存"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "title": "以简驭繁系列",
+          "children": [
+            {
+              "type": "thm-card",
+              "name": "卷三书籍：《以简驭繁·纪元智能》",
+              "content": [
+                {
+                  "type": "list",
+                  "ordered": false,
+                  "items": [
+                    "【内容定位】应用落地卷",
+                    "【内容概要】以《大道至简·纪元时空》的时空法则为理论基准，剖析现有概率模型的层级与缺陷，拆解可映射现实、具绝对因果并驱动三维沙盒的超级智能架构",
+                    "【核心价值】把本体论从理论推进到工程架构与世界形态",
+                    "【阅读门槛】★★★★☆",
+                    "【推荐指数】★★★★★",
+                    "【适用读者】AI 架构师、系统工程师、认知科学与复杂系统研究者",
+                    "【适合什么样的读者】适合已读完《纪元定则》《纪元时空》，希望看到本体论如何落到数据本源、任务引擎、执行引擎与三维沙盒的人；适合关注现有大模型路线边界、愿意从工程结构而非参数规模思考智能的人。",
+                    "【目录详情】",
+                    "├── 第一篇 宇宙本源",
+                    "│   ├── 第一章 时空节点",
+                    "│   └── 第二章 绝对因果",
+                    "├── 第二篇 现有体系",
+                    "│   ├── 第一章 层级划分",
+                    "│   └── 第二章 致命死穴",
+                    "├── 第三篇 智能架构",
+                    "│   ├── 第一章 数据本源",
+                    "│   ├── 第二章 任务引擎",
+                    "│   ├── 第三章 执行引擎",
+                    "│   └── 第四章 双重防御",
+                    "├── 第四篇 根本区别",
+                    "│   ├── 第一章 运行逻辑",
+                    "│   ├── 第二章 状态记忆",
+                    "│   └── 第三章 视听模态",
+                    "├── 第五篇 沙盒调接",
+                    "│   ├── 第一章 三维沙盒",
+                    "│   ├── 第二章 界面内存",
+                    "│   └── 第三章 整体世界",
+                    "└── 第六篇 终极总结",
+                    "    └── 第一章 核心结论"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "chapter",
+      "title": "阅读路径建议",
+      "children": [
+        {
+          "type": "section",
+          "title": "路径总览",
+          "children": [
+            {
+              "type": "para",
+              "text": "元规则入门：D-001（纪元定则）"
+            },
+            {
+              "type": "para",
+              "text": "理论探索路径：D-001 → D-003（纪元时空）→《以简驭繁·纪元智能》"
+            },
+            {
+              "type": "para",
+              "text": "深度研究路径：按编号顺序完整阅读"
+            },
+            {
+              "type": "para",
+              "text": "各卷既独立成篇，又相互印证，共同构成理解“纪元哲学”的完整体系。"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "title": "按需求选择",
+          "children": [
+            {
+              "type": "para",
+              "text": "若你想先建立完整认知框架，从 D-001 开始。"
+            },
+            {
+              "type": "para",
+              "text": "若你已有理论兴趣，想深入时空与结构，按 D-001 → D-003 推进。"
+            },
+            {
+              "type": "para",
+              "text": "若你关注工程落地与智能架构，可重点研读《以简驭繁·纪元智能》。"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+</script>
+
+<script>
+(function(){
+  "use strict";
+  function el(tag, cls, text){
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = text;
+    return n;
+  }
+  function wrapTable(t){ var w = el("div","table-wrap"); w.appendChild(t); return w; }
+  function buildTable(node, extra){
+    var t = el("table", extra || "compact");
+    var h = node.header || [];
+    if (h.length){
+      var thead = el("thead"), trh = el("tr");
+      h.forEach(function(x){ trh.appendChild(el("th", null, x)); });
+      thead.appendChild(trh); t.appendChild(thead);
+    }
+    var tb = el("tbody");
+    (node.rows || []).forEach(function(row){
+      var tr = el("tr");
+      row.forEach(function(c){ tr.appendChild(el("td", null, c)); });
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb);
+    return t;
+  }
+  function render(node, path){
+    path = path || [];
+    if (!node || !node.type) return document.createDocumentFragment();
+    switch (node.type){
+      case "document": {
+        var frag = document.createDocumentFragment();
+        var tp = el("div","title-page"); tp.id = "title-page";
+        
+        var h1 = el("h1","book-title");
+        var titleStr = node.bookTitle || node.title || "";
+        if (titleStr.indexOf(" ") > -1) {
+            var parts = titleStr.split(" ");
+            parts.forEach(function(part) {
+                var wrap = el("div", "title-line-wrap");
+                wrap.appendChild(el("span", "title-line", part));
+                h1.appendChild(wrap);
+            });
+        } else {
+            var wrap = el("div", "title-line-wrap");
+            wrap.appendChild(el("span", "title-line", titleStr));
+            h1.appendChild(wrap);
+        }
+        tp.appendChild(h1);
+
+        var seriesWrap = el("div");
+        seriesWrap.appendChild(el("span", "series", node.series || ""));
+        tp.appendChild(seriesWrap);
+
+        var authorWrap = el("div");
+        authorWrap.appendChild(el("span", "author", node.author || ""));
+        tp.appendChild(authorWrap);
+
+        var dateWrap = el("div");
+        dateWrap.appendChild(el("span", "date", node.date || ""));
+        tp.appendChild(dateWrap);
+
+        frag.appendChild(tp);
+        if (node.preface && node.preface.length){
+          var pre = el("section","preface"); pre.id = "preface";
+          pre.appendChild(el("h2",null,node.prefaceTitle || "引言"));
+          node.preface.forEach(function(t){ pre.appendChild(el("p",null,t)); });
+          frag.appendChild(pre);
+        }
+        var i = 0;
+        (node.children || []).forEach(function(ch){ i++; frag.appendChild(render(ch,[i])); });
+        return frag;
+      }
+      case "chapter": {
+        var ch = el("section","chapter");
+        ch.id = 'chapter-'+path.join('-');
+        ch.appendChild(el("h2",null,node.title || ""));
+        var si = 0;
+        (node.children || []).forEach(function(sec){ si++; ch.appendChild(render(sec, path.concat(si))); });
+        return ch;
+      }
+      case "section": {
+        var sec = el("section","section");
+        sec.id = 'sec-'+path.join('-');
+        sec.appendChild(el("h3",null,node.title || ""));
+        (node.children || []).forEach(function(child){ sec.appendChild(render(child,path)); });
+        return sec;
+      }
+      case "subsection": {
+        var sub = el("div","subsection");
+        sub.appendChild(el("h4",null,node.title || ""));
+        (node.children || []).forEach(function(child){ sub.appendChild(render(child,path)); });
+        return sub;
+      }
+      case "def-card": {
+        var card = el("div","def-card");
+        var head = el("div","def-head");
+        head.appendChild(el("strong",null,node.name || ""));
+        if (node.body) head.appendChild(document.createTextNode(node.body));
+        card.appendChild(head);
+        var body = el("div","def-body");
+        (node.content || []).forEach(function(child){ body.appendChild(render(child,path)); });
+        card.appendChild(body);
+        return card;
+      }
+      case "thm-card": {
+        var tcard = el("div","thm-card");
+        tcard.appendChild(el("div","thm-head", node.name || ""));
+        var tbody = el("div","thm-body");
+        (node.content || []).forEach(function(child){ tbody.appendChild(render(child,path)); });
+        tcard.appendChild(tbody);
+        return tcard;
+      }
+      case "cor-card": {
+        var ccard = el("div","cor-card");
+        ccard.appendChild(el("div","cor-head", node.name || ""));
+        var cbody = el("div","cor-body");
+        (node.content || []).forEach(function(child){ cbody.appendChild(render(child,path)); });
+        ccard.appendChild(cbody);
+        return ccard;
+      }
+      case "formula": return el("pre","formula",node.text || "");
+      case "para": return el("p",null,node.text || "");
+      case "list": {
+        var l = el(node.ordered ? "ol" : "ul");
+        (node.items || []).forEach(function(x){ l.appendChild(el("li",null,x)); });
+        return l;
+      }
+      case "table": return wrapTable(buildTable(node));
+      default: {
+        var fb = el("p");
+        fb.textContent = node.text || node.title || "";
+        return fb;
+      }
+    }
+  }
+  function buildToc(){
+    var app = document.getElementById('app');
+    var box = document.getElementById('tocBody');
+    box.innerHTML = '';
+    var ol = document.createElement('ol');
+    ol.appendChild(tocItem('title-page','扉页'));
+    if (document.getElementById('preface')) ol.appendChild(tocItem('preface','纪元宣言'));
+    app.querySelectorAll('section.chapter').forEach(function(ch){
+      var h2 = ch.querySelector('h2');
+      if (!h2) return;
+      var li = tocItem(ch.id, h2.textContent);
+      var sub = document.createElement('ol');
+      ch.querySelectorAll('section.section').forEach(function(sec){
+        var h3 = sec.querySelector('h3');
+        if (!h3) return;
+        sub.appendChild(tocItem(sec.id, h3.textContent));
+      });
+      if (sub.children.length) li.appendChild(sub);
+      ol.appendChild(li);
+    });
+    box.appendChild(ol);
+  }
+  function tocItem(id, text){
+    var li = document.createElement('li');
+    var a = document.createElement('a');
+    a.href = '#'+id; a.textContent = text;
+    a.addEventListener('click', function(e){
+      e.preventDefault();
+      var t = document.getElementById(id);
+      if (t) t.scrollIntoView({behavior:'smooth', block:'start'});
+      closePanel();
+    });
+    li.appendChild(a);
+    return li;
+  }
+  function buildPrintToc(){
+    var tp = document.getElementById('title-page');
+    if (!tp) return;
+    var nav = document.createElement('nav');
+    nav.className = 'print-toc';
+    var title = document.createElement('div');
+    title.className = 'print-toc-title';
+    title.textContent = '目录';
+    nav.appendChild(title);
+    var cols = document.createElement('div');
+    cols.className = 'print-toc-cols';
+    nav.appendChild(cols);
+    var ol = document.createElement('ol');
+    if (document.getElementById('preface')) {
+      var liIntro = document.createElement('li');
+      liIntro.className = 'ptoc-ch';
+      liIntro.textContent = '纪元宣言';
+      ol.appendChild(liIntro);
+    }
+    var app = document.getElementById('app');
+    Array.prototype.forEach.call(app.querySelectorAll('section.chapter'), function(ch){
+      var h2 = ch.querySelector('h2');
+      if (!h2) return;
+      var li = document.createElement('li');
+      li.className = 'ptoc-ch';
+      li.textContent = h2.textContent;
+      var sub = document.createElement('ol');
+      Array.prototype.forEach.call(ch.querySelectorAll('section.section'), function(sec){
+        var h3 = sec.querySelector('h3');
+        if (!h3) return;
+        var sli = document.createElement('li');
+        sli.textContent = h3.textContent;
+        sub.appendChild(sli);
+      });
+      if (sub.children.length) li.appendChild(sub);
+      ol.appendChild(li);
+    });
+    cols.appendChild(ol);
+    var preface = document.getElementById('preface');
+    if (preface && preface.parentNode) {
+      preface.parentNode.insertBefore(nav, preface.nextSibling);
+    } else {
+      tp.parentNode.insertBefore(nav, tp.nextSibling);
+    }
+  }
+  function renderText(node){
+    var lines = [];
+    if (!node || !node.type) return lines;
+    switch (node.type){
+      case "document": {
+        lines.push(node.title || "");
+        if (node.author) lines.push(node.author);
+        if (node.date) lines.push(node.date);
+        lines.push("");
+        if (node.preface && node.preface.length){
+          lines.push(node.prefaceTitle || "引言"); lines.push("");
+          node.preface.forEach(function(t){ lines.push(t); lines.push(""); });
+        }
+        (node.children || []).forEach(function(c){ lines = lines.concat(renderText(c)); });
+        return lines;
+      }
+      case "chapter": {
+        lines.push(""); lines.push("【"+(node.title || "")+"】"); lines.push("");
+        (node.children || []).forEach(function(c){ lines = lines.concat(renderText(c)); });
+        return lines;
+      }
+      case "section": {
+        lines.push(""); lines.push(node.title || ""); lines.push("");
+        (node.children || []).forEach(function(c){ lines = lines.concat(renderText(c)); });
+        return lines;
+      }
+      case "subsection": {
+        lines.push(""); lines.push("  " + (node.title || "")); lines.push("");
+        (node.children || []).forEach(function(c){ lines = lines.concat(renderText(c)); });
+        return lines;
+      }
+      case "def-card": {
+        lines.push((node.name || "")+" "+(node.body || ""));
+        (node.content || []).forEach(function(c){ lines = lines.concat(renderText(c)); });
+        lines.push("");
+        return lines;
+      }
+      case "thm-card": case "cor-card": {
+        lines.push(node.name || "");
+        (node.content || []).forEach(function(c){ lines = lines.concat(renderText(c)); });
+        lines.push("");
+        return lines;
+      }
+      case "formula": lines.push(node.text || ""); lines.push(""); return lines;
+      case "para": lines.push(node.text || ""); lines.push(""); return lines;
+      case "list": {
+        (node.items || []).forEach(function(it, i){
+          lines.push(node.ordered ? ((i+1)+". "+it) : ("- "+it));
+        });
+        lines.push(""); return lines;
+      }
+      default:
+        if (node.text){ lines.push(node.text); lines.push(""); }
+        return lines;
+    }
+  }
+  function buildTextDocument(data){
+    var lines = renderText(data);
+    lines.push(""); lines.push("《大道至简·以简驭繁》总目录 · 完"); lines.push("");
+    return lines.join("\r\n");
+  }
+  function mdEsc(s){ return String(s).replace(/\|/g,"\\|"); }
+  function renderMarkdown(node, level){
+    level = level || 1;
+    var lines = [];
+    if (!node || !node.type) return lines;
+    switch (node.type){
+      case "document": {
+        lines.push("# "+(node.title || ""), "");
+        if (node.author){ lines.push(node.author, ""); }
+        if (node.date){ lines.push(node.date, ""); }
+        if (node.preface && node.preface.length){
+          lines.push("## "+(node.prefaceTitle || "引言"), "");
+          node.preface.forEach(function(t){ lines.push(t, ""); });
+        }
+        (node.children || []).forEach(function(c){ lines = lines.concat(renderMarkdown(c, 2)); });
+        return lines;
+      }
+      case "chapter": {
+        var hh = Math.min(level, 6);
+        lines.push("", new Array(hh+1).join("#")+" "+(node.title || ""), "");
+        (node.children || []).forEach(function(c){ lines = lines.concat(renderMarkdown(c, hh+1)); });
+        return lines;
+      }
+      case "section": {
+        var sh = Math.min(level, 6);
+        lines.push("", new Array(sh+1).join("#")+" "+(node.title || ""), "");
+        (node.children || []).forEach(function(c){ lines = lines.concat(renderMarkdown(c, sh+1)); });
+        return lines;
+      }
+      case "subsection": {
+        var sbh = Math.min(level, 6);
+        lines.push("", new Array(sbh+1).join("#")+" "+(node.title || ""), "");
+        (node.children || []).forEach(function(c){ lines = lines.concat(renderMarkdown(c, sbh+1)); });
+        return lines;
+      }
+      case "def-card": {
+        lines.push("", "> **"+(node.name || "")+"** "+(node.body || ""), "");
+        (node.content || []).forEach(function(c){ lines = lines.concat(renderMarkdown(c, level)); });
+        return lines;
+      }
+      case "thm-card": case "cor-card": {
+        lines.push("", "**"+(node.name || "")+"**", "");
+        (node.content || []).forEach(function(c){ lines = lines.concat(renderMarkdown(c, level)); });
+        return lines;
+      }
+      case "formula": {
+        lines.push("```");
+        (node.text || "").split("\n").forEach(function(l){ lines.push(l); });
+        lines.push("```", ""); return lines;
+      }
+      case "para": lines.push(node.text || "", ""); return lines;
+      case "list": {
+        (node.items || []).forEach(function(it, i){
+          lines.push(node.ordered ? ((i+1)+". "+it) : ("- "+it));
+        });
+        lines.push(""); return lines;
+      }
+      default:
+        if (node.text){ lines.push(node.text, ""); }
+        return lines;
+    }
+  }
+  function buildMarkdownDocument(data){
+    var lines = renderMarkdown(data, 1);
+    lines.push("", "---", "", "**《大道至简·以简驭繁》总目录 · 完**", "");
+    return lines.join("\n");
+  }
+  function download(filename, text, mime){
+    var blob = new Blob(["\uFEFF"+text], {type: mime+";charset=utf-8"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+  }
+  function downloadTxt(){
+    var raw = document.getElementById("doc-data").textContent;
+    download("《大道至简·以简驭繁》总目录.txt", buildTextDocument(JSON.parse(raw)), "text/plain");
+  }
+  function downloadMd(){
+    var raw = document.getElementById("doc-data").textContent;
+    download("《大道至简·以简驭繁》总目录.md", buildMarkdownDocument(JSON.parse(raw)), "text/markdown");
+  }
+  var sideTrigger = document.getElementById('sideTrigger');
+  var sidePanel = document.getElementById('sidePanel');
+  var sideBackdrop = document.getElementById('sideBackdrop');
+  var sideHint = document.getElementById('sideHint');
+  var hintTimer = null;
+  function openPanel(){
+    sidePanel.classList.add('show');
+    sideBackdrop.classList.add('show');
+    sideTrigger.classList.add('open');
+    sideTrigger.setAttribute('aria-label','关闭菜单');
+  }
+  function closePanel(){
+    sidePanel.classList.remove('show');
+    sideBackdrop.classList.remove('show');
+    sideTrigger.classList.remove('open');
+    sideTrigger.setAttribute('aria-label','打开菜单');
+  }
+  function togglePanel(){
+    sidePanel.classList.contains('show') ? closePanel() : openPanel();
+  }
+  function showHint(text){
+    sideHint.textContent = text;
+    sideHint.classList.add('show');
+    if (hintTimer) clearTimeout(hintTimer);
+    hintTimer = setTimeout(function(){ sideHint.classList.remove('show'); }, 1200);
+  }
+  var pressTimer = null;
+  var longPressed = false;
+  function startPress(){
+    longPressed = false;
+    if (pressTimer) clearTimeout(pressTimer);
+    pressTimer = setTimeout(function(){
+      longPressed = true;
+      window.scrollTo({top:0, behavior:'smooth'});
+      showHint('已回到顶部');
+    }, 500);
+  }
+  function endPress(){
+    if (pressTimer){ clearTimeout(pressTimer); pressTimer = null; }
+    if (!longPressed) togglePanel();
+  }
+  function cancelPress(){
+    if (pressTimer){ clearTimeout(pressTimer); pressTimer = null; }
+  }
+  sideTrigger.addEventListener('mousedown', startPress);
+  sideTrigger.addEventListener('mouseup', endPress);
+  sideTrigger.addEventListener('mouseleave', cancelPress);
+  sideTrigger.addEventListener('touchstart', startPress, {passive:true});
+  sideTrigger.addEventListener('touchend', function(e){ e.preventDefault(); endPress(); }, {passive:false});
+  sideTrigger.addEventListener('touchcancel', cancelPress, {passive:true});
+  sideTrigger.addEventListener('touchmove', cancelPress, {passive:true});
+  sideBackdrop.addEventListener('click', closePanel);
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closePanel(); });
+  var shotMask = document.getElementById('shotMask');
+  function takeShot(){
+    closePanel();
+    var target = document.getElementById('app');
+    if (!target) return;
+    if (typeof html2canvas !== 'function'){
+      showHint('生成库未加载，已调起打印');
+      setTimeout(function(){ window.print(); }, 200);
+      return;
+    }
+    shotMask.classList.add('show');
+    var scrollY = window.scrollY;
+    setTimeout(function(){
+      html2canvas(target, {
+        scale: Math.min(window.devicePixelRatio || 1, 2),
+        useCORS: true,
+        backgroundColor: '#fffaf3',
+        scrollX: 0,
+        scrollY: -scrollY,
+        windowWidth: document.documentElement.scrollWidth,
+        windowHeight: document.documentElement.scrollHeight,
+        logging: false
+      }).then(function(canvas){
+        shotMask.classList.remove('show');
+        canvas.toBlob(function(blob){
+          if (!blob){ showHint('截图失败'); return; }
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = '《大道至简·以简驭繁》总目录.jpg';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function(){ URL.revokeObjectURL(url); }, 3000);
+          showHint('JPG 已生成');
+        }, 'image/jpeg', 0.92);
+      }).catch(function(){
+        shotMask.classList.remove('show');
+        showHint('截图失败，已调起打印');
+        setTimeout(function(){ window.print(); }, 300);
+      });
+    }, 60);
+  }
+  
+  function boot(){
+    var raw = document.getElementById("doc-data").textContent;
+    var data = JSON.parse(raw);
+    var app = document.getElementById("app");
+    app.appendChild(render(data));
+    app.appendChild(el("p","end-mark","《大道至简·以简驭繁》总目录 · 完"));
+    buildToc();
+    buildPrintToc();
+    document.getElementById("btnTxt").addEventListener("click", downloadTxt);
+    document.getElementById("btnMd").addEventListener("click", downloadMd);
+    document.getElementById("btnJpg").addEventListener("click", takeShot);
+    document.getElementById("btnPdf").addEventListener("click", function(){ closePanel(); setTimeout(function(){ window.print(); }, 120); });
+
+    // 隐藏加载动画
+    var loader = document.getElementById('loader');
+    if (loader) {
+      // 稍微延迟一下，让浏览器有时间完成初次排版
+      setTimeout(function() {
+        loader.classList.add('hidden');
+      }, 200);
+    }
+  }
+  
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+</script>
+</body>
+</html>

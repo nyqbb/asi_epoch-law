@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://superintelligence.local/schemas/error-envelope.schema.json",
+  "title": "错误响应信封",
+  "type": "object",
+  "required": ["schema_version", "kind", "id", "payload", "extensions"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "kind": {"const": "error"},
+    "id": {"type": "string", "maxLength": 512},
+    "payload": {
+      "type": "object",
+      "required": ["error"],
+      "properties": {
+        "error": {
+          "type": "object",
+          "required": ["code", "message", "path", "retryable", "missing", "details"],
+          "properties": {
+            "code": {"type": "string", "minLength": 1},
+            "message": {"type": "string", "minLength": 1},
+            "path": {"type": "string"},
+            "retryable": {"type": "boolean"},
+            "human_required": {"type": "boolean"},
+            "missing": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+            "details": {"type": "object", "additionalProperties": true},
+            "classification": {
+              "type": "object",
+              "required": ["known", "category", "action"],
+              "properties": {
+                "known": {"type": "boolean"},
+                "category": {"type": "string"},
+                "action": {"type": "string"}
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "extensions": {"type": "object", "additionalProperties": true}
+  },
+  "additionalProperties": false
+}

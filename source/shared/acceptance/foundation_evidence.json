@@ -1,0 +1,1602 @@
+{
+  "schema_version": "1.0.0",
+  "generated_by": "python/tests/test_foundation_acceptance.py",
+  "source_inventory": "shared/task_inventory.json",
+  "source_requirement_lines": "4076-4365",
+  "scope": "00-03/04/07/08/09/10 and 10-01..10-12; direct probes only",
+  "status_rule": {
+    "tested": "all declared acceptance clauses have direct checks passing; residual_scope_notes are broader assurance/scale work outside the clause",
+    "partial": "at least one direct check passed but one or more concrete acceptance gaps remain",
+    "blocked": "no direct pass and at least one specification-level blocker or missing prerequisite",
+    "check_passed": "the stated narrow API behavior was executed and asserted",
+    "check_gap": "the full sub-clause is not proved; observed facts and needed evidence are recorded",
+    "blocked_spec": "formula/cross-language/specification prerequisite is not defined"
+  },
+  "summary": {
+    "requirement_count": 18,
+    "counts": {
+      "tested": 3,
+      "partial": 15,
+      "blocked": 0
+    },
+    "tested_ids": [
+      "00-07",
+      "00-10",
+      "10-10"
+    ],
+    "partial_ids": [
+      "00-03",
+      "00-04",
+      "00-08",
+      "00-09",
+      "10-01",
+      "10-02",
+      "10-03",
+      "10-04",
+      "10-05",
+      "10-06",
+      "10-07",
+      "10-08",
+      "10-09",
+      "10-11",
+      "10-12"
+    ],
+    "blocked_ids": [],
+    "check_count": 52,
+    "passed_check_count": 32,
+    "gap_check_count": 20
+  },
+  "requirements": [
+    {
+      "id": "00-03",
+      "title": "标识与元数据规范",
+      "source_line": 4076,
+      "acceptance": "标识可比较、可序列化；事件、效果、消息和轨迹能通过 ID 关联；同精度时间、时钟回拨和多写入方不产生静默覆盖；不依赖具体 UUID 或系统时钟实现",
+      "status": "partial",
+      "checks": [
+        {
+          "id": "serializable_comparable_ids",
+          "description": "message/task/effect IDs are strings and survive canonical JSON",
+          "status": "passed",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_00_03_ids_links_clock_rollback_and_writer_conflicts",
+          "evidence": {
+            "message_id_type": "string",
+            "task_and_effect_ids_nonempty": true
+          },
+          "gap": null,
+          "needed": null,
+          "possible_small_defect": false
+        },
+        {
+          "id": "id_linkage",
+          "description": "task, message, step, effect and projected events share linkable IDs",
+          "status": "passed",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_00_03_ids_links_clock_rollback_and_writer_conflicts",
+          "evidence": {
+            "linked_fields": [
+              "task_id",
+              "message_id",
+              "execution_message_id",
+              "step_id",
+              "effect_id"
+            ],
+            "event_count": 3
+          },
+          "gap": null,
+          "needed": null,
+          "possible_small_defect": false
+        },
+        {
+          "id": "same_timestamp_rollback_and_single_host_writers",
+          "description": "same/rolled-back logical times and concurrent same-ID writers cannot silently overwrite",
+          "status": "passed",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_00_03_ids_links_clock_rollback_and_writer_conflicts",
+          "evidence": {
+            "rollback_sequence": 2,
+            "concurrent_outcomes": [
+              "MESSAGE_ID_CONFLICT",
+              "accepted"
+            ],
+            "message_count_after_conflict": 3
+          },
+          "gap": null,
+          "needed": null,
+          "possible_small_defect": false
+        },
+        {
+          "id": "canonical_timestamp_sequence_host_rule",
+          "description": "timestamp string + monotonic sequence + host ID rule for every object family",
+          "status": "gap",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_00_03_ids_links_clock_rollback_and_writer_conflicts",
+          "evidence": {
+            "default_task_id_form": "task-<sequence>",
+            "default_queue_id_form": "msg-<queue>-<sequence>",
+            "host_included_only_in_some paths": true
+          },
+          "gap": "No versioned canonical ID generation/comparison rule covers task/message/step/entry/knowledge-version/source/trajectory/effect IDs; default IDs do not uniformly contain timestamp and host.",
+          "needed": "Define the timestamp epoch/precision/timezone, sequence scope and host tie-break, plus vectors for equal timestamps, rollback and disjoint writers.",
+          "possible_small_defect": true
+        },
+        {
+          "id": "multi_host_writer_coordination",
+          "description": "multiple hosts/writers beyond one explicit state root",
+          "status": "gap",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_00_03_ids_links_clock_rollback_and_writer_conflicts",
+          "evidence": {
+            "lock_scope": "single state root with fcntl",
+            "live_cross_host_test": false
+          },
+          "gap": "The probe proves concurrent writers sharing one root; it does not prove cross-host coordination or silent-overwrite avoidance on distributed storage.",
+          "needed": "Run at least two independent hosts/processes against the same declared storage and verify conflict/merge behavior and durable uniqueness.",
+          "possible_small_defect": false
+        }
+      ],
+      "test_nodes": [
+        "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_00_03_ids_links_clock_rollback_and_writer_conflicts"
+      ],
+      "gaps": [
+        {
+          "check_id": "canonical_timestamp_sequence_host_rule",
+          "status": "gap",
+          "gap": "No versioned canonical ID generation/comparison rule covers task/message/step/entry/knowledge-version/source/trajectory/effect IDs; default IDs do not uniformly contain timestamp and host.",
+          "needed": "Define the timestamp epoch/precision/timezone, sequence scope and host tie-break, plus vectors for equal timestamps, rollback and disjoint writers.",
+          "observed": {
+            "default_task_id_form": "task-<sequence>",
+            "default_queue_id_form": "msg-<queue>-<sequence>",
+            "host_included_only_in_some paths": true
+          },
+          "possible_small_defect": true
+        },
+        {
+          "check_id": "multi_host_writer_coordination",
+          "status": "gap",
+          "gap": "The probe proves concurrent writers sharing one root; it does not prove cross-host coordination or silent-overwrite avoidance on distributed storage.",
+          "needed": "Run at least two independent hosts/processes against the same declared storage and verify conflict/merge behavior and durable uniqueness.",
+          "observed": {
+            "lock_scope": "single state root with fcntl",
+            "live_cross_host_test": false
+          },
+          "possible_small_defect": false
+        }
+      ],
+      "residual_scope_notes": []
+    },
+    {
+      "id": "00-04",
+      "title": "统一 JSON 模板与 Schema 体系",
+      "source_line": 4089,
+      "acceptance": "每类对象有 JSON Schema 和正反样例；`kind` 与 `payload` 校验关系明确；必填、可选、默认值、未知字段、扩展和迁移规则可跨语言实现",
+      "status": "partial",
+      "checks": [
+        {
+          "id": "existing_schemas_have_positive_negative_examples",
+          "description": "every shared schema executes its declared valid/invalid examples",
+          "status": "passed",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_00_04_schema_examples_kind_payload_defaults_and_migration",
+          "evidence": {
+            "schema_count": 18,
+            "valid_examples": 23,
+            "invalid_examples": 25,
+            "schemas": [
+              "command-request",
+              "commit-log",
+              "config",
+              "effect-receipt",
+              "effect-request",
+              "envelope",
+              "error",
+              "error-envelope",
+              "event-record",
+              "knowledge-record",
+              "logic-record",
+              "memory-record",
+              "rule-record",
+              "spacetime-checkpoint",
+              "spacetime-event",
+              "storage-record",
+              "task",
+              "task-submit"
+            ]
+          },
+          "gap": null,
+          "needed": null,
+          "possible_small_defect": false
+        },
+        {
+          "id": "closed_unknown_fields_and_extensions",
+          "description": "closed task fields reject extras while envelope extensions remain an explicit object",
+          "status": "passed",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_00_04_schema_examples_kind_payload_defaults_and_migration",
+          "evidence": {
+            "generic_envelope_valid": true,
+            "error_kind_const_rejected": true
+          },
+          "gap": null,
+          "needed": null,
+          "possible_small_defect": false
+        },
+        {
+          "id": "every_object_family_schema",
+          "description": "knowledge/rule/logic/memory/commit-log/spacetime/command/event/effect each have schemas and examples",
+          "status": "gap",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_00_04_schema_examples_kind_payload_defaults_and_migration",
+          "evidence": {
+            "shared_schema_names": [
+              "command-request",
+              "commit-log",
+              "config",
+              "effect-receipt",
+              "effect-request",
+              "envelope",
+              "error",
+              "error-envelope",
+              "event-record",
+              "knowledge-record",
+              "logic-record",
+              "memory-record",
+              "rule-record",
+              "spacetime-checkpoint",
+              "spacetime-event",
+              "storage-record",
+              "task",
+              "task-submit"
+            ],
+            "families_without_dedicated_schema_or_example": []
+          },
+          "gap": "Only eight reusable schema files exist; generic envelopes and storage-internal payload checks do not provide all requested object-family schemas and examples.",
+          "needed": "Add versioned schemas plus positive/negative examples for each missing family and wire kind-specific validation to them.",
+          "possible_small_defect": false
+        },
+        {
+          "id": "kind_payload_conditional_relation",
+          "description": "every kind selects exactly one payload schema, including commands and events",
+          "status": "gap",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_00_04_schema_examples_kind_payload_defaults_and_migration",
+          "evidence": {
+            "generic_kind_accepted": "knowledge.record",
+            "payload": "arbitrary object accepted",
+            "conditional_dispatch": "only error-envelope const and a few storage-internal kinds"
+          },
+          "gap": "The common envelope does not constrain kind/payload pairs; there is no complete registry mapping all command/event/object kinds to payload schemas.",
+          "needed": "Declare kind→payload schema/version mapping and test unknown kind, mismatched payload and version negotiation.",
+          "possible_small_defect": false
+        },
+        {
+          "id": "defaults_and_cross_language_migration",
+          "description": "required/optional/default/extension/migration semantics are executable and portable",
+          "status": "gap",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_00_04_schema_examples_kind_payload_defaults_and_migration",
+          "evidence": {
+            "validator_applies_defaults": false,
+            "minimal_task_without_priority_valid": true,
+            "task_legacy_metadata_normalizer": true
+          },
+          "gap": "Schema `default` keywords are annotations and are not materialized by validate(); only flat config normalization and selected legacy task metadata are migrated. No general version migration matrix exists.",
+          "needed": "Specify which layer applies defaults, unknown-field and extension rules, and provide old/new version migration vectors in Python and Zig.",
+          "possible_small_defect": false
+        }
+      ],
+      "test_nodes": [
+        "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_00_04_schema_examples_kind_payload_defaults_and_migration"
+      ],
+      "gaps": [
+        {
+          "check_id": "every_object_family_schema",
+          "status": "gap",
+          "gap": "Only eight reusable schema files exist; generic envelopes and storage-internal payload checks do not provide all requested object-family schemas and examples.",
+          "needed": "Add versioned schemas plus positive/negative examples for each missing family and wire kind-specific validation to them.",
+          "observed": {
+            "shared_schema_names": [
+              "command-request",
+              "commit-log",
+              "config",
+              "effect-receipt",
+              "effect-request",
+              "envelope",
+              "error",
+              "error-envelope",
+              "event-record",
+              "knowledge-record",
+              "logic-record",
+              "memory-record",
+              "rule-record",
+              "spacetime-checkpoint",
+              "spacetime-event",
+              "storage-record",
+              "task",
+              "task-submit"
+            ],
+            "families_without_dedicated_schema_or_example": []
+          },
+          "possible_small_defect": false
+        },
+        {
+          "check_id": "kind_payload_conditional_relation",
+          "status": "gap",
+          "gap": "The common envelope does not constrain kind/payload pairs; there is no complete registry mapping all command/event/object kinds to payload schemas.",
+          "needed": "Declare kind→payload schema/version mapping and test unknown kind, mismatched payload and version negotiation.",
+          "observed": {
+            "generic_kind_accepted": "knowledge.record",
+            "payload": "arbitrary object accepted",
+            "conditional_dispatch": "only error-envelope const and a few storage-internal kinds"
+          },
+          "possible_small_defect": false
+        },
+        {
+          "check_id": "defaults_and_cross_language_migration",
+          "status": "gap",
+          "gap": "Schema `default` keywords are annotations and are not materialized by validate(); only flat config normalization and selected legacy task metadata are migrated. No general version migration matrix exists.",
+          "needed": "Specify which layer applies defaults, unknown-field and extension rules, and provide old/new version migration vectors in Python and Zig.",
+          "observed": {
+            "validator_applies_defaults": false,
+            "minimal_task_without_priority_valid": true,
+            "task_legacy_metadata_normalizer": true
+          },
+          "possible_small_defect": false
+        }
+      ],
+      "residual_scope_notes": []
+    },
+    {
+      "id": "00-07",
+      "title": "任务状态与错误模型",
+      "source_line": 4128,
+      "acceptance": "合法/非法迁移完整；每类错误有稳定错误码、是否可重试和是否需要人工介入",
+      "status": "tested",
+      "checks": [
+        {
+          "id": "exhaustive_declared_transition_matrix",
+          "description": "every source/target pair in the implementation's 14-state relation is accepted or rejected as declared",
+          "status": "passed",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_00_07_transition_matrix_errors_cancel_terminate_and_budget",
+          "evidence": {
+            "state_count": 14,
+            "legal_transitions_exercised": 74,
+            "illegal_transitions_rejected": 108,
+            "same_state_noops": 14,
+            "schema_state_enum_matches": true
+          },
+          "gap": null,
+          "needed": null,
+          "possible_small_defect": false
+        },
+        {
+          "id": "cancel_terminate_and_resource_limit",
+          "description": "cancel, idempotent cancel, terminate and step-budget exhaustion reach explicit states/errors",
+          "status": "passed",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_00_07_transition_matrix_errors_cancel_terminate_and_budget",
+          "evidence": {
+            "cancel_state": "cancelled",
+            "terminate_state": "terminated",
+            "budget_error": "TASK_STEP_BUDGET_EXCEEDED"
+          },
+          "gap": null,
+          "needed": null,
+          "possible_small_defect": false
+        },
+        {
+          "id": "catalog_error_classification",
+          "description": "all catalogued codes expose stable category/retry/human flags and unknown codes fail closed",
+          "status": "passed",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_00_07_transition_matrix_errors_cancel_terminate_and_budget",
+          "evidence": {
+            "catalog_code_count": 242,
+            "unknown_retryable": false,
+            "unknown_human_required": true
+          },
+          "gap": null,
+          "needed": null,
+          "possible_small_defect": false
+        }
+      ],
+      "test_nodes": [
+        "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_00_07_transition_matrix_errors_cancel_terminate_and_budget"
+      ],
+      "gaps": [],
+      "residual_scope_notes": [
+        {
+          "id": "matrix_provenance_and_extended_runtime_families",
+          "observation": "All 14x14 declared state pairs and every catalogued code's stable classification were checked directly; the table is implementation-owned rather than a separate shared normative artifact. Exhaustive raising-site coverage for every timeout/effect/storage family remains broader runtime assurance (50-x/60-x), not an unproved error-catalog flag."
+        }
+      ]
+    },
+    {
+      "id": "00-08",
+      "title": "逻辑命令与事件契约",
+      "source_line": 4141,
+      "acceptance": "全部命令/事件有字段表和样例；覆盖成功、等待、失败、取消、重复和迟到事件",
+      "status": "partial",
+      "checks": [
+        {
+          "id": "command_field_preflight_and_success_wait_failure_cancel",
+          "description": "representative commands validate fields and produce success/wait/failure/cancel outcomes",
+          "status": "passed",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_00_08_command_preflight_outcomes_and_field_coverage",
+          "evidence": {
+            "required_command_count": 20,
+            "entrypoint_python_command_count": 93,
+            "states": [
+              "succeeded",
+              "waiting_external",
+              "failed",
+              "cancelled"
+            ]
+          },
+          "gap": null,
+          "needed": null,
+          "possible_small_defect": false
+        },
+        {
+          "id": "all_command_and_event_field_tables_examples",
+          "description": "every query/submit/cancel/retry/receipt/human-decision/snapshot/result command and event has a field table and example",
+          "status": "gap",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_00_08_command_preflight_outcomes_and_field_coverage",
+          "evidence": {
+            "command_preflight_map_count": 20,
+            "entrypoint_command_count": 93,
+            "event_schema_files": [
+              "event-record",
+              "spacetime-event"
+            ]
+          },
+          "gap": "The preflight map omits several submitted/worker commands and there is no complete event schema/example catalog; entrypoint signatures are not per-command field tables plus positive/negative examples.",
+          "needed": "Publish language-neutral command/event field tables (required/optional/types/errors/version) and executable examples for every kind, including duplicate and late events.",
+          "possible_small_defect": false
+        },
+        {
+          "id": "complete_duplicate_late_event_matrix",
+          "description": "duplicate and late behavior for every command/event family",
+          "status": "gap",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_00_08_command_preflight_outcomes_and_field_coverage",
+          "evidence": {
+            "success_duplicate_and_old_step_covered_elsewhere_in_this_file": true,
+            "all_event_kinds": false
+          },
+          "gap": "Task receipts and queue acknowledgements have direct idempotency behavior, but all command/event kinds and their ordering/late-delivery semantics are not covered.",
+          "needed": "Add a cross-product of command/event kind × success/wait/fail/cancel/duplicate/late delivery with expected state, output and effects.",
+          "possible_small_defect": false
+        }
+      ],
+      "test_nodes": [
+        "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_00_08_command_preflight_outcomes_and_field_coverage"
+      ],
+      "gaps": [
+        {
+          "check_id": "all_command_and_event_field_tables_examples",
+          "status": "gap",
+          "gap": "The preflight map omits several submitted/worker commands and there is no complete event schema/example catalog; entrypoint signatures are not per-command field tables plus positive/negative examples.",
+          "needed": "Publish language-neutral command/event field tables (required/optional/types/errors/version) and executable examples for every kind, including duplicate and late events.",
+          "observed": {
+            "command_preflight_map_count": 20,
+            "entrypoint_command_count": 93,
+            "event_schema_files": [
+              "event-record",
+              "spacetime-event"
+            ]
+          },
+          "possible_small_defect": false
+        },
+        {
+          "check_id": "complete_duplicate_late_event_matrix",
+          "status": "gap",
+          "gap": "Task receipts and queue acknowledgements have direct idempotency behavior, but all command/event kinds and their ordering/late-delivery semantics are not covered.",
+          "needed": "Add a cross-product of command/event kind × success/wait/fail/cancel/duplicate/late delivery with expected state, output and effects.",
+          "observed": {
+            "success_duplicate_and_old_step_covered_elsewhere_in_this_file": true,
+            "all_event_kinds": false
+          },
+          "possible_small_defect": false
+        }
+      ],
+      "residual_scope_notes": []
+    },
+    {
+      "id": "00-09",
+      "title": "宿主效果目录",
+      "source_line": 4154,
+      "acceptance": "每种效果有幂等键、输入输出、成功/失败/未知/取消语义；核心不依赖具体执行技术",
+      "status": "partial",
+      "checks": [
+        {
+          "id": "effect_identity_schema_and_success_duplicate",
+          "description": "effect request has idempotency key/schema and success replay does not append memory twice",
+          "status": "passed",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_00_09_and_10_05_effect_statuses_and_idempotency",
+          "evidence": {
+            "effect_type": "external.ai.request",
+            "schema_valid": true,
+            "memory_count_after_duplicate": 1
+          },
+          "gap": null,
+          "needed": null,
+          "possible_small_defect": false
+        },
+        {
+          "id": "failure_unknown_cancel_and_late",
+          "description": "failure, unknown, operator cancel and old-step receipts execute explicit branches",
+          "status": "passed",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_00_09_and_10_05_effect_statuses_and_idempotency",
+          "evidence": {
+            "success": "succeeded",
+            "failed": "failed",
+            "unknown": {
+              "state": "queued",
+              "next_retry_at": null
+            },
+            "operator_cancel": {
+              "task_state": "cancelled",
+              "effect_status": "cancelled"
+            },
+            "receipt_after_cancel": "terminal_state",
+            "cancelled_receipt": "cancelled",
+            "old_step": {
+              "late": true,
+              "state": "waiting_external"
+            }
+          },
+          "gap": null,
+          "needed": null,
+          "possible_small_defect": false
+        },
+        {
+          "id": "all_host_effect_types_have_complete_io_statuses",
+          "description": "read-block, append, commit, external understanding, search, decision and record-event effects each have idempotency, I/O and four outcome semantics",
+          "status": "gap",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_00_09_and_10_05_effect_statuses_and_idempotency",
+          "evidence": {
+            "observed_generated_effect_types": [
+              "external.<capability>",
+              "knowledge.supplement",
+              "user.clarification"
+            ],
+            "outcomes": {
+              "success": "succeeded",
+              "failed": "failed",
+              "unknown": {
+                "state": "queued",
+                "next_retry_at": null
+              },
+              "operator_cancel": {
+                "task_state": "cancelled",
+                "effect_status": "cancelled"
+              },
+              "receipt_after_cancel": "terminal_state",
+              "cancelled_receipt": "cancelled",
+              "old_step": {
+                "late": true,
+                "state": "waiting_external"
+              }
+            }
+          },
+          "gap": "Only supplement, clarification and dynamic external requests are generated as pending effects; storage/read/commit/search/event recording are direct APIs rather than a versioned host effect catalog with per-type success/failure/unknown/cancel contracts.",
+          "needed": "Enumerate every host effect type with request/result schema, idempotency scope, transport error mapping, unknown-query and cancellation vectors.",
+          "possible_small_defect": false
+        }
+      ],
+      "test_nodes": [
+        "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_00_09_and_10_05_effect_statuses_and_idempotency"
+      ],
+      "gaps": [
+        {
+          "check_id": "all_host_effect_types_have_complete_io_statuses",
+          "status": "gap",
+          "gap": "Only supplement, clarification and dynamic external requests are generated as pending effects; storage/read/commit/search/event recording are direct APIs rather than a versioned host effect catalog with per-type success/failure/unknown/cancel contracts.",
+          "needed": "Enumerate every host effect type with request/result schema, idempotency scope, transport error mapping, unknown-query and cancellation vectors.",
+          "observed": {
+            "observed_generated_effect_types": [
+              "external.<capability>",
+              "knowledge.supplement",
+              "user.clarification"
+            ],
+            "outcomes": {
+              "success": "succeeded",
+              "failed": "failed",
+              "unknown": {
+                "state": "queued",
+                "next_retry_at": null
+              },
+              "operator_cancel": {
+                "task_state": "cancelled",
+                "effect_status": "cancelled"
+              },
+              "receipt_after_cancel": "terminal_state",
+              "cancelled_receipt": "cancelled",
+              "old_step": {
+                "late": true,
+                "state": "waiting_external"
+              }
+            }
+          },
+          "possible_small_defect": false
+        }
+      ],
+      "residual_scope_notes": []
+    },
+    {
+      "id": "00-10",
+      "title": "性能与内存口径",
+      "source_line": 4167,
+      "acceptance": "能分别评估算法复杂度与实际进程内存；不把局部数组大小宣称为整个系统内存",
+      "status": "tested",
+      "checks": [
+        {
+          "id": "algorithm_counts_io_cache_state_and_host_rss_are_distinct",
+          "description": "real segment/storage/task observations and explicit process RSS retain separate scopes",
+          "status": "passed",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_00_10_resource_metrics_rss_and_serialized_state_size",
+          "evidence": {
+            "record_reads": 2,
+            "candidate_count": 2,
+            "step_count": 3,
+            "comparison_count": 17,
+            "comparison_count_source": "caller_supplied_observation_not_candidate_count",
+            "cache_entries": 2,
+            "cache_limit": 128,
+            "status_size_bytes": 37898,
+            "rss_bytes": 456789,
+            "automatic_rss_available": false,
+            "rss_unit": null
+          },
+          "gap": null,
+          "needed": null,
+          "possible_small_defect": false
+        }
+      ],
+      "test_nodes": [
+        "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_00_10_resource_metrics_rss_and_serialized_state_size"
+      ],
+      "gaps": [],
+      "residual_scope_notes": [
+        {
+          "id": "scale_benchmark_and_comparator_instrumentation",
+          "observation": "The acceptance distinction between algorithm counts, serialized status size, cache occupancy and process RSS is directly proved. The report preserves null when comparison_count is unobserved and accepts an independently supplied count instead of deriving it from candidates; native segmentation instrumentation still does not emit that count. No 10k-record scale experiment was run; those are 00-12/EXP and future instrumentation work, not a conflation of local array size with process RSS."
+        }
+      ]
+    },
+    {
+      "id": "10-01",
+      "title": "JSON 基础值与内部数值规范",
+      "source_line": 4211,
+      "acceptance": "明确 JSON 大整数、位宽、溢出、除零、精度和对象键规则；关键计算不依赖宿主语言默认数字行为，公开结果可无损回到 JSON",
+      "status": "partial",
+      "checks": [
+        {
+          "id": "json_values_large_integers_width_and_overflow",
+          "description": "all basic JSON values round-trip; arbitrary precision parsing and explicit 64-bit add/mul policies do not wrap",
+          "status": "passed",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_01_numbers_overflow_division_precision_and_object_keys",
+          "evidence": {
+            "large_integer_exact": true,
+            "uint64_max_exact": true,
+            "overflow_code": "FREQUENCY_ADD_OVERFLOW",
+            "saturation_warning": "FREQUENCY_SATURATED"
+          },
+          "gap": null,
+          "needed": null,
+          "possible_small_defect": false
+        },
+        {
+          "id": "decimal_and_duplicate_object_key_rules",
+          "description": "finite decimals parse without binary conversion and duplicate keys/bool-as-integer are rejected",
+          "status": "passed",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_01_numbers_overflow_division_precision_and_object_keys",
+          "evidence": {
+            "decimal": "0.10",
+            "duplicate_key_code": "JSON_DUPLICATE_KEY"
+          },
+          "gap": null,
+          "needed": null,
+          "possible_small_defect": false
+        },
+        {
+          "id": "division_zero_and_complete_precision_policy",
+          "description": "division-by-zero, rounding, precision and field-specific numeric width rules are defined and tested",
+          "status": "blocked_spec",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_01_numbers_overflow_division_precision_and_object_keys",
+          "evidence": {
+            "division_error": "SPEC_REQUIRED",
+            "division_rejected_before_denominator": true,
+            "noninteger_json": "parsed as finite Python float",
+            "decimal_helper": true
+          },
+          "gap": "Division/hyperoperation is rejected as undefined before zero denominators can have a dedicated policy; non-integer JSON numbers still use host float, and only a helper exists for decimal values. There is no complete per-field precision/rounding standard.",
+          "needed": "Define allowed decimal/fixed representations, precision/rounding and divide-by-zero behavior, with cross-language vectors for every numeric field.",
+          "possible_small_defect": false
+        },
+        {
+          "id": "binary_base64_or_reference_and_public_lossless_decimal",
+          "description": "binary and fixed/decimal extension representations are part of the shared object contract",
+          "status": "gap",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_01_numbers_overflow_division_precision_and_object_keys",
+          "evidence": {
+            "storage_raw_base64_diagnostic_only": true,
+            "shared_binary_schema": false,
+            "decimal_public_json_policy": "caller must convert to string"
+          },
+          "gap": "Base64 appears in damaged raw-record diagnostics rather than a general binary value schema; Decimal itself is not canonical-JSON serializable without an explicit string representation rule.",
+          "needed": "Add versioned binary (base64/reference) and decimal/fixed JSON representations, positive/negative examples and lossless round-trip vectors.",
+          "possible_small_defect": false
+        }
+      ],
+      "test_nodes": [
+        "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_01_numbers_overflow_division_precision_and_object_keys"
+      ],
+      "gaps": [
+        {
+          "check_id": "division_zero_and_complete_precision_policy",
+          "status": "blocked_spec",
+          "gap": "Division/hyperoperation is rejected as undefined before zero denominators can have a dedicated policy; non-integer JSON numbers still use host float, and only a helper exists for decimal values. There is no complete per-field precision/rounding standard.",
+          "needed": "Define allowed decimal/fixed representations, precision/rounding and divide-by-zero behavior, with cross-language vectors for every numeric field.",
+          "observed": {
+            "division_error": "SPEC_REQUIRED",
+            "division_rejected_before_denominator": true,
+            "noninteger_json": "parsed as finite Python float",
+            "decimal_helper": true
+          },
+          "possible_small_defect": false
+        },
+        {
+          "check_id": "binary_base64_or_reference_and_public_lossless_decimal",
+          "status": "gap",
+          "gap": "Base64 appears in damaged raw-record diagnostics rather than a general binary value schema; Decimal itself is not canonical-JSON serializable without an explicit string representation rule.",
+          "needed": "Add versioned binary (base64/reference) and decimal/fixed JSON representations, positive/negative examples and lossless round-trip vectors.",
+          "observed": {
+            "storage_raw_base64_diagnostic_only": true,
+            "shared_binary_schema": false,
+            "decimal_public_json_policy": "caller must convert to string"
+          },
+          "possible_small_defect": false
+        }
+      ],
+      "residual_scope_notes": []
+    },
+    {
+      "id": "10-02",
+      "title": "文本偏移与集合顺序",
+      "source_line": 4224,
+      "acceptance": "同一文本在不同语言中得到相同分词单元偏移和排序结果；相等字符串与规范化字符串的处理明确",
+      "status": "partial",
+      "checks": [
+        {
+          "id": "codepoint_and_utf8_offsets",
+          "description": "mixed ASCII/Chinese/emoji/combining text has exact code-point spans and UTF-8 boundaries",
+          "status": "passed",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_02_unicode_offsets_normalization_and_cross_language",
+          "evidence": {
+            "text_length": 5,
+            "utf8_length": 11,
+            "offsets": [
+              0,
+              1,
+              4,
+              8,
+              9,
+              11
+            ]
+          },
+          "gap": null,
+          "needed": null,
+          "possible_small_defect": false
+        },
+        {
+          "id": "selected_cross_language_offsets_and_segment_order",
+          "description": "Python and Zig match declared pointers for Unicode offsets, segmentation/frequency order and large decimal strings",
+          "status": "passed",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_02_unicode_offsets_normalization_and_cross_language",
+          "evidence": {
+            "vectors": [
+              {
+                "id": "text-unicode-combining",
+                "matched": true,
+                "difference_count": 0
+              },
+              {
+                "id": "segment-basic-chinese",
+                "matched": true,
+                "difference_count": 0
+              },
+              {
+                "id": "segment-frequency-beats-longer-key",
+                "matched": true,
+                "difference_count": 0
+              },
+              {
+                "id": "frequency-large-decimal-string",
+                "matched": true,
+                "difference_count": 0
+              }
+            ]
+          },
+          "gap": null,
+          "needed": null,
+          "possible_small_defect": false
+        },
+        {
+          "id": "normalized_equality_and_universal_stable_sort",
+          "description": "equal versus canonically equivalent strings have explicit identity/equality and all sorting has cross-language vectors",
+          "status": "gap",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_02_unicode_offsets_normalization_and_cross_language",
+          "evidence": {
+            "normalization": "only none supported; NFC rejected",
+            "shared_vector_count": 34,
+            "executed_vector_ids": [
+              "text-unicode-combining",
+              "segment-basic-chinese",
+              "segment-frequency-beats-longer-key",
+              "frequency-large-decimal-string"
+            ]
+          },
+          "gap": "The policy deliberately does not normalize input, so canonical-equivalent strings remain distinct; normalized-equivalence and tie-order behavior is not specified across all object keys/candidate sorts. Only selected shared vectors are executed here.",
+          "needed": "Define exact-string and normalized-key equality, normalization form and tie-break keys; add order-permutation and equivalent-Unicode vectors for every sorted collection.",
+          "possible_small_defect": false
+        }
+      ],
+      "test_nodes": [
+        "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_02_unicode_offsets_normalization_and_cross_language"
+      ],
+      "gaps": [
+        {
+          "check_id": "normalized_equality_and_universal_stable_sort",
+          "status": "gap",
+          "gap": "The policy deliberately does not normalize input, so canonical-equivalent strings remain distinct; normalized-equivalence and tie-order behavior is not specified across all object keys/candidate sorts. Only selected shared vectors are executed here.",
+          "needed": "Define exact-string and normalized-key equality, normalization form and tie-break keys; add order-permutation and equivalent-Unicode vectors for every sorted collection.",
+          "observed": {
+            "normalization": "only none supported; NFC rejected",
+            "shared_vector_count": 34,
+            "executed_vector_ids": [
+              "text-unicode-combining",
+              "segment-basic-chinese",
+              "segment-frequency-beats-longer-key",
+              "frequency-large-decimal-string"
+            ]
+          },
+          "possible_small_defect": false
+        }
+      ],
+      "residual_scope_notes": []
+    },
+    {
+      "id": "10-03",
+      "title": "结果与错误值模型",
+      "source_line": 4237,
+      "acceptance": "不依赖异常机制；错误码稳定；错误可序列化，且不强制暴露实现堆栈",
+      "status": "partial",
+      "checks": [
+        {
+          "id": "stable_serializable_error_and_domain_partial_value",
+          "description": "errors serialize without stack traces and six-slot validation exposes a partial result with missing slots",
+          "status": "passed",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_03_error_serialization_diagnostic_context_and_partial_results",
+          "evidence": {
+            "error_code": "FIELD_REQUIRED",
+            "error_path": "/payload/text",
+            "classification": "invalid_input",
+            "partial_status": "partial",
+            "missing_slot_count": 5
+          },
+          "gap": null,
+          "needed": null,
+          "possible_small_defect": false
+        },
+        {
+          "id": "language_neutral_result_value_model",
+          "description": "success/partial/recoverable/permanent results do not depend on Python exceptions and share a generic result model",
+          "status": "gap",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_03_error_serialization_diagnostic_context_and_partial_results",
+          "evidence": {
+            "python_api": "StableError exceptions are raised internally",
+            "cli": "handle_request converts to error envelope",
+            "generic_partial_result_envelope": false
+          },
+          "gap": "Python APIs use exceptions for control flow (CLI converts them), and `partial` is specific to six-slot readiness rather than a general result envelope. Recoverable versus permanent is mainly catalog metadata.",
+          "needed": "Add a language-neutral result/error union and explicit partial/recoverable payload semantics; prove every entrypoint returns the same values without host-specific exception dependence.",
+          "possible_small_defect": false
+        }
+      ],
+      "test_nodes": [
+        "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_03_error_serialization_diagnostic_context_and_partial_results"
+      ],
+      "gaps": [
+        {
+          "check_id": "language_neutral_result_value_model",
+          "status": "gap",
+          "gap": "Python APIs use exceptions for control flow (CLI converts them), and `partial` is specific to six-slot readiness rather than a general result envelope. Recoverable versus permanent is mainly catalog metadata.",
+          "needed": "Add a language-neutral result/error union and explicit partial/recoverable payload semantics; prove every entrypoint returns the same values without host-specific exception dependence.",
+          "observed": {
+            "python_api": "StableError exceptions are raised internally",
+            "cli": "handle_request converts to error envelope",
+            "generic_partial_result_envelope": false
+          },
+          "possible_small_defect": false
+        }
+      ],
+      "residual_scope_notes": []
+    },
+    {
+      "id": "10-04",
+      "title": "纯状态迁移框架",
+      "source_line": 4250,
+      "acceptance": "核心无隐藏全局状态、系统时钟或随机调用；同一输入的迁移结果完全一致",
+      "status": "partial",
+      "checks": [
+        {
+          "id": "same_input_same_task_and_replay",
+          "description": "two fresh roots with fixed IDs/time produce identical task JSON and duplicate execution has no new step/memory",
+          "status": "passed",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_04_pure_repeatability_and_hidden_sources",
+          "evidence": {
+            "canonical_task_equal": true,
+            "duplicate_execution": true,
+            "memory_count": 1,
+            "hidden_clock_random_import_findings": []
+          },
+          "gap": null,
+          "needed": null,
+          "possible_small_defect": false
+        },
+        {
+          "id": "single_pure_state_command_context_transition",
+          "description": "all transitions are exposed as pure `state + command + context -> next + output + events + effects` values",
+          "status": "gap",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_04_pure_repeatability_and_hidden_sources",
+          "evidence": {
+            "task_engine_style": "disk-backed methods mutate loaded task objects under lock",
+            "pure_transition_public_api": false
+          },
+          "gap": "Determinism and absence of hidden clock/random imports are proved for a narrow path, but TaskEngine is an imperative persistence coordinator and `_transition` mutates state; there is no complete pure function for all commands.",
+          "needed": "Extract and test a total pure reducer for every command, with explicit context and deep-copied state, then make persistence an outer adapter.",
+          "possible_small_defect": false
+        }
+      ],
+      "test_nodes": [
+        "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_04_pure_repeatability_and_hidden_sources"
+      ],
+      "gaps": [
+        {
+          "check_id": "single_pure_state_command_context_transition",
+          "status": "gap",
+          "gap": "Determinism and absence of hidden clock/random imports are proved for a narrow path, but TaskEngine is an imperative persistence coordinator and `_transition` mutates state; there is no complete pure function for all commands.",
+          "needed": "Extract and test a total pure reducer for every command, with explicit context and deep-copied state, then make persistence an outer adapter.",
+          "observed": {
+            "task_engine_style": "disk-backed methods mutate loaded task objects under lock",
+            "pure_transition_public_api": false
+          },
+          "possible_small_defect": false
+        }
+      ],
+      "residual_scope_notes": []
+    },
+    {
+      "id": "10-05",
+      "title": "效果请求与回执归并",
+      "source_line": 4263,
+      "acceptance": "成功、失败、未知、取消均能迁移到合法状态；重复回执不重复推进副作用或改变最终结果",
+      "status": "partial",
+      "checks": [
+        {
+          "id": "effect_identity_schema_and_success_duplicate",
+          "description": "effect request has idempotency key/schema and success replay does not append memory twice",
+          "status": "passed",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_00_09_and_10_05_effect_statuses_and_idempotency",
+          "evidence": {
+            "effect_type": "external.ai.request",
+            "schema_valid": true,
+            "memory_count_after_duplicate": 1
+          },
+          "gap": null,
+          "needed": null,
+          "possible_small_defect": false
+        },
+        {
+          "id": "failure_unknown_cancel_and_late",
+          "description": "failure, unknown, operator cancel and old-step receipts execute explicit branches",
+          "status": "passed",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_00_09_and_10_05_effect_statuses_and_idempotency",
+          "evidence": {
+            "success": "succeeded",
+            "failed": "failed",
+            "unknown": {
+              "state": "queued",
+              "next_retry_at": null
+            },
+            "operator_cancel": {
+              "task_state": "cancelled",
+              "effect_status": "cancelled"
+            },
+            "receipt_after_cancel": "terminal_state",
+            "cancelled_receipt": "cancelled",
+            "old_step": {
+              "late": true,
+              "state": "waiting_external"
+            }
+          },
+          "gap": null,
+          "needed": null,
+          "possible_small_defect": false
+        },
+        {
+          "id": "uniform_unknown_cancel_receipt_semantics",
+          "description": "success/failure/unknown/cancel all map to legal, task-appropriate states and duplicates do not change final output",
+          "status": "gap",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_00_09_and_10_05_effect_statuses_and_idempotency",
+          "evidence": {
+            "success": "succeeded",
+            "failed": "failed",
+            "unknown": {
+              "state": "queued",
+              "next_retry_at": null
+            },
+            "operator_cancel": {
+              "task_state": "cancelled",
+              "effect_status": "cancelled"
+            },
+            "receipt_after_cancel": "terminal_state",
+            "cancelled_receipt": "cancelled",
+            "old_step": {
+              "late": true,
+              "state": "waiting_external"
+            }
+          },
+          "gap": "`unknown` is folded as a retryable failure into queued/backoff, `cancelled` receipt terminates as failed, while operator cancellation produces cancelled and closes the effect as cancelled. There is no distinct host unknown-result query or cancellation-confirmation state machine.",
+          "needed": "Define and test unknown-result reconciliation and cancel-receipt behavior separately for every effect type; ensure terminal outcome and error code are consistent.",
+          "possible_small_defect": true
+        }
+      ],
+      "test_nodes": [
+        "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_00_09_and_10_05_effect_statuses_and_idempotency"
+      ],
+      "gaps": [
+        {
+          "check_id": "uniform_unknown_cancel_receipt_semantics",
+          "status": "gap",
+          "gap": "`unknown` is folded as a retryable failure into queued/backoff, `cancelled` receipt terminates as failed, while operator cancellation produces cancelled and closes the effect as cancelled. There is no distinct host unknown-result query or cancellation-confirmation state machine.",
+          "needed": "Define and test unknown-result reconciliation and cancel-receipt behavior separately for every effect type; ensure terminal outcome and error code are consistent.",
+          "observed": {
+            "success": "succeeded",
+            "failed": "failed",
+            "unknown": {
+              "state": "queued",
+              "next_retry_at": null
+            },
+            "operator_cancel": {
+              "task_state": "cancelled",
+              "effect_status": "cancelled"
+            },
+            "receipt_after_cancel": "terminal_state",
+            "cancelled_receipt": "cancelled",
+            "old_step": {
+              "late": true,
+              "state": "waiting_external"
+            }
+          },
+          "possible_small_defect": true
+        }
+      ],
+      "residual_scope_notes": []
+    },
+    {
+      "id": "10-06",
+      "title": "执行事件序号与轨迹归约（不依赖独立日志文件）",
+      "source_line": 4276,
+      "acceptance": "事件顺序确定；重复事件可识别；从快照和事件后缀恢复的状态与原状态一致；当前不新增独立日志文件",
+      "status": "partial",
+      "checks": [
+        {
+          "id": "queue_event_sequence_and_duplicate_submit",
+          "description": "queue event_seq advances once per physical transition and duplicate submit adds no event",
+          "status": "passed",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_06_event_order_dedupe_snapshot_suffix_and_no_new_event_log",
+          "evidence": {
+            "initial_event_seq": 1,
+            "after_duplicate": 1,
+            "after_second": 2
+          },
+          "gap": null,
+          "needed": null,
+          "possible_small_defect": false
+        },
+        {
+          "id": "task_events_order_and_links",
+          "description": "task projection has unique sequence numbers and task/logical-time links; no separate events.jsonl is created",
+          "status": "passed",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_06_event_order_dedupe_snapshot_suffix_and_no_new_event_log",
+          "evidence": {
+            "event_count": 5,
+            "unique_event_seq": true
+          },
+          "gap": null,
+          "needed": null,
+          "possible_small_defect": false
+        },
+        {
+          "id": "trajectory_snapshot_position_and_suffix_replay",
+          "description": "hash-linked trajectory checkpoint position selects the exact event suffix",
+          "status": "passed",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_06_event_order_dedupe_snapshot_suffix_and_no_new_event_log",
+          "evidence": {
+            "checkpoint_sequence": 1,
+            "suffix_sequences": [
+              2
+            ],
+            "verified": true
+          },
+          "gap": null,
+          "needed": null,
+          "possible_small_defect": false
+        },
+        {
+          "id": "snapshot_plus_event_suffix_state_restoration_and_gap_detection",
+          "description": "restore state from a task snapshot and event suffix, identify duplicates/gaps, and prove equality with the later original state",
+          "status": "gap",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_06_event_order_dedupe_snapshot_suffix_and_no_new_event_log",
+          "evidence": {
+            "trajectory_replay": "returns suffix events/results but no folded state",
+            "task_snapshot_restore": "restores task document and queue messages, not generic event-suffix fold",
+            "event_gap_error": false
+          },
+          "gap": "There is no public reducer that applies a task snapshot plus operation-event suffix to reconstruct the later task state, and no explicit sequence-gap detection result; queue/trajectory hash chains alone do not prove this acceptance clause.",
+          "needed": "Add snapshot sequence position, duplicate/gap classification and a deterministic fold API; compare restored full state, output, events and effects to the original after suffix replay.",
+          "possible_small_defect": false
+        }
+      ],
+      "test_nodes": [
+        "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_06_event_order_dedupe_snapshot_suffix_and_no_new_event_log"
+      ],
+      "gaps": [
+        {
+          "check_id": "snapshot_plus_event_suffix_state_restoration_and_gap_detection",
+          "status": "gap",
+          "gap": "There is no public reducer that applies a task snapshot plus operation-event suffix to reconstruct the later task state, and no explicit sequence-gap detection result; queue/trajectory hash chains alone do not prove this acceptance clause.",
+          "needed": "Add snapshot sequence position, duplicate/gap classification and a deterministic fold API; compare restored full state, output, events and effects to the original after suffix replay.",
+          "observed": {
+            "trajectory_replay": "returns suffix events/results but no folded state",
+            "task_snapshot_restore": "restores task document and queue messages, not generic event-suffix fold",
+            "event_gap_error": false
+          },
+          "possible_small_defect": false
+        }
+      ],
+      "residual_scope_notes": []
+    },
+    {
+      "id": "10-07",
+      "title": "受控上下文",
+      "source_line": 4289,
+      "acceptance": "未注入时间/序号时纯查询仍可执行；需要这些值的迁移有明确缺失错误；测试可固定全部来源",
+      "status": "partial",
+      "checks": [
+        {
+          "id": "queries_without_time_and_fixed_id_clock",
+          "description": "task queries work with default context and injected logical clock/ID sequence/factory are deterministic",
+          "status": "passed",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_07_controlled_context_queries_fixed_sources_and_missing_errors",
+          "evidence": {
+            "default_logical_now": 0,
+            "fixed_ids": [
+              "fixed-a",
+              "fixed-b"
+            ],
+            "factory_id": "fixed-host-9-4",
+            "factory_context_keys": [
+              "canonical_sequence",
+              "family",
+              "host",
+              "id_version",
+              "message_type",
+              "now",
+              "queue",
+              "queue_sequence",
+              "sequence",
+              "task_id",
+              "time_base"
+            ]
+          },
+          "gap": null,
+          "needed": null,
+          "possible_small_defect": false
+        },
+        {
+          "id": "frozen_knowledge_rule_policy_versions",
+          "description": "run context binds versions/policy and rejects post-freeze mutation",
+          "status": "passed",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_07_controlled_context_queries_fixed_sources_and_missing_errors",
+          "evidence": {
+            "context_id_prefix": "context-",
+            "tamper_code": "RECORD_HASH_MISMATCH"
+          },
+          "gap": null,
+          "needed": null,
+          "possible_small_defect": false
+        },
+        {
+          "id": "explicit_missing_time_sequence_and_random_context",
+          "description": "mutations requiring absent time/sequence report a specific missing-context error and a reproducible random source is injectable",
+          "status": "gap",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_07_controlled_context_queries_fixed_sources_and_missing_errors",
+          "evidence": {
+            "missing_now_behavior": "defaults to 0",
+            "exhausted_id_sequence_code": "INPUT_INVALID",
+            "random_source_parameter": false
+          },
+          "gap": "The default clock is silently logical zero rather than a missing-context error, ID exhaustion uses generic INPUT_INVALID, and create_run_context/TaskEngine expose no seeded random-source injection contract.",
+          "needed": "Mark which commands require now/id/random, return stable MISSING_CONTEXT codes when absent, and add a seeded random adapter with replay vectors (or explicitly prohibit randomness).",
+          "possible_small_defect": true
+        }
+      ],
+      "test_nodes": [
+        "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_07_controlled_context_queries_fixed_sources_and_missing_errors"
+      ],
+      "gaps": [
+        {
+          "check_id": "explicit_missing_time_sequence_and_random_context",
+          "status": "gap",
+          "gap": "The default clock is silently logical zero rather than a missing-context error, ID exhaustion uses generic INPUT_INVALID, and create_run_context/TaskEngine expose no seeded random-source injection contract.",
+          "needed": "Mark which commands require now/id/random, return stable MISSING_CONTEXT codes when absent, and add a seeded random adapter with replay vectors (or explicitly prohibit randomness).",
+          "observed": {
+            "missing_now_behavior": "defaults to 0",
+            "exhausted_id_sequence_code": "INPUT_INVALID",
+            "random_source_parameter": false
+          },
+          "possible_small_defect": true
+        }
+      ],
+      "residual_scope_notes": []
+    },
+    {
+      "id": "10-08",
+      "title": "JSON 配置规范化与 Schema 校验",
+      "source_line": 4302,
+      "acceptance": "默认值、类型、范围和未知项处理一致；相同 JSON 配置解析为相同规范化对象；不读取环境或密钥",
+      "status": "partial",
+      "checks": [
+        {
+          "id": "defaults_ranges_determinism_environment_and_secrets",
+          "description": "same JSON order produces identical normalized config; ranges/types, no environment and recursive secret rejection execute",
+          "status": "passed",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_08_config_determinism_environment_and_schema_consistency",
+          "evidence": {
+            "field_count": 25,
+            "normalized_max_steps": 25,
+            "environment_ignored": true,
+            "secret_code": "SECRET_FIELD_FORBIDDEN"
+          },
+          "gap": null,
+          "needed": null,
+          "possible_small_defect": false
+        },
+        {
+          "id": "unknown_policy_consistency_and_all_subsystem_wiring",
+          "description": "normalize_config and config Schema treat preserved/unknown fields consistently and every subsystem consumes the same normalized config",
+          "status": "gap",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_08_config_determinism_environment_and_schema_consistency",
+          "evidence": {
+            "unknown_fields": "preserve",
+            "normalized_custom_field": true,
+            "closed_schema_issue": "ADDITIONAL_PROPERTY"
+          },
+          "gap": "`unknown_fields=preserve` intentionally retains `custom`, but the shipped closed config schema rejects it; therefore the normalized object is not always valid under config.schema.json. Entrypoints also state not all subsystem settings are wired and cross-language defaults are unproved.",
+          "needed": "Version the schema according to unknown_fields (or define an extension envelope), then verify every documented consumer and Zig/Python default/range vector.",
+          "possible_small_defect": true
+        }
+      ],
+      "test_nodes": [
+        "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_08_config_determinism_environment_and_schema_consistency"
+      ],
+      "gaps": [
+        {
+          "check_id": "unknown_policy_consistency_and_all_subsystem_wiring",
+          "status": "gap",
+          "gap": "`unknown_fields=preserve` intentionally retains `custom`, but the shipped closed config schema rejects it; therefore the normalized object is not always valid under config.schema.json. Entrypoints also state not all subsystem settings are wired and cross-language defaults are unproved.",
+          "needed": "Version the schema according to unknown_fields (or define an extension envelope), then verify every documented consumer and Zig/Python default/range vector.",
+          "observed": {
+            "unknown_fields": "preserve",
+            "normalized_custom_field": true,
+            "closed_schema_issue": "ADDITIONAL_PROPERTY"
+          },
+          "possible_small_defect": true
+        }
+      ],
+      "residual_scope_notes": []
+    },
+    {
+      "id": "10-09",
+      "title": "JSON 框架适配、规范化与 Schema 校验",
+      "source_line": 4315,
+      "acceptance": "可使用成熟 JSON 框架；同一 JSON 数据在不同语言中得到等价对象和可比较结果；非法 payload 能定位到具体字段；框架差异被限制在适配层",
+      "status": "partial",
+      "checks": [
+        {
+          "id": "strict_parser_and_field_level_schema_pointers",
+          "description": "duplicate keys/depth/integer limits and nested schema failures have stable codes and escaped pointers",
+          "status": "passed",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_09_strict_json_schema_pointer_and_cross_language_adapter",
+          "evidence": {
+            "duplicate_pointer": "/a~1b/~0key",
+            "depth_code": "JSON_DEPTH_LIMIT",
+            "budget_pointer": "/budget/unlimited",
+            "schema_pointer": "#/properties/budget/additionalProperties"
+          },
+          "gap": null,
+          "needed": null,
+          "possible_small_defect": false
+        },
+        {
+          "id": "cross_language_json_values_and_stdlib_adapter",
+          "description": "selected large-integer/Unicode JSON observations match Python and Zig; validation uses no third-party Schema package",
+          "status": "passed",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_09_strict_json_schema_pointer_and_cross_language_adapter",
+          "evidence": {
+            "vectors": [
+              {
+                "id": "text-unicode-combining",
+                "matched": true,
+                "difference_count": 0
+              },
+              {
+                "id": "frequency-large-decimal-string",
+                "matched": true,
+                "difference_count": 0
+              }
+            ],
+            "third_party_schema_imports": []
+          },
+          "gap": null,
+          "needed": null,
+          "possible_small_defect": false
+        },
+        {
+          "id": "complete_framework_parity_and_adapter_confinement",
+          "description": "all JSON data and Schema behavior is equivalent across languages and framework differences are confined to a complete adapter",
+          "status": "gap",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_09_strict_json_schema_pointer_and_cross_language_adapter",
+          "evidence": {
+            "shared_vectors_executed": [
+              "text-unicode-combining",
+              "frequency-large-decimal-string"
+            ],
+            "zig_schema_validator": false,
+            "supported_schema_subset_only": true
+          },
+          "gap": "Cross-language parity is proved only for selected core vectors; Zig does not implement the shared JSON Schema subset, and Python parsing/validation policies differ in places (for example contracts.parse_json vs parse_json_strict).",
+          "needed": "Run a common JSON/Schema conformance corpus through both adapters, unify entrypoint limits and publish unsupported-keyword/version behavior.",
+          "possible_small_defect": false
+        }
+      ],
+      "test_nodes": [
+        "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_09_strict_json_schema_pointer_and_cross_language_adapter"
+      ],
+      "gaps": [
+        {
+          "check_id": "complete_framework_parity_and_adapter_confinement",
+          "status": "gap",
+          "gap": "Cross-language parity is proved only for selected core vectors; Zig does not implement the shared JSON Schema subset, and Python parsing/validation policies differ in places (for example contracts.parse_json vs parse_json_strict).",
+          "needed": "Run a common JSON/Schema conformance corpus through both adapters, unify entrypoint limits and publish unsupported-keyword/version behavior.",
+          "observed": {
+            "shared_vectors_executed": [
+              "text-unicode-combining",
+              "frequency-large-decimal-string"
+            ],
+            "zig_schema_validator": false,
+            "supported_schema_subset_only": true
+          },
+          "possible_small_defect": false
+        }
+      ],
+      "residual_scope_notes": []
+    },
+    {
+      "id": "10-10",
+      "title": "JSON 跨语言测试向量格式",
+      "source_line": 4328,
+      "acceptance": "向量与具体语言测试框架无关；可比较完整 JSON 或仅比较指定 JSON Pointer；能定位首个差异字段",
+      "status": "tested",
+      "checks": [
+        {
+          "id": "language_neutral_vector_minimum_and_pointer_comparison",
+          "description": "all shared vectors have input/context/pre-state/expect/compare paths; full JSON diff, pointer selection, tolerance and first difference execute",
+          "status": "passed",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_10_vector_format_full_or_pointer_compare_and_first_difference",
+          "evidence": {
+            "vector_count": 34,
+            "missing_required_fields": [],
+            "first_full_json_difference": "/a/0/x",
+            "first_pointer_difference": "/result/a/0/x",
+            "pointer_ignores_unselected_difference": true,
+            "numeric_tolerance_mechanism": true
+          },
+          "gap": null,
+          "needed": null,
+          "possible_small_defect": false
+        }
+      ],
+      "test_nodes": [
+        "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_10_vector_format_full_or_pointer_compare_and_first_difference"
+      ],
+      "gaps": [],
+      "residual_scope_notes": [
+        {
+          "id": "stateful_vector_content_and_real_tolerance_fixtures",
+          "observation": "The format and comparison mechanism are proved, including neutral input/context/pre-state/expect/compare_paths, full JSON and selected-pointer comparison, tolerance and first difference. The 34 existing core vectors remain inline/exact with no expected event/effect arrays; adding stateful task/effect/event vectors and actual non-exact numeric fixtures is broader vector-content expansion, not a missing comparator capability. Counts: {\"effect_expectations\":0,\"event_expectations\":0,\"non_exact_vectors\":0}"
+        }
+      ]
+    },
+    {
+      "id": "10-11",
+      "title": "依赖边界审查表",
+      "source_line": 4341,
+      "acceptance": "每个模块可对照检查是否擅自引入 I/O、网络、时钟、随机源、其他框架或额外第三方包；违规项有替换或审批记录",
+      "status": "partial",
+      "checks": [
+        {
+          "id": "no_unapproved_network_random_or_third_party_import_found",
+          "description": "AST audit finds no socket/HTTP/random/secret/UUID imports in production modules and explicit loader exceptions are separately registered",
+          "status": "passed",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_11_dependency_boundary_audit",
+          "evidence": {
+            "forbidden_import_files": [],
+            "active_exception_ids": [
+              "EXC-ADAPTER-SHIFT-IO-001",
+              "EXC-FCNTL-001",
+              "EXC-HTTP-HOST-001",
+              "EXC-OS-ATOMIC-001",
+              "EXC-RESOURCE-RSS-001",
+              "EXC-SNAPSHOT-FILES-001",
+              "EXC-SYS-LOAD-001",
+              "EXC-TEST-LOCAL-PROCESS-001",
+              "EXC-WIN32-CHANGE-TIME-001"
+            ]
+          },
+          "gap": null,
+          "needed": null,
+          "possible_small_defect": false
+        },
+        {
+          "id": "every_module_registered_and_imports_match_profile",
+          "description": "every production module is listed and each import/I/O/clock/random/dynamic execution deviation has replacement or approval",
+          "status": "gap",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_11_dependency_boundary_audit",
+          "evidence": {
+            "unregistered_modules": [],
+            "profile_import_violations": [
+              {
+                "module": "MOD-PY-OPENAI-SERVICE",
+                "import_roots": [
+                  "datetime",
+                  "http"
+                ]
+              },
+              {
+                "module": "MOD-PY-STORAGE",
+                "import_roots": [
+                  "ctypes"
+                ]
+              }
+            ]
+          },
+          "gap": "Several production modules are absent from the review table and registered profiles do not allow all current imports; no active exception covers those mismatches. The table itself says it is not enforcement.",
+          "needed": "Update module/profile ownership and either remove undeclared imports or add bounded ADR approvals; add the same audit to CI for Python and Zig.",
+          "possible_small_defect": true
+        }
+      ],
+      "test_nodes": [
+        "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_11_dependency_boundary_audit"
+      ],
+      "gaps": [
+        {
+          "check_id": "every_module_registered_and_imports_match_profile",
+          "status": "gap",
+          "gap": "Several production modules are absent from the review table and registered profiles do not allow all current imports; no active exception covers those mismatches. The table itself says it is not enforcement.",
+          "needed": "Update module/profile ownership and either remove undeclared imports or add bounded ADR approvals; add the same audit to CI for Python and Zig.",
+          "observed": {
+            "unregistered_modules": [],
+            "profile_import_violations": [
+              {
+                "module": "MOD-PY-OPENAI-SERVICE",
+                "import_roots": [
+                  "datetime",
+                  "http"
+                ]
+              },
+              {
+                "module": "MOD-PY-STORAGE",
+                "import_roots": [
+                  "ctypes"
+                ]
+              }
+            ]
+          },
+          "possible_small_defect": true
+        }
+      ],
+      "residual_scope_notes": []
+    },
+    {
+      "id": "10-12",
+      "title": "通用 JSON 树操作",
+      "source_line": 4354,
+      "acceptance": "空值、缺字段、类型错误、数组越界和路径不存在有明确区别；合并不修改输入；深层和超大 JSON 有上限；不使用任意表达式求值",
+      "status": "partial",
+      "checks": [
+        {
+          "id": "pointer_statuses_immutable_merge_and_deterministic_diff",
+          "description": "null/missing/type/out-of-bounds/invalid pointers differ; merge preserves inputs, replaces null/arrays and reports pointer diffs",
+          "status": "passed",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_12_pointer_merge_diff_limits_and_no_expression_eval",
+          "evidence": {
+            "pointer_statuses": {
+              "/null": "null",
+              "/missing": "missing",
+              "/object/missing": "missing",
+              "/array/2": "path_out_of_bounds",
+              "/array/x": "path_type_error",
+              "/scalar/child": "path_type_error",
+              "relative": "pointer_invalid"
+            },
+            "merge_inputs_unchanged": true,
+            "first_diff": "/a",
+            "dynamic_eval_calls": []
+          },
+          "gap": null,
+          "needed": null,
+          "possible_small_defect": false
+        },
+        {
+          "id": "configured_depth_and_node_budgets_for_walked_trees",
+          "description": "deep overlapping merges, newly inserted subtrees and wide traversed objects hit explicit limits; no arbitrary expression evaluation is present",
+          "status": "passed",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_12_pointer_merge_diff_limits_and_no_expression_eval",
+          "evidence": {
+            "depth_code": "JSON_DEPTH_LIMIT",
+            "node_code": "LIMIT_EXCEEDED",
+            "new_subtree_depth_129_code": "JSON_DEPTH_LIMIT",
+            "node_limit_probe": "max_nodes=1 on a bounded 12-key fixture"
+          },
+          "gap": null,
+          "needed": null,
+          "possible_small_defect": false
+        },
+        {
+          "id": "all_tree_operations_and_universal_large_json_limits",
+          "description": "filter and immutable update rules exist, and every merge path enforces depth/node/size bounds for new subtrees; huge/deep documents still need direct evidence through every public entrypoint",
+          "status": "gap",
+          "test_node": "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_12_pointer_merge_diff_limits_and_no_expression_eval",
+          "evidence": {
+            "new_subtree_depth_129_code": "JSON_DEPTH_LIMIT",
+            "public_filter_api": true,
+            "public_immutable_update_api": true,
+            "universal_large_json_evidence_complete": false
+          },
+          "gap": "The former new-key depth-bypass defect is no longer observed: a depth-129 subtree inserted under a new key raises JSON_DEPTH_LIMIT. Bounded filter and non-mutating update APIs now exist, but this foundation probe does not itself execute every public tree entrypoint or the full huge/deep document matrix, so the universal scale clause remains only partially proved.",
+          "needed": "Run the complete deep/wide/byte-budget corpus through every public tree entrypoint and record bounded results; retain the separate numeric/tree regression evidence for filter/update behavior rather than treating registry presence as acceptance.",
+          "possible_small_defect": false
+        }
+      ],
+      "test_nodes": [
+        "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_12_pointer_merge_diff_limits_and_no_expression_eval"
+      ],
+      "gaps": [
+        {
+          "check_id": "all_tree_operations_and_universal_large_json_limits",
+          "status": "gap",
+          "gap": "The former new-key depth-bypass defect is no longer observed: a depth-129 subtree inserted under a new key raises JSON_DEPTH_LIMIT. Bounded filter and non-mutating update APIs now exist, but this foundation probe does not itself execute every public tree entrypoint or the full huge/deep document matrix, so the universal scale clause remains only partially proved.",
+          "needed": "Run the complete deep/wide/byte-budget corpus through every public tree entrypoint and record bounded results; retain the separate numeric/tree regression evidence for filter/update behavior rather than treating registry presence as acceptance.",
+          "observed": {
+            "new_subtree_depth_129_code": "JSON_DEPTH_LIMIT",
+            "public_filter_api": true,
+            "public_immutable_update_api": true,
+            "universal_large_json_evidence_complete": false
+          },
+          "possible_small_defect": false
+        }
+      ],
+      "residual_scope_notes": []
+    }
+  ],
+  "verification": {
+    "foundation_test_nodes": 17,
+    "executed_nodes": 17,
+    "all_foundation_nodes_executed": true,
+    "evidence_contains_absolute_workspace_paths": false,
+    "evidence_contains_temporary_paths": false
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0.0",
+  "id": "PR-04",
+  "version": "1.0.0",
+  "name": "规则补全与冲突检查",
+  "output_kind": "rule.candidates",
+  "variables": [
+    "rule_scope",
+    "layer",
+    "existing_rules",
+    "conflict_candidates",
+    "allowed_actions",
+    "source_material",
+    "max_rules"
+  ],
+  "body": "生成可校验规则候选：rule_scope={{rule_scope}}；layer={{layer}}；existing_rules={{existing_rules}}；conflict_candidates={{conflict_candidates}}；allowed_actions={{allowed_actions}}；source_material={{source_material}}；max_rules={{max_rules}}。只能使用 allowed_actions 和已声明条件；第4～7层未经用户确认不得编造；不得输出任意脚本、网络命令或隐藏副作用；必须说明与现有规则的冲突；指令/五行是否优先于词频不能自行决定，应标记 requires_confirmation。输出 rules[{rule_id,layer,priority,enabled,conditions[],action,stop_on_match,rationale,evidence_pointer,test_cases[],conflict_ids[],requires_confirmation}]、unresolved_conflicts[]。",
+  "call_mapping": {
+    "render": "prompt.render",
+    "validate_candidate": "prompt.validate_candidate",
+    "request": "openai.request",
+    "enqueue": "openai.enqueue"
+  }
+}

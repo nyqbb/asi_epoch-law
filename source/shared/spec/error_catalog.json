@@ -1,0 +1,1407 @@
+{
+  "categories": {
+    "budget_exhausted": {
+      "action": "stop_and_report_limit",
+      "correctable": false,
+      "human_required": false,
+      "retryable": false,
+      "waiting_required": false
+    },
+    "conflict": {
+      "action": "reconcile_or_use_new_id",
+      "correctable": true,
+      "human_required": true,
+      "retryable": false,
+      "waiting_required": false
+    },
+    "human_input": {
+      "action": "wait_for_human_decision",
+      "correctable": true,
+      "human_required": true,
+      "retryable": false,
+      "waiting_required": true
+    },
+    "incompatible": {
+      "action": "migrate_or_select_compatible_version",
+      "correctable": false,
+      "human_required": true,
+      "retryable": false,
+      "waiting_required": false
+    },
+    "internal": {
+      "action": "human_review",
+      "correctable": false,
+      "human_required": true,
+      "retryable": false,
+      "waiting_required": false
+    },
+    "invalid_input": {
+      "action": "correct_or_reject",
+      "correctable": true,
+      "human_required": false,
+      "retryable": false,
+      "waiting_required": false
+    },
+    "knowledge_missing": {
+      "action": "wait_for_supplement",
+      "correctable": true,
+      "human_required": false,
+      "retryable": false,
+      "waiting_required": true
+    },
+    "permanent": {
+      "action": "stop",
+      "correctable": false,
+      "human_required": false,
+      "retryable": false,
+      "waiting_required": false
+    },
+    "transient": {
+      "action": "bounded_retry_with_idempotency",
+      "correctable": false,
+      "human_required": false,
+      "retryable": true,
+      "waiting_required": false
+    },
+    "unknown": {
+      "action": "human_review",
+      "correctable": false,
+      "human_required": true,
+      "retryable": false,
+      "waiting_required": false
+    }
+  },
+  "codes": {
+    "ADDITIONAL_PROPERTY": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "AMBIGUITY_MODE_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "ANY_OF_MISMATCH": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "ARRAY_EMPTY": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "ARRAY_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "BACKTRACK_EXHAUSTED": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "BACKTRACK_LIMIT_REACHED": {
+      "category": "budget_exhausted",
+      "human_required": false,
+      "retryable": false
+    },
+    "BOUNDARY_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "BOUNDS_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "BUDGET_FIELD_UNKNOWN": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "CANDIDATE_KIND_MISMATCH": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "CANDIDATE_REF_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "CANDIDATE_SOURCE_REQUIRED": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "CANDIDATE_STATUS_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "CHECKPOINT_CORRUPT": {
+      "category": "internal",
+      "human_required": true,
+      "retryable": false
+    },
+    "CHECKPOINT_NOT_FOUND": {
+      "category": "permanent",
+      "human_required": false,
+      "retryable": false
+    },
+    "CLI_ARGS_INVALID": {
+      "category": "permanent",
+      "human_required": false,
+      "retryable": false
+    },
+    "COMMAND_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "COMMAND_KIND_MISMATCH": {
+      "category": "invalid_input",
+      "correctable": true,
+      "human_required": false,
+      "retryable": false,
+      "waiting_required": false
+    },
+    "COMMAND_UNKNOWN": {
+      "category": "incompatible",
+      "human_required": true,
+      "retryable": false
+    },
+    "CONFIG_ALIAS_CONFLICT": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "CONFIG_FIELD_UNKNOWN": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "CONFIG_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "CONFIG_KEY_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "CONFIG_RETRY_RANGE_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "CONFIG_UNKNOWN_POLICY_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "CONFIG_VALUE_OUT_OF_RANGE": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "CONFLICT_POLICY_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "CONST_MISMATCH": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "COORDINATE_DIMENSION_MISMATCH": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "COORDINATE_OUT_OF_BOUNDS": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "COORDINATE_OVERFLOW": {
+      "category": "budget_exhausted",
+      "human_required": false,
+      "retryable": false
+    },
+    "CORRECTION_LIMIT": {
+      "category": "budget_exhausted",
+      "human_required": false,
+      "retryable": false
+    },
+    "CROSS_DIMENSION_TARGET_REQUIRED": {
+      "category": "human_input",
+      "human_required": true,
+      "retryable": false
+    },
+    "DECIMAL_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "DICTIONARY_ENTRY_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "DICTIONARY_REF_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "DICTIONARY_REQUIRED": {
+      "category": "knowledge_missing",
+      "human_required": false,
+      "retryable": false
+    },
+    "DIMENSION_MISMATCH": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "DIMENSION_MISSING": {
+      "category": "human_input",
+      "human_required": true,
+      "retryable": false
+    },
+    "DIRECTION_UNKNOWN": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "EFFECT_CANCELLED": {
+      "category": "permanent",
+      "human_required": false,
+      "retryable": false
+    },
+    "EFFECT_PENDING": {
+      "category": "knowledge_missing",
+      "human_required": false,
+      "retryable": false
+    },
+    "EFFECT_RESULT_UNKNOWN": {
+      "category": "transient",
+      "human_required": false,
+      "retryable": true
+    },
+    "EFFECT_UNKNOWN": {
+      "category": "transient",
+      "human_required": false,
+      "retryable": true
+    },
+    "ENCODED_MEDIA_UNSUPPORTED": {
+      "category": "incompatible",
+      "human_required": true,
+      "retryable": false
+    },
+    "ENUM_MISMATCH": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "ERROR_CATALOG_INVALID": {
+      "category": "internal",
+      "human_required": true,
+      "retryable": false
+    },
+    "EXPLICIT_NONDEFAULT_RECORD_USED": {
+      "category": "permanent",
+      "correctable": false,
+      "human_required": false,
+      "retryable": false,
+      "waiting_required": false
+    },
+    "EXTERNAL_EFFECT_FAILED": {
+      "category": "permanent",
+      "human_required": false,
+      "retryable": false
+    },
+    "EXTERNAL_EFFECT_LIMIT": {
+      "category": "budget_exhausted",
+      "human_required": false,
+      "retryable": false
+    },
+    "EXTERNAL_TIMEOUT": {
+      "category": "transient",
+      "human_required": false,
+      "retryable": true
+    },
+    "EXTERNAL_UNAVAILABLE": {
+      "category": "transient",
+      "human_required": false,
+      "retryable": true
+    },
+    "FIELD_REQUIRED": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "FIELD_TYPE_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "FIELD_UNKNOWN": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "FILE_MODEL_CONFIG_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false,
+      "note": "file model configuration is invalid or outside bounded ranges"
+    },
+    "FILE_MODEL_IO_ERROR": {
+      "category": "transient",
+      "human_required": false,
+      "retryable": true,
+      "note": "bounded file model read/write/atomic replacement failed"
+    },
+    "FILE_MODEL_PATH_UNSAFE": {
+      "category": "permanent",
+      "human_required": false,
+      "retryable": false,
+      "note": "file model path escapes its root or contains a symbolic link"
+    },
+    "FILE_MODEL_REPLY_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false,
+      "note": "file model reply is not bounded UTF-8 JSON with required result/error shape"
+    },
+    "FILE_MODEL_REPLY_MISMATCH": {
+      "category": "conflict",
+      "human_required": true,
+      "retryable": false,
+      "note": "reply request/task/effect/receipt identity does not match the request"
+    },
+    "FILE_MODEL_REPLY_TOO_LARGE": {
+      "category": "budget_exhausted",
+      "human_required": false,
+      "retryable": false,
+      "note": "file model reply exceeds max_file_bytes"
+    },
+    "FILE_MODEL_REQUEST_EXISTS": {
+      "category": "conflict",
+      "human_required": true,
+      "retryable": false,
+      "note": "an existing request identity conflicts with the current task/effect or reply path"
+    },
+    "FILE_MODEL_REQUEST_TOO_LARGE": {
+      "category": "budget_exhausted",
+      "human_required": false,
+      "retryable": false,
+      "note": "file model request exceeds max_file_bytes"
+    },
+    "FILE_MODEL_ROOT_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false,
+      "note": "file model root is invalid; a filesystem root is not allowed"
+    },
+    "FILE_MODEL_TIMEOUT": {
+      "category": "transient",
+      "human_required": false,
+      "retryable": true,
+      "note": "no valid matching reply arrived before the bounded file-model deadline"
+    },
+    "FILE_MODEL_TOTAL_BYTES_EXCEEDED": {
+      "category": "budget_exhausted",
+      "human_required": false,
+      "retryable": false,
+      "note": "file model request/reply exceeds its total byte budget"
+    },
+    "FILE_MODEL_UPSTREAM_FAILED": {
+      "category": "transient",
+      "human_required": false,
+      "retryable": true,
+      "note": "the file receipt did not complete the task; inspect task.view and error details"
+    },
+    "FILE_NOT_FOUND": {
+      "category": "permanent",
+      "human_required": false,
+      "retryable": false
+    },
+    "FREQUENCY_ADD_OVERFLOW": {
+      "category": "budget_exhausted",
+      "human_required": false,
+      "retryable": false
+    },
+    "FREQUENCY_BUCKET_DEGRADED": {
+      "category": "permanent",
+      "correctable": false,
+      "human_required": false,
+      "retryable": false,
+      "waiting_required": false
+    },
+    "FREQUENCY_INCREMENT_REQUIRED": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "FREQUENCY_MERGE_MODE_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "FREQUENCY_METADATA_MISSING": {
+      "category": "knowledge_missing",
+      "correctable": false,
+      "human_required": false,
+      "retryable": false,
+      "waiting_required": true
+    },
+    "FREQUENCY_MISSING": {
+      "category": "knowledge_missing",
+      "human_required": false,
+      "retryable": false
+    },
+    "FREQUENCY_POLICY_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "FREQUENCY_RANK_OVERFLOW": {
+      "category": "budget_exhausted",
+      "human_required": false,
+      "retryable": false
+    },
+    "FREQUENCY_RANK_SATURATED": {
+      "category": "permanent",
+      "correctable": false,
+      "human_required": false,
+      "retryable": false,
+      "waiting_required": false
+    },
+    "FREQUENCY_SATURATED": {
+      "category": "permanent",
+      "correctable": false,
+      "human_required": false,
+      "retryable": false,
+      "waiting_required": false
+    },
+    "GRID_INTERVAL_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "GRID_REQUIRED": {
+      "category": "human_input",
+      "human_required": true,
+      "retryable": false
+    },
+    "HIERARCHY_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "HIERARCHY_PARTIAL": {
+      "category": "knowledge_missing",
+      "correctable": false,
+      "human_required": false,
+      "retryable": false,
+      "waiting_required": false
+    },
+    "HUMAN_DECISION_REQUIRED": {
+      "category": "human_input",
+      "human_required": true,
+      "retryable": false
+    },
+    "IDEMPOTENCY_CONFLICT": {
+      "category": "conflict",
+      "human_required": true,
+      "retryable": false
+    },
+    "INCOMPARABLE_FREQUENCY": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "INDEX_COORDINATE_INVALID": {
+      "category": "conflict",
+      "human_required": false,
+      "retryable": false
+    },
+    "INDEX_REBUILD_FAILED": {
+      "category": "transient",
+      "human_required": false,
+      "retryable": true
+    },
+    "INDEX_SOURCE_CHANGED": {
+      "category": "transient",
+      "human_required": false,
+      "retryable": true
+    },
+    "INPUT_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "JSON_DEPTH_LIMIT": {
+      "category": "internal",
+      "human_required": true,
+      "retryable": false
+    },
+    "JSON_DUPLICATE_KEY": {
+      "category": "permanent",
+      "human_required": false,
+      "retryable": false
+    },
+    "JSON_INTEGER_LIMIT": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "JSON_INVALID": {
+      "category": "permanent",
+      "human_required": false,
+      "retryable": false
+    },
+    "JSON_NON_FINITE": {
+      "category": "permanent",
+      "human_required": false,
+      "retryable": false
+    },
+    "JSON_NUMBER_OUT_OF_RANGE": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "JSON_SERIALIZATION_FAILED": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "JSON_SIZE_LIMIT": {
+      "category": "internal",
+      "human_required": true,
+      "retryable": false
+    },
+    "JSON_VALUE_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "KNOWLEDGE_HASH_MISMATCH": {
+      "category": "conflict",
+      "human_required": true,
+      "retryable": false
+    },
+    "KNOWLEDGE_MISSING": {
+      "category": "knowledge_missing",
+      "human_required": false,
+      "retryable": false
+    },
+    "KNOWLEDGE_RECORDS_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "KNOWLEDGE_REQUIRED": {
+      "category": "knowledge_missing",
+      "human_required": false,
+      "retryable": false
+    },
+    "KNOWLEDGE_VERSION_INCOMPATIBLE": {
+      "category": "incompatible",
+      "human_required": true,
+      "retryable": false
+    },
+    "KNOWLEDGE_VERSION_MIXED": {
+      "category": "conflict",
+      "human_required": true,
+      "retryable": false
+    },
+    "LAYERS_EMPTY": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "LEASE_TOKEN_INVALID": {
+      "category": "transient",
+      "human_required": false,
+      "retryable": true
+    },
+    "LIMIT_EXCEEDED": {
+      "category": "budget_exhausted",
+      "human_required": false,
+      "retryable": false
+    },
+    "MAXIMUM": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "MAX_ITEMS": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "MAX_LENGTH": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "MEMORY_APPEND_USE_DIRECT": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "MEMORY_ENVELOPE_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "MEMORY_ID_CONFLICT": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "MEMORY_LOOKUP_REQUIRED": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "MEMORY_NOT_FOUND": {
+      "category": "permanent",
+      "human_required": false,
+      "retryable": false
+    },
+    "MENTION_ROLE_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "MESSAGE_ID_CONFLICT": {
+      "category": "conflict",
+      "human_required": true,
+      "retryable": false
+    },
+    "MESSAGE_NOT_FOUND": {
+      "category": "permanent",
+      "human_required": false,
+      "retryable": false
+    },
+    "MESSAGE_STATE_INVALID": {
+      "category": "conflict",
+      "human_required": true,
+      "retryable": false
+    },
+    "MINIMUM": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "MIN_ITEMS": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "MIN_LENGTH": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "MISSING_CONTEXT": {
+      "category": "invalid_input",
+      "correctable": true,
+      "human_required": false,
+      "retryable": false,
+      "waiting_required": false
+    },
+    "MODALITY_UNKNOWN": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "MODEL_NOT_SUPPORTED": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "MODEL_RUNTIME_UNAVAILABLE": {
+      "category": "transient",
+      "correctable": true,
+      "human_required": false,
+      "retryable": true,
+      "note": "epoch-law(zig) is catalogued but the zig runtime does not serve HTTP yet; the same request may succeed once the zig runtime is built"
+    },
+    "MODE_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "NONDEFAULT_RECORD_EXCLUDED": {
+      "category": "permanent",
+      "correctable": false,
+      "human_required": false,
+      "retryable": false,
+      "waiting_required": false
+    },
+    "NONDEFAULT_RECORD_EXPLICIT_REFERENCE_REQUIRED": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "NONDEFAULT_RECORD_VIEW_RESTRICTED": {
+      "category": "permanent",
+      "correctable": false,
+      "human_required": false,
+      "retryable": false,
+      "waiting_required": false
+    },
+    "NORMALIZATION_UNSUPPORTED": {
+      "category": "incompatible",
+      "human_required": true,
+      "retryable": false
+    },
+    "NUMBER_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "NUMBER_OUT_OF_RANGE": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "OBJECT_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "OBJECT_KEY_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "ONE_OF_MISMATCH": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "OPENAI_MESSAGE_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "OPERATION_UNKNOWN": {
+      "category": "incompatible",
+      "human_required": true,
+      "retryable": false
+    },
+    "OUT_OF_RANGE": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "PATH_POLICY_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "PIXEL_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "POINTER_INVALID": {
+      "category": "permanent",
+      "human_required": false,
+      "retryable": false
+    },
+    "POINTER_NOT_FOUND": {
+      "category": "permanent",
+      "human_required": false,
+      "retryable": false
+    },
+    "POINTER_TYPE_ERROR": {
+      "category": "permanent",
+      "human_required": false,
+      "retryable": false
+    },
+    "POLICY_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "POS_AMBIGUOUS": {
+      "category": "permanent",
+      "correctable": false,
+      "human_required": false,
+      "retryable": false,
+      "waiting_required": false
+    },
+    "POS_DATA_MISSING": {
+      "category": "knowledge_missing",
+      "correctable": false,
+      "human_required": false,
+      "retryable": false,
+      "waiting_required": false
+    },
+    "PROMPT_CONTEXT_LIMIT_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "PROMPT_CONTEXT_TOO_LARGE": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "PROMPT_NOT_FOUND": {
+      "category": "permanent",
+      "human_required": false,
+      "retryable": false
+    },
+    "PROMPT_TEMPLATE_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "PROMPT_VARIABLE_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "PROMPT_VARIABLE_MISSING": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "PROMPT_VARIABLE_TYPE_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "PROMPT_VARIABLE_UNDECLARED": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "QUERY_VIEW_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "QUEUE_CORRUPT": {
+      "category": "transient",
+      "human_required": true,
+      "retryable": true
+    },
+    "QUEUE_UNKNOWN": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "RATE_LIMITED": {
+      "category": "transient",
+      "human_required": false,
+      "retryable": true
+    },
+    "RECEIPT_ID_CONFLICT": {
+      "category": "conflict",
+      "human_required": true,
+      "retryable": false
+    },
+    "RECOMPUTE_BUDGET_EXCEEDED": {
+      "category": "budget_exhausted",
+      "human_required": false,
+      "retryable": false
+    },
+    "RECORD_CORRUPT": {
+      "category": "permanent",
+      "human_required": false,
+      "retryable": false
+    },
+    "RECORD_EXTENSIONS_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "RECORD_HASH_MISMATCH": {
+      "category": "conflict",
+      "human_required": true,
+      "retryable": false
+    },
+    "RECORD_ID_REQUIRED": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "RECORD_NOT_FOUND": {
+      "category": "permanent",
+      "human_required": false,
+      "retryable": false
+    },
+    "RECORD_OBJECT_REQUIRED": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "RECORD_STATUS_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "RECORD_UTF8_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "REPLAY_MISMATCH": {
+      "category": "internal",
+      "human_required": true,
+      "retryable": false
+    },
+    "REQUEST_EMPTY": {
+      "category": "permanent",
+      "human_required": false,
+      "retryable": false
+    },
+    "REQUEST_READ_FAILED": {
+      "category": "permanent",
+      "human_required": false,
+      "retryable": false
+    },
+    "REQUEST_UTF8_INVALID": {
+      "category": "permanent",
+      "human_required": false,
+      "retryable": false
+    },
+    "REQUIRED_MISSING": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "RULES_REQUIRED": {
+      "category": "knowledge_missing",
+      "human_required": false,
+      "retryable": false
+    },
+    "RULE_BOUNDARY_OUT_OF_BOUNDS": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "RULE_CANDIDATE_OUT_OF_BOUNDS": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "RULE_MATCH_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "RULE_SET_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "SAMPLE_RATE_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "SAMPLE_RATE_MISSING": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "SCHEMA_INVALID": {
+      "category": "internal",
+      "human_required": true,
+      "retryable": false
+    },
+    "SCHEMA_KEYWORD_UNSUPPORTED": {
+      "category": "internal",
+      "human_required": true,
+      "retryable": false
+    },
+    "SCHEMA_NAME_INVALID": {
+      "category": "internal",
+      "human_required": true,
+      "retryable": false
+    },
+    "SCHEMA_NOT_FOUND": {
+      "category": "internal",
+      "human_required": true,
+      "retryable": false
+    },
+    "SCHEMA_VALIDATION_FAILED": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "SCHEMA_VERSION_UNSUPPORTED": {
+      "category": "incompatible",
+      "human_required": true,
+      "retryable": false
+    },
+    "SECRET_FIELD_FORBIDDEN": {
+      "category": "human_input",
+      "human_required": true,
+      "retryable": false
+    },
+    "SEGMENTATION_GAP": {
+      "category": "internal",
+      "human_required": true,
+      "retryable": false
+    },
+    "SHAPE_INCOMPATIBLE": {
+      "category": "human_input",
+      "human_required": true,
+      "retryable": false
+    },
+    "SHIFT_BASE_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "SHIFT_LOSSLESS_VIOLATION": {
+      "category": "internal",
+      "human_required": true,
+      "retryable": false
+    },
+    "SHIFT_MODE_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "SHIFT_REMAINDER_LENGTH": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "SIDE_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "SIX_ELEMENT_COUNT_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "SIX_ELEMENT_MISSING": {
+      "category": "human_input",
+      "human_required": true,
+      "retryable": false
+    },
+    "SNAPSHOT_EXISTS": {
+      "category": "conflict",
+      "human_required": true,
+      "retryable": false
+    },
+    "SNAPSHOT_NOT_FOUND": {
+      "category": "permanent",
+      "human_required": false,
+      "retryable": false
+    },
+    "SOURCE_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "SPACETIME_OVERFLOW": {
+      "category": "budget_exhausted",
+      "human_required": false,
+      "retryable": false
+    },
+    "SPACETIME_SATURATED": {
+      "category": "permanent",
+      "correctable": false,
+      "human_required": false,
+      "retryable": false,
+      "waiting_required": false
+    },
+    "SPACETIME_UNDERFLOW": {
+      "category": "budget_exhausted",
+      "human_required": false,
+      "retryable": false
+    },
+    "SPAN_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "SPEC_REQUIRED": {
+      "category": "incompatible",
+      "human_required": true,
+      "retryable": false
+    },
+    "STATE_ROOT_REQUIRED": {
+      "category": "human_input",
+      "human_required": true,
+      "retryable": false
+    },
+    "STORAGE_CAPACITY_EXHAUSTED": {
+      "category": "budget_exhausted",
+      "human_required": true,
+      "retryable": false
+    },
+    "STORAGE_CATEGORY_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "STORAGE_IO_ERROR": {
+      "category": "transient",
+      "human_required": false,
+      "retryable": true
+    },
+    "STORAGE_READ_FAILED": {
+      "category": "transient",
+      "human_required": false,
+      "retryable": true
+    },
+    "STORAGE_ROOT_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "STORAGE_ROOT_REQUIRED": {
+      "category": "human_input",
+      "human_required": true,
+      "retryable": false
+    },
+    "STORAGE_VERSION_CONFLICT": {
+      "category": "conflict",
+      "human_required": false,
+      "retryable": false
+    },
+    "STORAGE_VERSION_PRECONDITION_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "STORAGE_VIEW_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "STRING_EMPTY": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "STRING_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "SUBMISSION_FACT_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "SUBMISSION_ID_CONFLICT": {
+      "category": "conflict",
+      "human_required": true,
+      "retryable": false
+    },
+    "SUBMISSION_NOT_FOUND": {
+      "category": "permanent",
+      "human_required": false,
+      "retryable": false
+    },
+    "SUPPLEMENT_LIMIT": {
+      "category": "budget_exhausted",
+      "human_required": false,
+      "retryable": false
+    },
+    "SYMBOL_SET_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "TARGET_AMBIGUOUS": {
+      "category": "human_input",
+      "human_required": true,
+      "retryable": false
+    },
+    "TARGET_ITEM_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "TARGET_NOT_FOUND": {
+      "category": "human_input",
+      "human_required": true,
+      "retryable": false
+    },
+    "TARGET_PATH_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "TASK_BUDGET_EXHAUSTED": {
+      "category": "budget_exhausted",
+      "human_required": false,
+      "retryable": false
+    },
+    "TASK_CANCELLED": {
+      "category": "permanent",
+      "human_required": false,
+      "retryable": false
+    },
+    "TASK_CORRECTION_BUDGET_EXCEEDED": {
+      "category": "budget_exhausted",
+      "human_required": false,
+      "retryable": false
+    },
+    "TASK_EFFECT_BUDGET_EXCEEDED": {
+      "category": "budget_exhausted",
+      "human_required": false,
+      "retryable": false
+    },
+    "TASK_EXECUTION_FAILED": {
+      "category": "internal",
+      "human_required": true,
+      "retryable": false
+    },
+    "TASK_ID_CONFLICT": {
+      "category": "conflict",
+      "human_required": true,
+      "retryable": false
+    },
+    "TASK_NOT_COMPLETED": {
+      "category": "transient",
+      "human_required": false,
+      "retryable": true
+    },
+    "TASK_NOT_FOUND": {
+      "category": "permanent",
+      "human_required": false,
+      "retryable": false
+    },
+    "TASK_STATE_TRANSITION_INVALID": {
+      "category": "conflict",
+      "human_required": true,
+      "retryable": false
+    },
+    "TASK_STEP_BUDGET_EXCEEDED": {
+      "category": "budget_exhausted",
+      "human_required": false,
+      "retryable": false
+    },
+    "TASK_TERMINAL": {
+      "category": "conflict",
+      "human_required": true,
+      "retryable": false
+    },
+    "TASK_TIMEOUT": {
+      "category": "budget_exhausted",
+      "human_required": false,
+      "retryable": false
+    },
+    "TEST_CASE_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "TEST_SUITE_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "TEXT_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "TOKEN_TEXT_MISMATCH": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "TRAJECTORY_CORRUPT": {
+      "category": "internal",
+      "human_required": true,
+      "retryable": false
+    },
+    "TRAJECTORY_HASH_MISMATCH": {
+      "category": "conflict",
+      "human_required": true,
+      "retryable": false
+    },
+    "TYPE_MISMATCH": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "UNIT_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "UNIT_MISMATCH": {
+      "category": "human_input",
+      "human_required": true,
+      "retryable": false
+    },
+    "UNKNOWN_MODE_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "UPDATES_EMPTY": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "UPDATES_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "VALIDATION_LIMIT_INVALID": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "VALUES_MISSING": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    },
+    "VALUE_TYPE_MISMATCH": {
+      "category": "invalid_input",
+      "human_required": false,
+      "retryable": false
+    }
+  },
+  "description": "Stable error classification for the P0 JSON validation and task/effect boundary. Category defaults are explicit per code; unknown codes never inherit retryability.",
+  "schema_version": "1.0.0",
+  "unknown_code_policy": {
+    "action": "human_review",
+    "category": "unknown",
+    "correctable": false,
+    "human_required": true,
+    "known": false,
+    "retryable": false,
+    "waiting_required": false
+  },
+  "catalog_sync_2026_12_06": {
+    "production_ast_scan": "python/superintelligence 中 StableError 常量首参、validation issue code 及错误后缀扫描未发现未登记生产错误码；test_validation_p0.ErrorCatalogTests 通过。",
+    "added_code": "COMMAND_KIND_MISMATCH 用于 tests/test_composition_60_acceptance.py 的测试内 MinimalHostSimulator，表示请求 kind 与 command 不一致；不是新增生产运行时校验声明。",
+    "intentional_unknown_negative_fixture": "E2E_FUTURE_UNKNOWN 是 test_e2e_task_final.py 用来验证未知码失败关闭的输入，故意不加入 codes。",
+    "historical_policy": "未知码仍由 unknown_code_policy 与 classify_error 的安全覆盖处理，不得为通过扫描而删除测试负例或把未知码标成可重试。",
+    "intentional_test_only_codes": {
+      "E2E_TEST": "test_e2e_storage_final.py 用于构造已知 StableError 并检查错误信封，不是 CLI/API 生产错误码，因此不加入 codes。",
+      "E2E_FUTURE_UNKNOWN": "test_e2e_task_final.py 用于验证未知码失败关闭的负例，故意不加入 codes。"
+    }
+  }
+}

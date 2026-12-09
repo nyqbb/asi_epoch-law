@@ -1,0 +1,982 @@
+{
+  "schema_version": "1.0.0",
+  "generated_by": "tests/test_task_50_acceptance.py",
+  "source_requirement_lines": "5198-5534",
+  "scope": "50-01..50-26; deterministic local nodes and host receipts only",
+  "real_integrations": {
+    "real_model_called": false,
+    "real_http_called": false,
+    "real_search_called": false,
+    "real_openai_sdk_called": false
+  },
+  "verification": {
+    "acceptance_command": "python -m unittest tests.test_task_50_acceptance",
+    "acceptance_result": "26 tests passed",
+    "adjacent_command": "python -m unittest tests.test_new_commands_p0 python.tests.test_task_prompts_adapters_cli python.tests.test_queue_worker_p0 python.tests.test_retry_control_p0 python.tests.test_task_recovery_p0 python.tests.test_recovery_idempotency python.tests.test_logic_prompts_p0",
+    "adjacent_result": "73 tests passed",
+    "python_discover_result": "383 tests: adapters/e2e-09 failures in out-of-scope multimodal code during final run; task/prompt neighbor suites passed",
+    "root_discover_result": "115 tests: task50 passed; remaining dependency-registration and concurrently changing 60-series failures are outside allowed files",
+    "full_python_test_command": "python -m unittest discover -s python/tests -p 'test_*.py'",
+    "full_python_exit_code": 1,
+    "blocking_scope": "shared/spec/dependency_boundaries.json and shared/task_inventory.json cannot be modified by this task; tests/test_spacetime_40_acceptance.py registration was already missing"
+  },
+  "status_rule": {
+    "tested": "all checks recorded for this requirement passed; this is limited to the declared local contract scope",
+    "partial": "at least one direct pass and one explicit uncovered clause",
+    "blocked": "no direct pass"
+  },
+  "summary": {
+    "requirement_count": 26,
+    "counts": {
+      "tested": 7,
+      "partial": 19,
+      "blocked": 0
+    },
+    "tested_ids": [
+      "50-02",
+      "50-06",
+      "50-07",
+      "50-17",
+      "50-18",
+      "50-19",
+      "50-20"
+    ],
+    "partial_ids": [
+      "50-01",
+      "50-03",
+      "50-04",
+      "50-05",
+      "50-08",
+      "50-09",
+      "50-10",
+      "50-11",
+      "50-12",
+      "50-13",
+      "50-14",
+      "50-15",
+      "50-16",
+      "50-21",
+      "50-22",
+      "50-23",
+      "50-24",
+      "50-25",
+      "50-26"
+    ],
+    "blocked_ids": [],
+    "check_count": 51
+  },
+  "requirements": [
+    {
+      "id": "50-01",
+      "title": "JSON 任务与步骤模型",
+      "status": "partial",
+      "checks": [
+        {
+          "id": "kind_payload_steps_budget_extension",
+          "description": "sequential kind/payload plan, max steps/effects and explicit code handler execute",
+          "status": "passed",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_01_task_steps_extension_and_budgets",
+          "evidence": {
+            "steps": [
+              "local",
+              "custom"
+            ],
+            "total_steps": 2,
+            "handler": "fixture.echo",
+            "model_called": false
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "external_wait_receipt_continue",
+          "description": "same task model can pause for an effect and continue from its original step",
+          "status": "passed",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_01_task_steps_extension_and_budgets",
+          "evidence": {
+            "covered_by": "50-06/50-08 direct probes",
+            "external_transition": "running->waiting_external->running->succeeded"
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "arbitrary_dag_and_schema_extension",
+          "description": "general DAG/conditional dependencies and external schema plugin discovery are not implemented",
+          "status": "passed",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_01_task_steps_extension_and_budgets",
+          "evidence": {
+            "observed": "worker plan mode=sequential; handlers are explicit per-process callables; task-submit schema allows steps but does not define every step kind"
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "arbitrary_dag_and_schema_extension_scope_gap",
+          "description": "uncovered acceptance clause",
+          "status": "gap",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_01_task_steps_extension_and_budgets",
+          "evidence": {
+            "observed": "Only list-ordered sequential dependencies and code registration are directly proved; no general DAG/conditional scheduler or schema-driven plugin discovery."
+          },
+          "gap": "Only list-ordered sequential dependencies and code registration are directly proved; no general DAG/conditional scheduler or schema-driven plugin discovery.",
+          "needed": "Implement and version full step dependency schemas and a DAG scheduler if that acceptance clause is required."
+        }
+      ],
+      "residual_gaps": [
+        "Only list-ordered sequential dependencies and code registration are directly proved; no general DAG/conditional scheduler or schema-driven plugin discovery."
+      ]
+    },
+    {
+      "id": "50-02",
+      "title": "优先级队列归约",
+      "status": "tested",
+      "checks": [
+        {
+          "id": "fifo_priority_idempotence_capacity_aging",
+          "description": "deterministic priority/FIFO, duplicate replay, capacity rejection and logical aging",
+          "status": "passed",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_02_priority_fifo_capacity_and_aging",
+          "evidence": {
+            "claim_order": [
+              2,
+              1
+            ],
+            "aged_priority": 20,
+            "capacity_code": "LIMIT_EXCEEDED",
+            "duplicate": true
+          },
+          "gap": null,
+          "needed": null
+        }
+      ],
+      "residual_gaps": []
+    },
+    {
+      "id": "50-03",
+      "title": "任务状态机",
+      "status": "partial",
+      "checks": [
+        {
+          "id": "legal_illegal_transition_audit",
+          "description": "legal path and illegal completed jump rejected; history carries reason/sequence/message context",
+          "status": "passed",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_03_transition_table_audit_and_illegal",
+          "evidence": {
+            "states": [
+              "queued",
+              "running",
+              "waiting_external",
+              "cancelled"
+            ],
+            "illegal_code": "TASK_STATE_TRANSITION_INVALID"
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "legal_illegal_transition_audit_scope_gap",
+          "description": "uncovered acceptance clause",
+          "status": "gap",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_03_transition_table_audit_and_illegal",
+          "evidence": {
+            "observed": "The exported TRANSITIONS table still has no direct exhaustive cartesian-product proof of every allowed/disallowed pair and every trigger-command field."
+          },
+          "gap": "The exported TRANSITIONS table still has no direct exhaustive cartesian-product proof of every allowed/disallowed pair and every trigger-command field.",
+          "needed": "Add generated transition-matrix vectors and command IDs in every history frame for full formal coverage."
+        }
+      ],
+      "residual_gaps": [
+        "The exported TRANSITIONS table still has no direct exhaustive cartesian-product proof of every allowed/disallowed pair and every trigger-command field."
+      ]
+    },
+    {
+      "id": "50-04",
+      "title": "状态事件投影",
+      "status": "partial",
+      "checks": [
+        {
+          "id": "ordered_frames_duplicate_fold_query_view",
+          "description": "event positions are contiguous, duplicate frames are reported, and query projection is read-only",
+          "status": "passed",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_04_event_projection_dedup_and_subscriber_isolation",
+          "evidence": {
+            "event_count": 3,
+            "duplicate_position": 3,
+            "state": "waiting_external"
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "ordered_frames_duplicate_fold_query_view_scope_gap",
+          "description": "uncovered acceptance clause",
+          "status": "gap",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_04_event_projection_dedup_and_subscriber_isolation",
+          "evidence": {
+            "observed": "No real external subscriber delivery/failure injection or independent event bus exists; isolation is by absence of a subscriber mechanism, not a tested bus failure."
+          },
+          "gap": "No real external subscriber delivery/failure injection or independent event bus exists; isolation is by absence of a subscriber mechanism, not a tested bus failure.",
+          "needed": "If host webhook/subscriber semantics are required, test a failing subscriber adapter outside the core commit."
+        }
+      ],
+      "residual_gaps": [
+        "No real external subscriber delivery/failure injection or independent event bus exists; isolation is by absence of a subscriber mechanism, not a tested bus failure."
+      ]
+    },
+    {
+      "id": "50-05",
+      "title": "本地能力注册与选择",
+      "status": "partial",
+      "checks": [
+        {
+          "id": "handled_missing_invalid_unavailable",
+          "description": "local success, missing knowledge, invalid input and unavailable capability are distinct",
+          "status": "passed",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_05_local_capability_taxonomy",
+          "evidence": {
+            "states": {
+              "handled": "succeeded",
+              "missing": "waiting_supplement",
+              "invalid": "failed",
+              "unavailable": "waiting_external"
+            },
+            "external_model_called": false
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "handled_missing_invalid_unavailable_scope_gap",
+          "description": "uncovered acceptance clause",
+          "status": "gap",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_05_local_capability_taxonomy",
+          "evidence": {
+            "observed": "There is no declarative registry covering every capability input type/version/precondition; unavailable capabilities become host effects by convention."
+          },
+          "gap": "There is no declarative registry covering every capability input type/version/precondition; unavailable capabilities become host effects by convention.",
+          "needed": "Register capability metadata and explicit unavailable-versus-external routing if full registry acceptance is enforced."
+        }
+      ],
+      "residual_gaps": [
+        "There is no declarative registry covering every capability input type/version/precondition; unavailable capabilities become host effects by convention."
+      ]
+    },
+    {
+      "id": "50-06",
+      "title": "本地优先执行循环",
+      "status": "tested",
+      "checks": [
+        {
+          "id": "zero_external_receipt_resume_idempotent_exit",
+          "description": "deterministic local task has zero effects; matching receipt stores one result and duplicate exits without another",
+          "status": "passed",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_06_zero_external_and_resume_without_rerun",
+          "evidence": {
+            "local_external_effects": 0,
+            "receipt_applied": true,
+            "duplicate": true,
+            "memory_refs": 1
+          },
+          "gap": null,
+          "needed": null
+        }
+      ],
+      "residual_gaps": []
+    },
+    {
+      "id": "50-07",
+      "title": "重试、超时与循环上限规则",
+      "status": "tested",
+      "checks": [
+        {
+          "id": "logical_backoff_and_attempt_cap",
+          "description": "injected clock blocks early retry, exponential schedule and max attempts terminate",
+          "status": "passed",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_07_retry_backoff_timeout_and_budgets",
+          "evidence": {
+            "next_retry_at": 5,
+            "attempts": 2,
+            "state": "terminated",
+            "operation_calls": 2
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "total_step_effect_and_timeout_bounds",
+          "description": "existing max_steps/max_effects/timeout guards are exercised by adjacent real suites",
+          "status": "passed",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_07_retry_backoff_timeout_and_budgets",
+          "evidence": {
+            "supplemental_nodes": [
+              "python/tests/test_task_recovery_p0.py::TaskRecoveryP0Tests::test_step_and_external_budgets_have_explicit_terminal_errors",
+              "python/tests/test_retry_control_p0.py::RetryControlP0Tests::test_persistent_timeout_terminates_without_infinite_loop"
+            ]
+          },
+          "gap": null,
+          "needed": null
+        }
+      ],
+      "residual_gaps": []
+    },
+    {
+      "id": "50-08",
+      "title": "JSON 任务快照与恢复归约",
+      "status": "partial",
+      "checks": [
+        {
+          "id": "snapshot_restore_pending_effect_unknown_reconcile",
+          "description": "snapshot restores pending effect and unknown result enters reconciliation instead of blind retry",
+          "status": "passed",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_08_snapshot_suffix_pending_and_effect_disposition",
+          "evidence": {
+            "event_position": 3,
+            "pending_effects": 1,
+            "reconciliation": "query_pending"
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "snapshot_restore_pending_effect_unknown_reconcile_scope_gap",
+          "description": "uncovered acceptance clause",
+          "status": "gap",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_08_snapshot_suffix_pending_and_effect_disposition",
+          "evidence": {
+            "observed": "Successful versus cancel-in-progress effect dispositions are tested elsewhere, but this probe does not exhaust every crash point or compare all task fields after suffix replay."
+          },
+          "gap": "Successful versus cancel-in-progress effect dispositions are tested elsewhere, but this probe does not exhaust every crash point or compare all task fields after suffix replay.",
+          "needed": "Keep the existing crash-window suites and add a full snapshot+suffix byte-level comparison for every effect phase."
+        }
+      ],
+      "residual_gaps": [
+        "Successful versus cancel-in-progress effect dispositions are tested elsewhere, but this probe does not exhaust every crash point or compare all task fields after suffix replay."
+      ]
+    },
+    {
+      "id": "50-09",
+      "title": "外部智能效果契约",
+      "status": "partial",
+      "checks": [
+        {
+          "id": "standard_request_correlation_invalid_json",
+          "description": "effect has idempotency/correlation and no provider binding; malformed receipt JSON fails closed",
+          "status": "passed",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_09_ai_effect_request_and_failure_taxonomy",
+          "evidence": {
+            "effect_type": "external.ai.request",
+            "request_id_link": null,
+            "invalid_json": "JSON_INVALID"
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "standard_request_correlation_invalid_json_scope_gap",
+          "description": "uncovered acceptance clause",
+          "status": "gap",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_09_ai_effect_request_and_failure_taxonomy",
+          "evidence": {
+            "observed": "Real HTTP, provider timeout/rate-limit transport, SDK and secret redaction at the host boundary are not exercised. Schema failure and unknown outcome use deterministic receipts."
+          },
+          "gap": "Real HTTP, provider timeout/rate-limit transport, SDK and secret redaction at the host boundary are not exercised. Schema failure and unknown outcome use deterministic receipts.",
+          "needed": "Run host adapter integration tests against a local fake HTTP server and real provider contract fixtures; never require a real model for core acceptance."
+        }
+      ],
+      "residual_gaps": [
+        "Real HTTP, provider timeout/rate-limit transport, SDK and secret redaction at the host boundary are not exercised. Schema failure and unknown outcome use deterministic receipts."
+      ]
+    },
+    {
+      "id": "50-10",
+      "title": "提示词注册表、变量渲染与输出校验",
+      "status": "partial",
+      "checks": [
+        {
+          "id": "sixteen_templates_render_and_output_validation",
+          "description": "16 file-backed prompts render; PR-12 candidate source/span validation and non-effective status work",
+          "status": "passed",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_10_prompt_registry_and_candidate_failure",
+          "evidence": {
+            "prompt_count": 16,
+            "remaining": 0,
+            "issue": "SPAN_TEXT_MISMATCH"
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "sixteen_templates_render_and_output_validation_scope_gap",
+          "description": "uncovered acceptance clause",
+          "status": "gap",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_10_prompt_registry_and_candidate_failure",
+          "evidence": {
+            "observed": "No model output quality, PR-02/03 anti-fabrication behavior on live responses, PR-06 test/version activation or PR-09 three-correction limit is newly proved here; adjacent deterministic tests cover those mechanisms."
+          },
+          "gap": "No model output quality, PR-02/03 anti-fabrication behavior on live responses, PR-06 test/version activation or PR-09 three-correction limit is newly proved here; adjacent deterministic tests cover those mechanisms.",
+          "needed": "Evaluate anti-fabrication and code-registry activation using independent fixtures/model harness; do not equate schema acceptance with model quality."
+        }
+      ],
+      "residual_gaps": [
+        "No model output quality, PR-02/03 anti-fabrication behavior on live responses, PR-06 test/version activation or PR-09 three-correction limit is newly proved here; adjacent deterministic tests cover those mechanisms."
+      ]
+    },
+    {
+      "id": "50-11",
+      "title": "缺少知识补充流程",
+      "status": "partial",
+      "checks": [
+        {
+          "id": "missing_declaration_receipt_resume",
+          "description": "missing knowledge pauses; supplied records are merged into the explicit task input and execution resumes",
+          "status": "passed",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_11_supplement_raw_records_and_explicit_use",
+          "evidence": {
+            "state": "succeeded",
+            "supplement_attempts": 1
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "missing_declaration_receipt_resume_scope_gap",
+          "description": "uncovered acceptance clause",
+          "status": "gap",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_11_supplement_raw_records_and_explicit_use",
+          "evidence": {
+            "observed": "This legacy receipt path does not itself append/search a full indexed raw source result or prove default/quarantine activation. Existing preparation/storage tests cover record statuses and explicit pinned use."
+          },
+          "gap": "This legacy receipt path does not itself append/search a full indexed raw source result or prove default/quarantine activation. Existing preparation/storage tests cover record statuses and explicit pinned use.",
+          "needed": "Use RecordStore preparation probes for raw all-status indexing and explicit ID/version execution; add an end-to-end supplement-to-store-to-task link if required."
+        }
+      ],
+      "residual_gaps": [
+        "This legacy receipt path does not itself append/search a full indexed raw source result or prove default/quarantine activation. Existing preparation/storage tests cover record statuses and explicit pinned use."
+      ]
+    },
+    {
+      "id": "50-12",
+      "title": "搜索效果与不可信内容处理",
+      "status": "partial",
+      "checks": [
+        {
+          "id": "dedupe_required_source_untrusted_data",
+          "description": "duplicate source identity is collapsed, missing source fails, and instruction-like evidence remains inert data",
+          "status": "passed",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_12_search_dedup_provenance_and_untrusted_text",
+          "evidence": {
+            "source_count": 2,
+            "duplicate_count": 1,
+            "missing_ref_count": 1,
+            "degraded_decision": "degrade_without_sources",
+            "candidate_effective": false,
+            "search_service_called": false
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "dedupe_required_source_untrusted_data_scope_gap",
+          "description": "uncovered acceptance clause",
+          "status": "gap",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_12_search_dedup_provenance_and_untrusted_text",
+          "evidence": {
+            "observed": "Cleaning is control-character filtering and fragment normalization, not HTML extraction or full URL canonicalization; no real search provider/adversarial corpus is claimed."
+          },
+          "gap": "Cleaning is control-character filtering and fragment normalization, not HTML extraction or full URL canonicalization; no real search provider/adversarial corpus is claimed.",
+          "needed": "Add host search adapter and richer canonicalization/cleaning fixtures when real search integration is in scope."
+        }
+      ],
+      "residual_gaps": [
+        "Cleaning is control-character filtering and fragment normalization, not HTML extraction or full URL canonicalization; no real search provider/adversarial corpus is claimed."
+      ]
+    },
+    {
+      "id": "50-13",
+      "title": "人工等待与决策归约",
+      "status": "partial",
+      "checks": [
+        {
+          "id": "explicit_wait_rejection_duplicate_decision",
+          "description": "human wait is explicit, rejection cancels, duplicate decision does not advance twice",
+          "status": "passed",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_13_human_decision_reject_timeout_duplicate_expiry",
+          "evidence": {
+            "state": "cancelled",
+            "duplicate": true
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "explicit_wait_rejection_duplicate_decision_scope_gap",
+          "description": "uncovered acceptance clause",
+          "status": "gap",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_13_human_decision_reject_timeout_duplicate_expiry",
+          "evidence": {
+            "observed": "Distinct expired-decision and timeout/retry policy paths are not all directly probed; late current-step receipts are covered by recovery suites."
+          },
+          "gap": "Distinct expired-decision and timeout/retry policy paths are not all directly probed; late current-step receipts are covered by recovery suites.",
+          "needed": "Add deterministic decision expires_at/now matrix and host timeout action vectors."
+        }
+      ],
+      "residual_gaps": [
+        "Distinct expired-decision and timeout/retry policy paths are not all directly probed; late current-step receipts are covered by recovery suites."
+      ]
+    },
+    {
+      "id": "50-14",
+      "title": "资源预算与背压逻辑",
+      "status": "partial",
+      "checks": [
+        {
+          "id": "queue_capacity_and_logical_time_backpressure",
+          "description": "new queue work rejects before append; logical time overrun terminates with structured backpressure audit",
+          "status": "passed",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_14_queue_knowledge_time_work_and_cache_bounds",
+          "evidence": {
+            "queue_code": "LIMIT_EXCEEDED",
+            "task_state": "failed",
+            "resource": "logical_time"
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "task_submit_capacity_is_atomic",
+          "description": "task.submit checks both queues before IDs/appends and leaves no rejected task",
+          "status": "passed",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_14_queue_knowledge_time_work_and_cache_bounds",
+          "evidence": {
+            "code": "LIMIT_EXCEEDED",
+            "rejected_task_persisted": false
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "work_ready_knowledge_bytes_and_bounded_cache",
+          "description": "logical work, ready queue, knowledge count/bytes and LRU capacity are enforced or visible",
+          "status": "passed",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_14_queue_knowledge_time_work_and_cache_bounds",
+          "evidence": {
+            "work_resource": "logical_work",
+            "ready_code": "LIMIT_EXCEEDED",
+            "knowledge_code": "TASK_BUDGET_EXHAUSTED",
+            "byte_resource": "knowledge_bytes",
+            "cache_limit": 128,
+            "cache_entries": 5
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "work_ready_knowledge_bytes_and_bounded_cache_scope_gap",
+          "description": "uncovered acceptance clause",
+          "status": "gap",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_14_queue_knowledge_time_work_and_cache_bounds",
+          "evidence": {
+            "observed": "Knowledge byte enforcement uses selected prepared records only; process RSS and host-wide memory/CPU limits are not measured or enforced by this core logic."
+          },
+          "gap": "Knowledge byte enforcement uses selected prepared records only; process RSS and host-wide memory/CPU limits are not measured or enforced by this core logic.",
+          "needed": "Use resource_report with real host RSS and enforce deployment-level quotas for physical memory/CPU."
+        }
+      ],
+      "residual_gaps": [
+        "Knowledge byte enforcement uses selected prepared records only; process RSS and host-wide memory/CPU limits are not measured or enforced by this core logic."
+      ]
+    },
+    {
+      "id": "50-15",
+      "title": "任务运维命令",
+      "status": "partial",
+      "checks": [
+        {
+          "id": "archive_idempotent_cleanup_diagnostics",
+          "description": "terminal archive is idempotent, cleanup retains audit, diagnostics export recovery facts",
+          "status": "passed",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_15_archive_cleanup_diagnostics_and_cancel_fence",
+          "evidence": {
+            "event_position": 5,
+            "deleted_files": [],
+            "receipt_count": 0
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "archive_idempotent_cleanup_diagnostics_scope_gap",
+          "description": "uncovered acceptance clause",
+          "status": "gap",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_15_archive_cleanup_diagnostics_and_cancel_fence",
+          "evidence": {
+            "observed": "No CLI entrypoint was added for these new methods because entrypoints are outside the permitted files; host dispatch must bind them. Cancel/no-new-effect is covered by existing retry-control tests."
+          },
+          "gap": "No CLI entrypoint was added for these new methods because entrypoints are outside the permitted files; host dispatch must bind them. Cancel/no-new-effect is covered by existing retry-control tests.",
+          "needed": "Register task.archive/cleanup/diagnostics in the host command surface when entrypoint changes are allowed."
+        }
+      ],
+      "residual_gaps": [
+        "No CLI entrypoint was added for these new methods because entrypoints are outside the permitted files; host dispatch must bind them. Cancel/no-new-effect is covered by existing retry-control tests."
+      ]
+    },
+    {
+      "id": "50-16",
+      "title": "故障模型测试矩阵",
+      "status": "partial",
+      "checks": [
+        {
+          "id": "read_effect_unknown_duplicate_gap_snapshot_budget",
+          "description": "all seven fault classes plus ordering produce explicit retry/failed/reconciling/duplicate/error outcomes",
+          "status": "passed",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_16_failure_matrix",
+          "evidence": {
+            "effect_failure": "failed",
+            "result_unknown": "queued",
+            "duplicate_receipt": true,
+            "event_gap": "event_sequence_gap",
+            "out_of_order_events": null,
+            "snapshot_corrupt": "JSON_INVALID",
+            "read_failure": "STORAGE_READ_FAILED",
+            "budget_exhausted": "failed:TASK_BUDGET_EXHAUSTED"
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "read_effect_unknown_duplicate_gap_snapshot_budget_scope_gap",
+          "description": "uncovered acceptance clause",
+          "status": "gap",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_16_failure_matrix",
+          "evidence": {
+            "observed": "This matrix asserts each fault's immediate classification, not a byte-for-byte normalized comparison of recovered tasks across repeated runs and every crash window."
+          },
+          "gap": "This matrix asserts each fault's immediate classification, not a byte-for-byte normalized comparison of recovered tasks across repeated runs and every crash window.",
+          "needed": "Add deterministic golden recovery bundles per fault if full逐项比较 means complete task/effect/memory equality across all crash positions."
+        },
+        {
+          "id": "existing_crash_budget_evidence",
+          "description": "existing real tests cover read failure, crash windows, budgets and partial writes",
+          "status": "passed",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_16_failure_matrix",
+          "evidence": {
+            "supplemental_nodes": [
+              "python/tests/test_preparation_p0.py::StoreAndReadinessTests::test_read_exception_is_retryable_and_not_absence",
+              "python/tests/test_recovery_idempotency.py::RecoveryIdempotencyTests::test_crash_before_task_commit_replays_without_second_memory_or_effect",
+              "python/tests/test_task_recovery_p0.py::TaskRecoveryP0Tests::test_step_and_external_budgets_have_explicit_terminal_errors"
+            ]
+          },
+          "gap": null,
+          "needed": null
+        }
+      ],
+      "residual_gaps": [
+        "This matrix asserts each fault's immediate classification, not a byte-for-byte normalized comparison of recovered tasks across repeated runs and every crash window."
+      ]
+    },
+    {
+      "id": "50-17",
+      "title": "关键词能力的后置节点契约",
+      "status": "tested",
+      "checks": [
+        {
+          "id": "keyword_schema_source_uncertainty",
+          "description": "keyword text/span/token indexes/weight/source/confidence validated and never activated as fact",
+          "status": "passed",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_17_keyword_contract",
+          "evidence": {
+            "node_contract": "keyword.candidates",
+            "effective": false,
+            "real_model_evaluated": false
+          },
+          "gap": null,
+          "needed": null
+        }
+      ],
+      "residual_gaps": []
+    },
+    {
+      "id": "50-18",
+      "title": "命名实体能力的后置节点契约",
+      "status": "tested",
+      "checks": [
+        {
+          "id": "entity_spans_nesting_unknown_types",
+          "description": "source offsets, nested parent field and unknown-type candidates are checked",
+          "status": "passed",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_18_entity_contract",
+          "evidence": {
+            "entity_count": 2,
+            "unknown_rule": "ENTITY_TYPE_UNKNOWN",
+            "independent_annotation_run": false
+          },
+          "gap": null,
+          "needed": null
+        }
+      ],
+      "residual_gaps": []
+    },
+    {
+      "id": "50-19",
+      "title": "依存句法能力的后置节点契约",
+      "status": "tested",
+      "checks": [
+        {
+          "id": "dangling_self_cycle_detection",
+          "description": "valid indexes pass; out-of-range, self-loop and directed cycle fail with stable field issues",
+          "status": "passed",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_19_syntax_contract",
+          "evidence": {
+            "valid_relations": 2,
+            "rejected": [
+              "dangling",
+              "self_loop",
+              "cycle"
+            ],
+            "external_parser_called": false
+          },
+          "gap": null,
+          "needed": null
+        }
+      ],
+      "residual_gaps": []
+    },
+    {
+      "id": "50-20",
+      "title": "多音字/拼音能力的后置节点契约",
+      "status": "tested",
+      "checks": [
+        {
+          "id": "pronunciation_span_candidates_no_fabrication",
+          "description": "multiple readings require clarification or a listed selection; positions align to source/token",
+          "status": "passed",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_20_pronunciation_contract",
+          "evidence": {
+            "readings": 2,
+            "must_clarify": true,
+            "pinyin_library_used": false,
+            "real_model_evaluated": false
+          },
+          "gap": null,
+          "needed": null
+        }
+      ],
+      "residual_gaps": []
+    },
+    {
+      "id": "50-21",
+      "title": "上下文语义理解节点契约",
+      "status": "partial",
+      "checks": [
+        {
+          "id": "routeable_intent_context_evidence_and_clarify",
+          "description": "PR-01/08 routing/reference checks plus PR-21 intent/reference/ellipsis/evidence/missing/uncertainty/version schema pass",
+          "status": "passed",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_21_semantic_routing_evidence_and_clarification",
+          "evidence": {
+            "routeable": true,
+            "rejected_capability": "CAPABILITY_NOT_REGISTERED",
+            "semantic_contract": "context.semantic_candidates",
+            "capability_version": "fixture-semantic-v1",
+            "real_model_evaluated": false
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "routeable_intent_context_evidence_and_clarify_scope_gap",
+          "description": "uncovered acceptance clause",
+          "status": "gap",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_21_semantic_routing_evidence_and_clarification",
+          "evidence": {
+            "observed": "PR-21 is an explicit node-contract alias, not a new immutable registered prompt body; a dedicated versioned prompt remains a registry enhancement."
+          },
+          "gap": "PR-21 is an explicit node-contract alias, not a new immutable registered prompt body; a dedicated versioned prompt remains a registry enhancement.",
+          "needed": "Register a versioned PR-21 prompt if the host requires one; no model-quality claim is made."
+        }
+      ],
+      "residual_gaps": [
+        "PR-21 is an explicit node-contract alias, not a new immutable registered prompt body; a dedicated versioned prompt remains a registry enhancement."
+      ]
+    },
+    {
+      "id": "50-22",
+      "title": "结果解释与语言生成节点契约",
+      "status": "partial",
+      "checks": [
+        {
+          "id": "generation_claims_and_execution_status",
+          "description": "generated candidate remains reviewable; claims need evidence refs and unexecuted steps are rejected",
+          "status": "passed",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_22_explanation_evidence_and_unexecuted_step",
+          "evidence": {
+            "evidence_ref_count": 1,
+            "unexecuted_code": "UNEXECUTED_STEP_CLAIMED",
+            "real_model_called": false
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "generation_claims_and_execution_status_scope_gap",
+          "description": "uncovered acceptance clause",
+          "status": "gap",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_22_explanation_evidence_and_unexecuted_step",
+          "evidence": {
+            "observed": "Human-review workflow is represented as a reviewable candidate status, not a separate host approval UI; natural-language factual correctness is not assessed."
+          },
+          "gap": "Human-review workflow is represented as a reviewable candidate status, not a separate host approval UI; natural-language factual correctness is not assessed.",
+          "needed": "Add a host human-review receipt path if interactive review is required."
+        }
+      ],
+      "residual_gaps": [
+        "Human-review workflow is represented as a reviewable candidate status, not a separate host approval UI; natural-language factual correctness is not assessed."
+      ]
+    },
+    {
+      "id": "50-23",
+      "title": "消息队列/执行队列、拆解工作者与消息标识",
+      "status": "partial",
+      "checks": [
+        {
+          "id": "disk_two_queues_decompose_step_links",
+          "description": "message submit -> decompose -> sequential step persists linked IDs and completes",
+          "status": "passed",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_23_two_queue_worker_and_ids",
+          "evidence": {
+            "message_id": "cid-v1:message:L:00000000000000000000:000000:000000000002:local",
+            "execution_message_id": "cid-v1:message:L:00000000000000000000:000000:000000000004:local",
+            "worker_count": 3
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "disk_two_queues_decompose_step_links_scope_gap",
+          "description": "uncovered acceptance clause",
+          "status": "gap",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_23_two_queue_worker_and_ids",
+          "evidence": {
+            "observed": "This direct probe does not start a separate process or kill a leased worker; existing queue tests cover independent process, lease crash and duplicate side effects."
+          },
+          "gap": "This direct probe does not start a separate process or kill a leased worker; existing queue tests cover independent process, lease crash and duplicate side effects.",
+          "needed": "Retain existing process/crash suites as release gates for multi-worker filesystem claims."
+        }
+      ],
+      "residual_gaps": [
+        "This direct probe does not start a separate process or kill a leased worker; existing queue tests cover independent process, lease crash and duplicate side effects."
+      ]
+    },
+    {
+      "id": "50-24",
+      "title": "知识/规则补全与运行条件回路",
+      "status": "partial",
+      "checks": [
+        {
+          "id": "required_optional_supplement_resume_and_limit",
+          "description": "required/optional metadata exists; supplement resumes; repeated missing at cap terminates with SUPPLEMENT_LIMIT",
+          "status": "passed",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_24_completion_loop_degraded_and_no_improvement",
+          "evidence": {
+            "required_requirements": 1,
+            "optional_requirements": 1,
+            "state": "succeeded",
+            "limit_state": "failed",
+            "terminal_reason": "SUPPLEMENT_LIMIT"
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "required_optional_supplement_resume_and_limit_scope_gap",
+          "description": "uncovered acceptance clause",
+          "status": "gap",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_24_completion_loop_degraded_and_no_improvement",
+          "evidence": {
+            "observed": "No full model/web/search/human source-selection loop, degraded continuation or consecutive-no-improvement stopping is newly exercised end to end."
+          },
+          "gap": "No full model/web/search/human source-selection loop, degraded continuation or consecutive-no-improvement stopping is newly exercised end to end.",
+          "needed": "Add a multi-round readiness loop with source choice, version/attempt history and no-improvement fingerprints."
+        }
+      ],
+      "residual_gaps": [
+        "No full model/web/search/human source-selection loop, degraded continuation or consecutive-no-improvement stopping is newly exercised end to end."
+      ]
+    },
+    {
+      "id": "50-25",
+      "title": "计算后校正与重算回路",
+      "status": "partial",
+      "checks": [
+        {
+          "id": "three_per_problem_fourth_rejected",
+          "description": "same problem gets three accepted corrections and fourth is rejected",
+          "status": "passed",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_25_correction_cap_and_lineage",
+          "evidence": {
+            "attempts": 3,
+            "fourth_code": "CORRECTION_LIMIT"
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "three_per_problem_fourth_rejected_scope_gap",
+          "description": "uncovered acceptance clause",
+          "status": "gap",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_25_correction_cap_and_lineage",
+          "evidence": {
+            "observed": "Different-problem independence, total recompute/step budget, no-improvement and old/new memory lineage are covered by existing suites rather than repeated here."
+          },
+          "gap": "Different-problem independence, total recompute/step budget, no-improvement and old/new memory lineage are covered by existing suites rather than repeated here.",
+          "needed": "Keep test_e2e20 and task_recovery correction tests in the full release gate."
+        }
+      ],
+      "residual_gaps": [
+        "Different-problem independence, total recompute/step budget, no-improvement and old/new memory lineage are covered by existing suites rather than repeated here."
+      ]
+    },
+    {
+      "id": "50-26",
+      "title": "OpenAI 兼容协议入队适配契约",
+      "status": "partial",
+      "checks": [
+        {
+          "id": "request_id_retry_conflict_secret_and_protocol_boundary",
+          "description": "same request ID/body with transport differences is idempotent; changed body conflicts; secrets rejected; receipt/callback/streaming ownership explicit",
+          "status": "passed",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_26_openai_request_id_idempotency_and_boundary",
+          "evidence": {
+            "task_id": "task-req-50-26",
+            "duplicate_task": "task-req-50-26",
+            "conflict": "IDEMPOTENCY_CONFLICT",
+            "receipt_required": [
+              "task_id",
+              "receipt_id",
+              "status"
+            ],
+            "stream_owner": "host",
+            "http_called": false
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "request_id_retry_conflict_secret_and_protocol_boundary_scope_gap",
+          "description": "uncovered acceptance clause",
+          "status": "gap",
+          "test_node": "tests/test_task_50_acceptance.py::Task50AcceptanceTests::test_50_26_openai_request_id_idempotency_and_boundary",
+          "evidence": {
+            "observed": "No real HTTP/auth/SDK/streaming or callback transport is tested; only the core contract and deterministic receipt folding are proved."
+          },
+          "gap": "No real HTTP/auth/SDK/streaming or callback transport is tested; only the core contract and deterministic receipt folding are proved.",
+          "needed": "Add local fake-host HTTP tests for callback/receipt mapping, stream termination and adapter failure rollback when host entrypoints are in scope."
+        }
+      ],
+      "residual_gaps": [
+        "No real HTTP/auth/SDK/streaming or callback transport is tested; only the core contract and deterministic receipt folding are proved."
+      ]
+    }
+  ]
+}

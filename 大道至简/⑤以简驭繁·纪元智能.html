@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>《以简驭繁·纪元智能》</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+
+<!-- 引入普通楷体，去掉过长的拼音字体以防加载失败导致排版错乱 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@callmebill/lxgw-wenkai-web@latest/style.css" />
+
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] },
+  svg: { fontCache: 'local' },
+  startup: { typeset: false }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  :root{
+    --ink:#2b1d14; --muted:#6b5040; --line:#d8b99a;
+    --bg-soft:#fdf3e7; --accent:#c96a1b; --accent-deep:#7b3f1d;
+    --choco:#5a3520; --choco-light:#8a5a3c;
+    --wrap-bg:#fffaf3; --page-bg:#f6e9d8; --table-head:#f2dcc2;
+    --def-bg:#fbebd6; --thm-bg:#f3ede0;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%; scroll-behavior:smooth}
+  body{
+    margin:0;
+    padding:clamp(.8em,3vw,3em) clamp(.6em,3vw,1.5em) clamp(2em,6vw,5em);
+    background:var(--page-bg); color:var(--ink);
+    font-family: "LXGW WenKai", "KaiTi", "STKaiti", "Kaiti SC", serif;
+    line-height:2.2; font-size:clamp(15px,1.05vw + 11px,18px);
+    overflow-wrap:break-word; word-break:break-word;
+  }
+
+  .loader-overlay {
+    position: fixed; inset: 0; background: var(--page-bg); z-index: 9999;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    transition: opacity 0.6s ease, visibility 0.6s ease;
+  }
+  .loader-overlay.hidden { opacity: 0; visibility: hidden; }
+  .spinner {
+    width: 50px; height: 50px; border: 4px solid rgba(201, 106, 27, 0.2);
+    border-top: 4px solid var(--accent); border-radius: 50%;
+    animation: spin 1s linear infinite; margin-bottom: 20px;
+  }
+  .loader-text { color: var(--choco); font-size: 1.1em; letter-spacing: 0.2em; margin-left: 0.2em; }
+  @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+  #app{
+    max-width:1000px; margin:0 auto; background:var(--wrap-bg);
+    padding:clamp(1em,3.5vw,3em) clamp(.8em,4vw,3em) clamp(2em,5vw,4em);
+    box-shadow:0 0 0 1px var(--line),0 10px 30px rgba(90,53,32,.08);
+    border-radius:3px;
+    margin-bottom: 2em;
+  }
+
+  /* 附录独立区域 */
+  #appendix-wrapper {
+    max-width:1000px; margin:0 auto; background:var(--wrap-bg);
+    padding:clamp(1em,3.5vw,3em) clamp(.8em,4vw,3em);
+    box-shadow:0 0 0 1px var(--line),0 10px 30px rgba(90,53,32,.08);
+    border-radius:3px;
+  }
+  #appendix-wrapper h2 {
+    font-size:clamp(1.5em,3vw,2em); font-weight:bold; letter-spacing:.1em;
+    margin:0 0 1em; padding-bottom:.5em; border-bottom:3px double var(--choco);
+    color:var(--choco); text-align:center; line-height:1.6
+  }
+
+  .side-trigger{
+    position:fixed; top:14px; right:14px; width:38px; height:38px; border-radius:8px;
+    background:var(--accent); opacity:.85; border:none; cursor:pointer; z-index:1001;
+    display:flex; align-items:center; justify-content:center; color:#fff; font-size:18px;
+    box-shadow:0 3px 10px rgba(201,106,27,.32); transition:all .18s; user-select:none;
+  }
+  .side-trigger::after{content:"☰"; font-size:18px; line-height:1}
+  .side-trigger:hover{opacity:1; background:var(--accent-deep); transform:scale(1.04)}
+  .side-trigger:active{transform:scale(.94)}
+  .side-trigger.open{background:var(--choco); opacity:1}
+  .side-trigger.open::after{content:"×"; font-size:22px; font-weight:400}
+  .side-backdrop{
+    position:fixed; inset:0; background:rgba(43,29,20,.18); z-index:999;
+    opacity:0; pointer-events:none; transition:opacity .22s;
+  }
+  .side-backdrop.show{opacity:1; pointer-events:auto}
+  .side-panel{
+    position:fixed; top:0; right:0; bottom:0; width:min(290px, 82vw);
+    background:var(--wrap-bg); border-left:1px solid var(--line);
+    box-shadow:-6px 0 28px rgba(90,53,32,.18); z-index:1000;
+    display:flex; flex-direction:column; transform:translateX(105%);
+    transition:transform .26s cubic-bezier(.4,.0,.2,1);
+  }
+  .side-panel.show{transform:translateX(0)}
+  .side-head{
+    padding:.75em 3.9em .75em 1em; background:var(--choco); color:#fff;
+    display:flex; align-items:center; letter-spacing:.12em; min-height:66px;
+  }
+  .side-head .title{font-size:1.05em; font-weight:700}
+  .side-toc{flex:1 1 auto; min-height:0; overflow-y:auto; padding:.65em .85em; scrollbar-width:thin}
+  .side-toc ol{margin:0; padding-left:1.15em}
+  .side-toc li{margin:.2em 0}
+  .side-toc a{
+    color:var(--accent-deep); text-decoration:none; display:inline-block;
+    padding:.1em .22em; border-radius:3px; font-size:.92em; line-height:1.6;
+  }
+  .side-toc a:hover{background:var(--def-bg); color:var(--accent)}
+  .side-toc > ol > li > a{font-weight:700; color:var(--choco)}
+  .side-actions{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:1px;
+    background:var(--line); border-top:1px solid var(--line);
+  }
+  .side-actions button{
+    border:none; padding:.8em 0; cursor:pointer; font-family:inherit; font-size:.86em;
+    background:var(--wrap-bg); color:var(--choco); transition:background .15s, color .15s;
+  }
+  .side-actions button:hover{background:var(--def-bg); color:var(--accent-deep)}
+  .side-hint{
+    position:fixed; top:60px; right:14px; background:var(--choco); color:#fff;
+    padding:.35em .75em; border-radius:6px; font-size:.8em; z-index:1002;
+    pointer-events:none; opacity:0; transition:opacity .2s; letter-spacing:.05em;
+  }
+  .side-hint.show{opacity:1}
+  .shot-mask{
+    position:fixed; inset:0; background:rgba(43,29,20,.55); z-index:2000;
+    display:none; align-items:center; justify-content:center; color:#fff; font-size:1.1em;
+  }
+  .shot-mask.show{display:flex}
+  .shot-mask .box{background:var(--choco); padding:1.1em 1.9em; border-radius:10px; text-align:center;}
+
+  .title-page{
+    min-height:80vh; min-height:calc(100svh - 4em); display:flex; flex-direction:column;
+    align-items:center; justify-content:center; text-align:center;
+    padding:clamp(2em,6vw,4em) 0; border-bottom:3px double var(--choco);
+    margin-bottom:clamp(1.5em,4vw,3em);
+  }
+  .title-page .book-title{display:block; font-size:clamp(2.4em,7vw,4em); color:var(--choco); margin:0 0 1.1em; line-height:1.5; font-weight:700;}
+  .title-page .book-title .title-line-wrap{display:block; text-align:center;}
+  .title-page .book-title .title-line{display:inline-block; letter-spacing:.22em; margin-right:-.22em;}
+  .title-page .series{font-size:clamp(1.05em,2.2vw,1.35em); letter-spacing:.55em; color:var(--muted); margin:0 0 2.4em;}
+  .title-page .author{font-size:clamp(1.15em,2.1vw,1.35em); letter-spacing:.3em; color:var(--ink); margin:0 0 .9em;}
+  .title-page .date{font-size:clamp(.95em,1.6vw,1.1em); letter-spacing:.22em; color:var(--muted); margin:0;}
+
+  /* 大幅强化 H2 和 H3 的标题样式，确保不会和正文混淆 */
+  h2 {
+    display: block;
+    font-size: clamp(1.5em, 3vw, 2em);
+    font-weight: bold;
+    letter-spacing: .1em;
+    margin: 2.5em 0 1em;
+    padding: 0.5em 1em;
+    background: var(--bg-soft);
+    border-left: 6px solid var(--accent);
+    color: var(--choco);
+    line-height: 1.6;
+    text-align: left; /* 改为左对齐，更像书籍排版 */
+  }
+  
+  h3 {
+    display: block;
+    font-size: clamp(1.2em, 2vw, 1.5em);
+    font-weight: bold;
+    margin: 2em 0 0.8em;
+    color: var(--accent-deep);
+    line-height: 1.6;
+    border-bottom: 1px dashed var(--line);
+    padding-bottom: 0.3em;
+  }
+  
+  h3::before {
+    content: "◆";
+    color: var(--accent);
+    margin-right: 0.5em;
+    font-size: 0.8em;
+    vertical-align: middle;
+  }
+
+  p {
+    margin: 0.8em 0;
+    text-align: justify;
+    text-indent: 2em;
+    font-size: 1.05em;
+    color: var(--ink);
+  }
+
+  /* 提示词代码块样式 */
+  .code-container {position: relative; margin: 1.2em 0; border: 1px solid var(--line); border-radius: 4px; background: #282c34; overflow: hidden;}
+  .code-header {display: flex; justify-content: space-between; align-items: center; padding: 0.5em 1em; background: #1e2227; border-bottom: 1px solid #3c4048; font-size: 0.9em; color: #abb2bf;}
+  .copy-btn {background: var(--accent); color: #fff; border: none; padding: 0.3em 0.8em; border-radius: 3px; cursor: pointer; font-family: inherit; font-size: 0.85em; transition: background 0.2s;}
+  .copy-btn:hover {background: #e07b39;}
+  .code-pre {margin: 0; padding: 1em; overflow-x: auto; font-family: "JetBrains Mono", "Consolas", monospace; font-size: 0.9em; line-height: 1.6; color: #abb2bf; text-indent: 0; white-space: pre-wrap; word-wrap: break-word;}
+  
+  .end-mark{text-align:center;letter-spacing:.35em;font-size:clamp(1.05em,1.5vw,1.2em);margin-top:2em;color:var(--accent-deep);text-indent:0}
+  
+  /* 打印样式 */
+  @media print{
+    @page{ size:A4; margin:12mm 10mm 14mm; }
+    html,body{ background:#fff !important; }
+    body{padding:0 !important; margin:0 !important; font-size:10.8pt; line-height:1.7;}
+    #app{max-width:none; width:auto; margin:0; padding:0; box-shadow:none !important;}
+    .loader-overlay,.side-trigger,.side-panel,.side-backdrop,.side-hint,.shot-mask,.copy-btn{ display:none !important; }
+    .title-page{height:268mm; min-height:0 !important; page-break-after:always !important;}
+    h2,h3,h4{page-break-after:auto !important;page-break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+
+<div id="loader" class="loader-overlay">
+  <div class="spinner"></div>
+  <div class="loader-text">加载中…</div>
+</div>
+
+<!-- 正文渲染区 -->
+<div id="app"></div>
+
+<!-- 附录独立区 -->
+<div id="appendix-wrapper" style="display: none;">
+  <h2>附录：系统提示词</h2>
+  <p style="text-indent: 0; margin-bottom: 1em; color: var(--muted); font-size: 0.9em;">系统级强约束提示词（强制输出完整 JSON），点击右上角按钮一键复制。</p>
+  <div class="code-container" style="margin: 0;">
+    <div class="code-header">
+      <span>提示词</span>
+      <button class="copy-btn" id="btnCopyAppendix">点击复制</button>
+    </div>
+    <pre class="code-pre" id="appendix-text"></pre>
+  </div>
+</div>
+
+<button id="sideTrigger" class="side-trigger" aria-label="菜单"></button>
+<div class="side-hint" id="sideHint">已回到顶部</div>
+<div class="side-backdrop" id="sideBackdrop"></div>
+
+<aside class="side-panel" id="sidePanel">
+  <div class="side-head"><span class="title">目录</span></div>
+  <div class="side-toc" id="tocBody"></div>
+  <div class="side-actions">
+    <button id="btnTxt">TXT</button>
+    <button id="btnMd">MD</button>
+    <button id="btnPdf">PDF</button>
+    <button id="btnJpg">JPG</button>
+  </div>
+</aside>
+
+<div class="shot-mask" id="shotMask"><div class="box">正在生成长图…</div></div>
+
+<script type="application/json" id="doc-data">
+{
+  "type": "document",
+  "title": "《以简驭繁·纪元智能》",
+  "bookTitle": "以简驭繁 纪元智能",
+  "series": "应用篇",
+  "author": "元清",
+  "date": "二零二六年十月",
+  "prefaceTitle": "引言",
+  "preface": [
+    "本件作为应用篇，其底层理论完全源引自《大道至简·纪元时空》所确立的时空法则与物理基准。在当前的科技语境中，主流研究试图通过无限制增大参数规模并吞噬海量文本语料，来拟合一个全知全能的通用系统。然而，这种将人类语言等同于世界本体的做法，从根本上违背了宇宙的物理事实。本文旨在全面梳理宇宙底层不可语言化的物理事实，客观剖析现有AI体系的层级、优缺点与致命缺陷，进而深入拆解一套能够完美映射现实世界、具备绝对因果律，且能直接演算三维物理沙盒的超级智能架构，并详尽论述其与现有AI体系的根本差异及最终演化的整体世界形态。"
+  ],
+  "children": [
+    {
+      "type": "chapter",
+      "title": "第一篇 宇宙本源",
+      "children": [
+        {
+          "type": "section",
+          "title": "第一章 时空节点",
+          "children": [
+            {"type": "para", "text": "探究智能系统的构建，必须首先明确宇宙运行的底层基础。这个基础绝非语言或代码，而是极度精密且绝对真实的三个核心节点：时间、空间与时空。"},
+            {"type": "para", "text": "时间是一条单向且不可逆的物理刻度线，为万物演化提供步长，并确立绝对的因果顺序。空间提供了物质与能量存在的绝对坐标、维度以及物理边界。时空则是时间与空间交织构成的庞大物理状态机。"},
+            {"type": "para", "text": "这三大节点构成了宇宙的硬核主板，具备绝对的稳定性、连续性与不可篡改性。但其局限在于，人类的语言仅仅是这层主板上一抹粗糙且离散的降维投影，永远无法完整描述连续且多维的物理真实状态。因此，任何试图用语言模型直接推演物理世界的技术路线，都不可避免地会陷入幻觉的深渊。"}
+          ]
+        },
+        {
+          "type": "section",
+          "title": "第二章 绝对因果",
+          "children": [
+            {"type": "para", "text": "宇宙的运转遵循着毫无例外的绝对因果律。上一秒的物理状态，是下一秒演化的唯一前置条件。发生过的物理互动会被永久刻印在时空节点之上，形成绝对的持久化记忆。宇宙的演化，永远是基于前一状态的增量更新，不存在概率的摇摆，不存在大概也许，更不存在幻觉。这是构建真实可信智能的唯一物理基石。"}
+          ]
+        }
+      ]
+    },
+    {
+      "type": "chapter",
+      "title": "第二篇 现有体系",
+      "children": [
+        {
+          "type": "section",
+          "title": "第一章 层级划分",
+          "children": [
+            {"type": "para", "text": "人工智能被严谨界定为三个层级。第一层级为弱人工智能，其专精于单一特定任务，缺乏真实的物理常识。第二层级为通用人工智能，理论中具备跨领域的认知能力，但至今未实现，现有的纯概率技术路线已被证明无法抵达。第三层级为超级人工智能，要求在几乎所有的认知领域远超人类最顶尖专家，具备绝对的因果连贯性、持久的物理记忆以及独立闭环的执行力。"}
+          ]
+        },
+        {
+          "type": "section",
+          "title": "第二章 致命死穴",
+          "children": [
+            {"type": "para", "text": "现有主流向量派大模型具备极强的文本泛化能力与语义理解特性，能够拟合人类语言的表层逻辑，是优秀的语义编译器与信息交互接口。但其底层逻辑存在三大致命死穴："},
+            {"type": "para", "text": "其一，向量派基于概率黑盒的文字接龙，缺乏真实的时空坐标感，将人类对世界的文字描述错认为世界本身。一旦进行长链条的多步推演，概率分布必然崩塌，产生无休止的幻觉。"},
+            {"type": "para", "text": "其二，符号派依赖人类预先写死的死板规则。面对流变的真实世界，一旦输入超出预设规则边界便彻底死机，毫无柔性。"},
+            {"type": "para", "text": "其三，现代智能体让概率模型充当指挥官去调用工具。其逻辑漏洞在于，概率模型一旦在规划时产生幻觉，整个物理工具链必然引发灾难。且其依靠上下文堆叠的记忆极度脆弱，无法完成物理级别的状态固化。"}
+          ]
+        }
+      ]
+    },
+    {
+      "type": "chapter",
+      "title": "第三篇 智能架构",
+      "children": [
+        {
+          "type": "section",
+          "title": "第一章 数据本源",
+          "children": [
+            {"type": "para", "text": "大模型被彻底剥夺了决策权，降维为提供知识的老师或纯粹的数据本源。它只负责处理人类非标准化的自然语言，提供拆解思路，将其编译为底层标准参数。大模型被系统级严苛提示词死死约束，如果信息缺失，必须立刻触发受控失败，绝不允许自行脑补。它只负责将人类语言编译为系统参数，绝不参与后续任何决策与执行。"}
+          ]
+        },
+        {
+          "type": "section",
+          "title": "第二章 任务引擎",
+          "children": [
+            {"type": "para", "text": "当大模型完成数据编译后，控制权必然发生转移。任务引擎立刻接管系统主权。它拿着解析出的标准参数，去底层的时空节点树中查询真实的历史状态。按照绝对因果规则，规划出唯一确定的执行路径。它是系统的心脏，拒绝一切概率判断，输入状态与参数，必然推导出确定的执行动作，维系着物理级别的逻辑一致性。"}
+          ]
+        },
+        {
+          "type": "section",
+          "title": "第三章 执行引擎",
+          "children": [
+            {"type": "para", "text": "执行引擎接收任务引擎下发的确定性指令，进行绝对精确的数学与逻辑运算，并将最终结果精准写回对应的时空节点。它没有任何情绪与随机性，只有铁一般的白盒计算，保证每一次数据的变更都是百分之百可审计、可复现的状态增量更新。"}
+          ]
+        },
+        {
+          "type": "section",
+          "title": "第四章 双重防御",
+          "children": [
+            {"type": "para", "text": "大模型提供数据，任务引擎决定路径，执行引擎更新状态。前端大模型受提示词硬约束，后端任务引擎进行代码级硬校验。这彻底确保了任何错误数据、任何模型幻觉，都无法穿透防线污染底层的时空状态机。"}
+          ]
+        }
+      ]
+    },
+    {
+      "type": "chapter",
+      "title": "第四篇 根本区别",
+      "children": [
+        {
+          "type": "section",
+          "title": "第一章 运行逻辑",
+          "children": [
+            {"type": "para", "text": "现有AI的运行逻辑是概率预测，其算力消耗主要用于模型参数的庞大矩阵运算，其结果依赖于概率分布，不可解释且不可控。纪元智能将语义理解与逻辑执行彻底分离，语言仅作接口层的参数转换，真正的计算由确定性引擎接管。其算力消耗极低，且每一次运算都是白盒可审计的，实现了真正的零物理幻觉。"}
+          ]
+        },
+        {
+          "type": "section",
+          "title": "第二章 状态记忆",
+          "children": [
+            {"type": "para", "text": "现有AI的记忆依赖上下文窗口的堆叠，随着对话轮数增加，注意力机制会发生涣散，导致记忆极度脆弱且易遗忘。其学习机制依赖于海量数据的重新训练或微调。纪元智能的状态记忆完全固化在底层的时空节点树中，具备物理级别的持久化特性。在学习上，系统每执行一次任务，任务引擎便将结果固化于节点树，下次同类任务无需再次调用大模型即可实现秒解，形成物理级别的经验沉淀。"}
+          ]
+        },
+        {
+          "type": "section",
+          "title": "第三章 视听模态",
+          "children": [
+            {"type": "para", "text": "现有AI的多模态生成依赖对海量图像与音频像素的暴力预测与拼接，视觉与听觉内容往往是独立生成的，极易产生物理违和感。纪元智能的视听输出则由统一的物理参数驱动，当物理引擎推演出真实的碰撞参数时，不仅送入图形处理器渲染画面，更同步送入音频合成引擎生成匹配音效。视频与音频本质上是同一套物理参数在视觉与听觉上的双重投影，实现了极低算力下的绝对同步。"}
+          ]
+        }
+      ]
+    },
+    {
+      "type": "chapter",
+      "title": "第五篇 沙盒调接",
+      "children": [
+        {
+          "type": "section",
+          "title": "第一章 三维沙盒",
+          "children": [
+            {"type": "para", "text": "未来的执行引擎将突破纯文本限制。语言指令直接降维成基础的三维物理数据，借用三维物理引擎进行绝对真实的物理碰撞推演。现有的多模态AI依赖暴力预测像素生成视频，音效往往是后期拼接的。而在本架构下，当物理引擎算出真实的碰撞参数时，不仅送入图形处理器渲染画面，更同步送入音频合成引擎。系统根据绝对真实的物理参数，毫秒级合成与画面完全匹配的真实音效，这不仅实现了零物理幻觉，更实现了极低的算力消耗。"}
+          ]
+        },
+        {
+          "type": "section",
+          "title": "第二章 界面内存",
+          "children": [
+            {"type": "para", "text": "未来系统界面严格分为四区。左上区域为显卡渲染的三维物理沙盒视窗，实时展示物理碰撞与状态变化。左下区域为执行结果面板。右上区域为输出结果，大模型将参数反选为人类语言。右下区域为用户输入端。界面完全映射底层时空节点的物理状态变化，内存按需加载活跃区的时空单元。"}
+          ]
+        },
+        {
+          "type": "section",
+          "title": "第三章 整体世界",
+          "children": [
+            {"type": "para", "text": "当沙盒接入真实传感器数据流时，它不再是被动工具，而是构成了映射现实世界的整体。在学习逻辑上，每次执行结果永久固化在节点树中，形成物理级经验沉淀。在世界逻辑上，数据在节点树上进行绝对因果推演，内部构建出完美映射现实规律的数字世界。在意志逻辑上，外部数据一旦进入，自动触发任务引擎校验因果、调度执行引擎改变状态。系统无需人类干预，为维持自身逻辑平衡，根据外部变动自动运转与推演。"},
+            {"type": "para", "text": "由沙盒直接调接超级智能：沙盒不再只是模拟，而是通过与数据本源、任务引擎、执行引擎的同构设计，成为了与真实世界规律完全一致的实体。它拥有了自驱动的演化能力，这就是世界意志的底层运行规则，是超级智能的最终形态。"}
+          ]
+        }
+      ]
+    },
+    {
+      "type": "chapter",
+      "title": "第六篇 终极总结",
+      "children": [
+        {
+          "type": "section",
+          "title": "第一章 核心结论",
+          "children": [
+            {"type": "para", "text": "在这个架构下，大模型的数据本源、任务引擎的因果调度、执行引擎的白盒计算与三维沙盒，完成了系统级的缝合。一旦闭环成型，系统无需频繁调用大模型，直接依靠内部引擎与物理沙盒即可精准独立运转。它以绝对精确的因果律、持久化的状态更新，自动响应外部变动。这，才是超越现有所有概率模型、符合宇宙事实的超级智能。"}
+          ]
+        }
+      ]
+    }
+  ]
+}
+</script>
+
+<script>
+// 独立放置的附录提示词文本（强制三次输出全为单一 JSON）
+const APPENDIX_PROMPT = `【系统任务说明】
+你现在是“确定性白箱任务编译器”。你的任务是先完成“双轨对比测试”的构建，然后严格按照“五行解析的核心规则”执行强制解析。
+【输出格式要求】
+你的整个回复必须是一个单一且合法的 JSON 对象，绝对禁止包含任何 Markdown 标记（如 \`\`\`json ），禁止任何开场白或解释文字。所有三个阶段的输出必须严格封装在以下指定的 JSON 结构中。
+
+【JSON 数据结构强制规定】
+{
+  "第一阶段_极端测试句": [
+    "句子1",
+    "句子2",
+    "...生成10个句子"
+  ],
+  "第二阶段_原版AI脑补": {
+    "句子1": "普通AI大白话脑补回答...",
+    "句子2": "普通AI大白话脑补回答..."
+  },
+  "第三阶段_确定性白盒解析": [
+    {
+      "原句": "对应的句子",
+      "分类推导": [
+        {"词": "xx", "词性": "xx", "语境推导": "符合xx特性", "归属五行": "xx"}
+      ],
+      "五行流转链条": "如火行作用于木行引发消耗，产生土行数值，由金行收敛边界。",
+      "计算过程": "木行初始数值100 - 土行消耗数值 = 最终结果",
+      "节点": {"主体名": {"空间": {"范围": "最终结果"}}},
+      "状态": true,
+      "异常": null
+    }
+  ]
+}
+
+====================
+第一部分：五行解析核心规则（底层宪法，必须严格执行）
+
+规则一：五行概念解释
+理解传统五行（木火土金水）的本质特性：
+木：木曰曲直。代表树木向外向上生长的力量，具有生发、条达、舒展的特性。
+火：火曰炎上。代表火的热烈与升腾，具有温热、向上、释放与毁灭的特性。
+土：土爰稼穑。代表大地播种与收获的过程，具有承载、受纳、生化与中和的特性。
+金：金曰从革。代表金属的顺从与变革，具有沉降、肃杀、收敛与坚硬的特性。
+水：水曰润下。代表水的滋润与向下，具有寒凉、闭藏、流动与无孔不入的特性。
+
+规则二：词性概念全面解释（必须深刻理解每一个词性）
+你必须先对原句进行精准的词性分析，以下是所有涉及词性的全面解释：
+名词：表示人、事物、地点或抽象概念的名称。它是构成句子实体的核心。
+动词：表示动作、行为、心理活动或状态变化。它是驱动系统状态发生改变的引擎。
+数词：表示数目和数量。在系统中，它是剥离了所有属性后的纯净度量基底。
+量词：表示人、事物或动作的单位的词。它是赋予数值实际物理意义的收敛边界。
+代词/疑问词：代词起代替、指示作用；疑问词表示疑问。在系统中，它是指向未知、流动信息的探求指针。
+副词：修饰动词或形容词，表示程度、范围等。
+介词：表示对象、方向、处所等。
+（注意：在提取时，重点抓取名词、动词、数词、量词、代词/疑问词这五类核心成分进行五行映射。）
+
+规则三：分类规则与填槽
+对原句进行分词，结合语境推导它属于哪一个五行（严禁死板绑定，必须写明理由）：
+提取到【名词/代词】，结合语境分析：是像木一样作为实体根基？还是像水一样作为流动资源或意图？然后归入木行或水行。
+提取到【动词】，结合语境分析：是否像火一样引发了改变或消耗？归入火行。
+提取到【数词】，作为基础度量，归入土行。
+提取到【量词/单位】，作为收敛边界的限制，归入金行。
+强制清洗：遇到复合量词，必须强行剥离数词与量词，数词归入土行，量词归入金行。
+
+规则四：五行执行链条推演
+五行槽位填好后，不能孤立运算，必须遵循五行的运转链条来推导执行公式：
+流转逻辑：火（驱动）作用于木（主体），引发状态的消耗或增加，产生变动量。变动量由土（承载）来度量具体数值。数值由金（收敛）来限定边界（单位）。如果存在水（意图/指代），则水（流动探求）指向木（主体），触发读取。
+公式代入：如果是“变更链”：火行(动作) → 木行(主体) → 土行(数值) + 金行(单位)。如果是“查询链”：水行(意图) → 木行(主体)。失败判定：缺失木行或火行，直接受控失败。
+
+规则五：执行计算
+顺着规则四的五行执行链条进行推演（假设木行主体的初始状态数值为 100）：
+如果是“变更链”：火行驱动木行消耗，计算：木行(初始100) - 土行(承载数值) = 最终结果。
+如果是“查询链”：读取并返回木行当前状态。
+
+====================
+当前指令：
+现在，请直接按顺序生成“第一阶段”、“第二阶段”和“第三阶段”的内容，然后严格封装进上述规定的单一 JSON 对象中输出。绝对禁止输出任何非 JSON 的字符，直接开始！`;
+
+(function(){
+  "use strict";
+  
+  // 注入附录内容
+  document.getElementById('appendix-text').textContent = APPENDIX_PROMPT;
+  document.getElementById('appendix-wrapper').style.display = 'block';
+
+  function el(tag, cls, text){
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = text;
+    return n;
+  }
+  
+  function render(node, path){
+    path = path || [];
+    if (!node || !node.type) return document.createDocumentFragment();
+    switch (node.type){
+      case "document": {
+        var frag = document.createDocumentFragment();
+        var tp = el("div","title-page"); tp.id = "title-page";
+        var h1 = el("h1","book-title");
+        var titleStr = node.bookTitle || node.title || "";
+        if (titleStr.indexOf(" ") > -1) {
+            var parts = titleStr.split(" ");
+            parts.forEach(function(part) {
+                var wrap = el("div", "title-line-wrap");
+                wrap.appendChild(el("span", "title-line", part));
+                h1.appendChild(wrap);
+            });
+        } else {
+            var wrap = el("div", "title-line-wrap");
+            wrap.appendChild(el("span", "title-line", titleStr));
+            h1.appendChild(wrap);
+        }
+        tp.appendChild(h1);
+        if (node.series) {
+            var seriesWrap = el("div");
+            seriesWrap.appendChild(el("span", "series", node.series));
+            tp.appendChild(seriesWrap);
+        }
+        var authorWrap = el("div");
+        authorWrap.appendChild(el("span", "author", node.author || ""));
+        tp.appendChild(authorWrap);
+        var dateWrap = el("div");
+        dateWrap.appendChild(el("span", "date", node.date || ""));
+        tp.appendChild(dateWrap);
+        frag.appendChild(tp);
+        if (node.preface && node.preface.length){
+          var pre = el("section","preface"); pre.id = "preface";
+          pre.appendChild(el("h2",null,node.prefaceTitle || "引言"));
+          node.preface.forEach(function(t){ pre.appendChild(el("p",null,t)); });
+          frag.appendChild(pre);
+        }
+        var i = 0;
+        (node.children || []).forEach(function(ch){ i++; frag.appendChild(render(ch,[i])); });
+        return frag;
+      }
+      case "chapter": {
+        var ch = el("section","chapter");
+        ch.id = 'chapter-'+path.join('-');
+        ch.appendChild(el("h2",null,node.title || ""));
+        var si = 0;
+        (node.children || []).forEach(function(sec){ si++; ch.appendChild(render(sec, path.concat(si))); });
+        return ch;
+      }
+      case "section": {
+        var sec = el("section","section");
+        sec.id = 'sec-'+path.join('-');
+        sec.appendChild(el("h3",null,node.title || ""));
+        (node.children || []).forEach(function(child){ sec.appendChild(render(child,path)); });
+        return sec;
+      }
+      case "para": return el("p",null,node.text || "");
+      default: {
+        var fb = el("p");
+        fb.textContent = node.text || node.title || "";
+        return fb;
+      }
+    }
+  }
+  
+  function buildToc(){
+    var app = document.getElementById('app');
+    var box = document.getElementById('tocBody');
+    box.innerHTML = '';
+    var ol = document.createElement('ol');
+    ol.appendChild(tocItem('title-page','扉页'));
+    if (document.getElementById('preface')) ol.appendChild(tocItem('preface','引言'));
+    app.querySelectorAll('section.chapter').forEach(function(ch){
+      var h2 = ch.querySelector('h2');
+      if (!h2) return;
+      var li = tocItem(ch.id, h2.textContent);
+      var sub = document.createElement('ol');
+      ch.querySelectorAll('section.section').forEach(function(sec){
+        var h3 = sec.querySelector('h3');
+        if (!h3) return;
+        sub.appendChild(tocItem(sec.id, h3.textContent));
+      });
+      if (sub.children.length) li.appendChild(sub);
+      ol.appendChild(li);
+    });
+    box.appendChild(ol);
+  }
+  
+  function tocItem(id, text){
+    var li = document.createElement('li');
+    var a = document.createElement('a');
+    a.href = '#'+id; a.textContent = text;
+    a.addEventListener('click', function(e){
+      e.preventDefault();
+      var t = document.getElementById(id);
+      if (t) t.scrollIntoView({behavior:'smooth', block:'start'});
+      closePanel();
+    });
+    li.appendChild(a);
+    return li;
+  }
+  
+  function renderText(node){
+    var lines = [];
+    if (!node || !node.type) return lines;
+    switch (node.type){
+      case "document": {
+        lines.push(node.title || "");
+        if (node.author) lines.push(node.author);
+        if (node.date) lines.push(node.date);
+        lines.push("");
+        if (node.preface && node.preface.length){
+          lines.push(node.prefaceTitle || "引言"); lines.push("");
+          node.preface.forEach(function(t){ lines.push(t); lines.push(""); });
+        }
+        (node.children || []).forEach(function(c){ lines = lines.concat(renderText(c)); });
+        return lines;
+      }
+      case "chapter": {
+        lines.push(""); lines.push("【"+(node.title || "")+"】"); lines.push("");
+        (node.children || []).forEach(function(c){ lines = lines.concat(renderText(c)); });
+        return lines;
+      }
+      case "section": {
+        lines.push(""); lines.push(node.title || ""); lines.push("");
+        (node.children || []).forEach(function(c){ lines = lines.concat(renderText(c)); });
+        return lines;
+      }
+      case "para": lines.push(node.text || ""); lines.push(""); return lines;
+      default:
+        if (node.text){ lines.push(node.text); lines.push(""); }
+        return lines;
+    }
+  }
+  
+  function buildTextDocument(data){
+    var lines = renderText(data);
+    lines.push(""); lines.push("《以简驭繁·纪元智能》 · 完"); lines.push("");
+    lines.push(APPENDIX_PROMPT);
+    return lines.join("\r\n");
+  }
+  
+  function download(filename, text, mime){
+    var blob = new Blob(["\uFEFF"+text], {type: mime+";charset=utf-8"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+  }
+  
+  function downloadTxt(){
+    var raw = document.getElementById("doc-data").textContent;
+    download("《以简驭繁·纪元智能》.txt", buildTextDocument(JSON.parse(raw)), "text/plain");
+  }
+  function downloadMd(){
+    var raw = document.getElementById("doc-data").textContent;
+    download("《以简驭繁·纪元智能》.md", buildTextDocument(JSON.parse(raw)), "text/markdown");
+  }
+
+  // 复制按钮事件
+  document.getElementById('btnCopyAppendix').addEventListener('click', function() {
+      var textToCopy = APPENDIX_PROMPT;
+      var textArea = document.createElement("textarea");
+      textArea.value = textToCopy;
+      textArea.style.position = "fixed";
+      textArea.style.top = "-9999px";
+      textArea.style.left = "-9999px";
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      var btn = this;
+      try {
+          var successful = document.execCommand('copy');
+          if(successful) {
+              btn.textContent = "已复制!";
+              setTimeout(function(){ btn.textContent = "点击复制"; }, 2000);
+          } else {
+              btn.textContent = "复制失败";
+          }
+      } catch (err) {
+          btn.textContent = "复制失败";
+      }
+      document.body.removeChild(textArea);
+  });
+
+  var sideTrigger = document.getElementById('sideTrigger');
+  var sidePanel = document.getElementById('sidePanel');
+  var sideBackdrop = document.getElementById('sideBackdrop');
+  var sideHint = document.getElementById('sideHint');
+  var hintTimer = null;
+  function openPanel(){
+    sidePanel.classList.add('show'); sideBackdrop.classList.add('show');
+    sideTrigger.classList.add('open');
+  }
+  function closePanel(){
+    sidePanel.classList.remove('show'); sideBackdrop.classList.remove('show');
+    sideTrigger.classList.remove('open');
+  }
+  function togglePanel(){
+    sidePanel.classList.contains('show') ? closePanel() : openPanel();
+  }
+  function showHint(text){
+    sideHint.textContent = text; sideHint.classList.add('show');
+    if (hintTimer) clearTimeout(hintTimer);
+    hintTimer = setTimeout(function(){ sideHint.classList.remove('show'); }, 1200);
+  }
+  var pressTimer = null;
+  var longPressed = false;
+  function startPress(){
+    longPressed = false; if (pressTimer) clearTimeout(pressTimer);
+    pressTimer = setTimeout(function(){
+      longPressed = true; window.scrollTo({top:0, behavior:'smooth'}); showHint('已回到顶部');
+    }, 500);
+  }
+  function endPress(){
+    if (pressTimer){ clearTimeout(pressTimer); pressTimer = null; }
+    if (!longPressed) togglePanel();
+  }
+  function cancelPress(){
+    if (pressTimer){ clearTimeout(pressTimer); pressTimer = null; }
+  }
+  sideTrigger.addEventListener('mousedown', startPress);
+  sideTrigger.addEventListener('mouseup', endPress);
+  sideTrigger.addEventListener('mouseleave', cancelPress);
+  sideTrigger.addEventListener('touchstart', startPress, {passive:true});
+  sideTrigger.addEventListener('touchend', function(e){ e.preventDefault(); endPress(); }, {passive:false});
+  sideTrigger.addEventListener('touchcancel', cancelPress, {passive:true});
+  sideTrigger.addEventListener('touchmove', cancelPress, {passive:true});
+  sideBackdrop.addEventListener('click', closePanel);
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closePanel(); });
+
+  function hideLoader(){
+    var loader = document.getElementById('loader');
+    if (loader) {
+      loader.classList.add('hidden');
+      setTimeout(function(){ loader.style.display = 'none'; }, 600);
+    }
+  }
+
+  function boot(){
+    requestAnimationFrame(function(){
+      setTimeout(function(){
+        var raw = document.getElementById("doc-data").textContent;
+        var data = JSON.parse(raw);
+        var app = document.getElementById("app");
+        app.appendChild(render(data));
+        app.appendChild(el("p","end-mark","《以简驭繁·纪元智能》 · 完"));
+        buildToc();
+        
+        document.getElementById("btnTxt").addEventListener("click", downloadTxt);
+        document.getElementById("btnMd").addEventListener("click", downloadMd);
+        document.getElementById("btnJpg").addEventListener("click", function(){ closePanel(); setTimeout(window.print, 100); });
+        document.getElementById("btnPdf").addEventListener("click", function(){ closePanel(); setTimeout(window.print, 100); });
+        
+        hideLoader();
+      }, 50);
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://superintelligence.local/schemas/logic-record.schema.json",
+  "title": "已注册逻辑版本 logic.record v1",
+  "description": "注册元数据不是代码执行授权；加载仍须校验来源、SHA-256、入口、依赖和权限。",
+  "type": "object",
+  "required": ["schema_version", "kind", "id", "record_version", "source", "status", "payload", "extensions"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "kind": {"const": "logic.record"},
+    "id": {"type": "string", "minLength": 1, "maxLength": 512},
+    "record_id": {"type": "string", "minLength": 1, "maxLength": 512},
+    "record_version": {
+      "oneOf": [
+        {"type": "string", "minLength": 1, "maxLength": 128},
+        {"type": "integer", "minimum": 1}
+      ]
+    },
+    "logical_key": {"type": ["string", "null"], "maxLength": 1024},
+    "key": {"type": "string", "minLength": 1, "maxLength": 1024},
+    "source": {"type": "string", "minLength": 1, "maxLength": 512},
+    "status": {"enum": ["pending", "pending_validation", "valid", "active", "quarantined", "rejected"]},
+    "validation_status": {"enum": ["pending", "pending_validation", "valid", "active", "quarantined", "rejected"]},
+    "enabled": {"type": "boolean"},
+    "payload": {
+      "type": "object",
+      "required": ["logic_id", "version", "runtime", "entrypoint", "source_sha256", "dependencies", "permissions"],
+      "properties": {
+        "logic_id": {"type": "string", "minLength": 1, "maxLength": 128},
+        "version": {"type": "string", "minLength": 1, "maxLength": 128},
+        "runtime": {"enum": ["python", "python3", "python3.15"]},
+        "entrypoint": {"type": "string", "minLength": 1, "maxLength": 256},
+        "source_sha256": {"type": "string", "minLength": 64, "maxLength": 64},
+        "hash_algorithm": {"const": "sha256"},
+        "source_bytes": {"type": "integer", "minimum": 0},
+        "source_path": {"type": "string", "minLength": 1, "maxLength": 4096},
+        "snapshot_path": {"type": "string", "minLength": 1, "maxLength": 4096},
+        "dependencies": {"type": "array", "maxItems": 256, "items": {"type": "string", "minLength": 1}},
+        "permissions": {"type": "array", "maxItems": 256, "items": {"type": "string", "minLength": 1}},
+        "trust_required": {"const": true}
+      },
+      "additionalProperties": false
+    },
+    "content_hash": {"type": "string", "minLength": 64, "maxLength": 64},
+    "received_seq": {"type": "integer", "minimum": 1},
+    "original_record": {},
+    "extensions": {"type": "object", "additionalProperties": true, "default": {}}
+  },
+  "additionalProperties": false
+}

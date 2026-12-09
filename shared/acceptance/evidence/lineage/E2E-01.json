@@ -1,0 +1,354 @@
+{
+  "causal_policy": "parent_message_id + parent_step_id + task/run/step UIDs; no separate causation_id exists",
+  "memory_lineage": [
+    {
+      "logic_source_sha256": null,
+      "logic_version": null,
+      "memory_id": "result-task-e2e01-lineage-1",
+      "memory_kind": "task.result",
+      "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000002:local",
+      "message_uid": "cid-v1:message:L:00000000000000000010:000000:000000000003:local",
+      "parent_message_id": null,
+      "parent_task_uid": null,
+      "root_task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+      "run_id": "run-e2e01-lineage",
+      "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+      "step_id": "e2e01-step-1",
+      "step_message_id": "cid-v1:message:L:00000000000000000010:000000:000000000006:local",
+      "step_uid": "cid-v1:step:L:00000000000000000000:000000:000000000003:local",
+      "task_id": "task-e2e01-lineage",
+      "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+      "version": "e2e01-result-v1",
+      "version_source": "task",
+      "version_status": "explicit"
+    },
+    {
+      "logic_source_sha256": null,
+      "logic_version": null,
+      "memory_id": "result-task-e2e01-lineage-2",
+      "memory_kind": "task.result",
+      "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000002:local",
+      "message_uid": "cid-v1:message:L:00000000000000000010:000000:000000000003:local",
+      "parent_message_id": null,
+      "parent_task_uid": null,
+      "root_task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+      "run_id": "run-e2e01-lineage",
+      "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+      "step_id": "e2e01-step-2",
+      "step_message_id": "cid-v1:message:L:00000000000000000010:000000:000000000008:local",
+      "step_uid": "cid-v1:step:L:00000000000000000000:000000:000000000004:local",
+      "task_id": "task-e2e01-lineage",
+      "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+      "version": "e2e01-result-v1",
+      "version_source": "task",
+      "version_status": "explicit"
+    }
+  ],
+  "queue_event_sequence": {
+    "execution_queue": [
+      {
+        "event_seq": 1,
+        "event_type": "submit",
+        "event_uid": null,
+        "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000004:local"
+      },
+      {
+        "event_seq": 2,
+        "event_type": "claim",
+        "event_uid": null,
+        "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000004:local"
+      },
+      {
+        "event_seq": 3,
+        "event_type": "submit",
+        "event_uid": null,
+        "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000006:local"
+      },
+      {
+        "event_seq": 4,
+        "event_type": "submit",
+        "event_uid": null,
+        "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000008:local"
+      },
+      {
+        "event_seq": 5,
+        "event_type": "ack",
+        "event_uid": null,
+        "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000004:local"
+      },
+      {
+        "event_seq": 6,
+        "event_type": "claim",
+        "event_uid": null,
+        "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000006:local"
+      },
+      {
+        "event_seq": 7,
+        "event_type": "ack",
+        "event_uid": null,
+        "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000006:local"
+      },
+      {
+        "event_seq": 8,
+        "event_type": "claim",
+        "event_uid": null,
+        "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000008:local"
+      },
+      {
+        "event_seq": 9,
+        "event_type": "ack",
+        "event_uid": null,
+        "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000008:local"
+      }
+    ],
+    "message_queue": [
+      {
+        "event_seq": 1,
+        "event_type": "submit",
+        "event_uid": null,
+        "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000002:local"
+      },
+      {
+        "event_seq": 2,
+        "event_type": "claim",
+        "event_uid": null,
+        "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000002:local"
+      },
+      {
+        "event_seq": 3,
+        "event_type": "ack",
+        "event_uid": null,
+        "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000002:local"
+      }
+    ]
+  },
+  "scenario": "E2E-01",
+  "status": "passed",
+  "tasks": {
+    "task-e2e01-lineage": {
+      "correction_history": [],
+      "declared_versions": {
+        "knowledge": "1"
+      },
+      "execution_message_id": "cid-v1:message:L:00000000000000000010:000000:000000000004:local",
+      "execution_message_uid": "cid-v1:message:L:00000000000000000010:000000:000000000005:local",
+      "history_sequences": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000002:local",
+      "message_uid": "cid-v1:message:L:00000000000000000010:000000:000000000003:local",
+      "operation_event_sequence": [
+        {
+          "event_seq": 1,
+          "event_type": "task.state_frame",
+          "event_uid": "cid-v1:event:L:00000000000000000000:000000:000000000001:local",
+          "logical_time": 0,
+          "run_id": "run-task-e2e01-lineage",
+          "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+          "step_id": "step-1",
+          "step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+          "task_id": "task-e2e01-lineage",
+          "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local"
+        },
+        {
+          "event_seq": 2,
+          "event_type": "task.state_frame",
+          "event_uid": "cid-v1:event:L:00000000000000000000:000000:000000000002:local",
+          "logical_time": 0,
+          "run_id": "run-task-e2e01-lineage",
+          "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+          "step_id": "step-1",
+          "step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+          "task_id": "task-e2e01-lineage",
+          "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local"
+        },
+        {
+          "event_seq": 3,
+          "event_type": "task.state_frame",
+          "event_uid": "cid-v1:event:L:00000000000000000000:000000:000000000003:local",
+          "logical_time": 0,
+          "run_id": "run-task-e2e01-lineage",
+          "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+          "step_id": "step-1",
+          "step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+          "task_id": "task-e2e01-lineage",
+          "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local"
+        },
+        {
+          "event_seq": 4,
+          "event_type": "task.state_frame",
+          "event_uid": "cid-v1:event:L:00000000000000000000:000000:000000000004:local",
+          "logical_time": 0,
+          "run_id": "run-task-e2e01-lineage",
+          "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+          "step_id": "step-1",
+          "step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+          "task_id": "task-e2e01-lineage",
+          "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local"
+        },
+        {
+          "event_seq": 5,
+          "event_type": "task.state_frame",
+          "event_uid": "cid-v1:event:L:00000000000000000000:000000:000000000005:local",
+          "logical_time": 0,
+          "run_id": "run-task-e2e01-lineage",
+          "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+          "step_id": "step-1",
+          "step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+          "task_id": "task-e2e01-lineage",
+          "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local"
+        },
+        {
+          "event_seq": 6,
+          "event_type": "task.state_frame",
+          "event_uid": "cid-v1:event:L:00000000000000000000:000000:000000000006:local",
+          "logical_time": 0,
+          "run_id": "run-e2e01-lineage",
+          "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+          "step_id": "e2e01-step-1",
+          "step_uid": "cid-v1:step:L:00000000000000000000:000000:000000000003:local",
+          "task_id": "task-e2e01-lineage",
+          "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local"
+        },
+        {
+          "event_seq": 7,
+          "event_type": "task.state_frame",
+          "event_uid": "cid-v1:event:L:00000000000000000000:000000:000000000007:local",
+          "logical_time": 0,
+          "run_id": "run-e2e01-lineage",
+          "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+          "step_id": "e2e01-step-1",
+          "step_uid": "cid-v1:step:L:00000000000000000000:000000:000000000003:local",
+          "task_id": "task-e2e01-lineage",
+          "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local"
+        },
+        {
+          "event_seq": 8,
+          "event_type": "task.state_frame",
+          "event_uid": "cid-v1:event:L:00000000000000000000:000000:000000000008:local",
+          "logical_time": 0,
+          "run_id": "run-e2e01-lineage",
+          "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+          "step_id": "e2e01-step-1",
+          "step_uid": "cid-v1:step:L:00000000000000000000:000000:000000000003:local",
+          "task_id": "task-e2e01-lineage",
+          "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local"
+        },
+        {
+          "event_seq": 9,
+          "event_type": "task.state_frame",
+          "event_uid": "cid-v1:event:L:00000000000000000000:000000:000000000009:local",
+          "logical_time": 0,
+          "run_id": "run-e2e01-lineage",
+          "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+          "step_id": "e2e01-step-2",
+          "step_uid": "cid-v1:step:L:00000000000000000000:000000:000000000004:local",
+          "task_id": "task-e2e01-lineage",
+          "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local"
+        },
+        {
+          "event_seq": 10,
+          "event_type": "task.state_frame",
+          "event_uid": "cid-v1:event:L:00000000000000000000:000000:000000000010:local",
+          "logical_time": 0,
+          "run_id": "run-e2e01-lineage",
+          "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+          "step_id": "e2e01-step-2",
+          "step_uid": "cid-v1:step:L:00000000000000000000:000000:000000000004:local",
+          "task_id": "task-e2e01-lineage",
+          "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local"
+        },
+        {
+          "event_seq": 11,
+          "event_type": "task.state_frame",
+          "event_uid": "cid-v1:event:L:00000000000000000000:000000:000000000011:local",
+          "logical_time": 0,
+          "run_id": "run-e2e01-lineage",
+          "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+          "step_id": "e2e01-step-2",
+          "step_uid": "cid-v1:step:L:00000000000000000000:000000:000000000004:local",
+          "task_id": "task-e2e01-lineage",
+          "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local"
+        }
+      ],
+      "parent_task_uid": null,
+      "receipts": [],
+      "result_version": "e2e01-result-v1",
+      "root_task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+      "run_id": "run-e2e01-lineage",
+      "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+      "state": "succeeded",
+      "step_version": "e2e01-step-v1",
+      "steps": [
+        {
+          "memory_ids": [
+            "result-task-e2e01-lineage-1"
+          ],
+          "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000006:local",
+          "parent_message_id": "cid-v1:message:L:00000000000000000010:000000:000000000004:local",
+          "parent_step_id": null,
+          "run_id": "run-e2e01-lineage",
+          "step_id": "e2e01-step-1",
+          "step_uid": "cid-v1:step:L:00000000000000000000:000000:000000000003:local",
+          "versions": [
+            {
+              "version": "e2e01-result-v1",
+              "version_source": "task",
+              "version_status": "explicit"
+            }
+          ]
+        },
+        {
+          "memory_ids": [
+            "result-task-e2e01-lineage-2"
+          ],
+          "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000008:local",
+          "parent_message_id": "cid-v1:message:L:00000000000000000010:000000:000000000004:local",
+          "parent_step_id": "e2e01-step-1",
+          "run_id": "run-e2e01-lineage",
+          "step_id": "e2e01-step-2",
+          "step_uid": "cid-v1:step:L:00000000000000000000:000000:000000000004:local",
+          "versions": [
+            {
+              "version": "e2e01-result-v1",
+              "version_source": "task",
+              "version_status": "explicit"
+            }
+          ]
+        }
+      ],
+      "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+      "trajectory_id": "trajectory-task-e2e01-lineage"
+    }
+  },
+  "test_node": "python/tests/test_e2e_lineage_final.py::E2ELineageFinalTests::test_e2e01_lineage",
+  "versions": {
+    "actual": {
+      "code": {
+        "storage": "c6b6d1af412cf35b5956cf9d443b6c39b9e3e835b7c9786d82e8a1a39a9db6a2"
+      },
+      "knowledge": {
+        "record_id": "knowledge-000000000001-eb19132d0605",
+        "record_version": "1"
+      },
+      "logic": "unknown_not_fabricated",
+      "rule": "unknown_not_fabricated"
+    },
+    "policy": "only observed record/logic/code versions are declared; absence is unknown_not_fabricated",
+    "task_versions": {
+      "task-e2e01-lineage": {
+        "knowledge": "1"
+      }
+    },
+    "unknown_dimensions": [
+      "rule",
+      "logic"
+    ]
+  }
+}

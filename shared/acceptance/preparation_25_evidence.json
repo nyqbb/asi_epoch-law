@@ -1,0 +1,464 @@
+{
+  "schema_version": "1.0.0",
+  "generated_by": "python/tests/test_preparation_25_acceptance.py",
+  "source_requirement_lines": "4624-4752",
+  "scope": "25-01..25-10; explicit TaskEngine opt-in for segment and spacetime.add; no storage/segmentation/adapter implementation changes",
+  "status_rule": {
+    "tested": "all checks recorded for this requirement in this evidence set passed; scope notes still exclude undefined/future capabilities",
+    "partial": "at least one direct check passed and at least one concrete acceptance clause remains unproved",
+    "blocked": "no direct pass or a specification prerequisite prevents acceptance"
+  },
+  "summary": {
+    "requirement_count": 10,
+    "counts": {
+      "tested": 7,
+      "partial": 3,
+      "blocked": 0
+    },
+    "tested_ids": [
+      "25-01",
+      "25-03",
+      "25-04",
+      "25-06",
+      "25-07",
+      "25-08",
+      "25-10"
+    ],
+    "partial_ids": [
+      "25-02",
+      "25-05",
+      "25-09"
+    ],
+    "blocked_ids": [],
+    "check_count": 24,
+    "passed_check_count": 21,
+    "gap_check_count": 3
+  },
+  "requirements": [
+    {
+      "id": "25-01",
+      "title": "本次执行收集清单",
+      "source_line": 4624,
+      "status": "tested",
+      "checks": [
+        {
+          "id": "deterministic_exact_collection",
+          "description": "same command/version yields the same manifest and exact-key/ID queries",
+          "status": "passed",
+          "test_node": "python/tests/test_preparation_25_acceptance.py::Preparation25AcceptanceTests::test_25_01_manifest_exact_queries_and_failure_taxonomy",
+          "evidence": {
+            "plan_sha256": "589a7d8e9b1d4a6e4a6ef82ef6aa25b4989375877df6be7bdfe1de89fa56a54f",
+            "query_operation": "get_many",
+            "full_category_scan": false
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "absence_read_status_version_taxonomy",
+          "description": "not_found/read_failed/unverified/version_incompatible remain distinct",
+          "status": "passed",
+          "test_node": "python/tests/test_preparation_25_acceptance.py::Preparation25AcceptanceTests::test_25_01_manifest_exact_queries_and_failure_taxonomy",
+          "evidence": {
+            "observed": [
+              "not_found",
+              "read_failed",
+              "unverified",
+              "version_incompatible"
+            ],
+            "read_failure_retryable": true
+          },
+          "gap": null,
+          "needed": null
+        }
+      ],
+      "residual_gaps": []
+    },
+    {
+      "id": "25-02",
+      "title": "统一槽位填充与 JSON 树映射",
+      "source_line": 4637,
+      "status": "partial",
+      "checks": [
+        {
+          "id": "batch_slots_stage_order_and_source",
+          "description": "batch values and stage order are preserved with source metadata",
+          "status": "passed",
+          "test_node": "python/tests/test_preparation_25_acceptance.py::Preparation25AcceptanceTests::test_25_02_order_mapping_and_bounded_merge",
+          "evidence": {
+            "batch_count": 3,
+            "fill_order": [
+              "record_id",
+              "key",
+              "description"
+            ]
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "merge_tree_uses_shared_bounds",
+          "description": "newly inserted deep subtrees cannot bypass merge depth/node checks",
+          "status": "passed",
+          "test_node": "python/tests/test_preparation_25_acceptance.py::Preparation25AcceptanceTests::test_25_02_order_mapping_and_bounded_merge",
+          "evidence": {
+            "null_replaces": true,
+            "deep_insert_code": "JSON_DEPTH_LIMIT",
+            "inputs_unchanged": true
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "lossless_table_index_and_arbitrary_scene_roundtrip",
+          "description": "table/batch/index views and multidimensional scene trees need a complete round-trip vector",
+          "status": "gap",
+          "test_node": "python/tests/test_preparation_25_acceptance.py::Preparation25AcceptanceTests::test_25_02_order_mapping_and_bounded_merge",
+          "evidence": {
+            "observed": "only batch dictionary and selected JSON pointers were probed"
+          },
+          "gap": "No direct proof for every table/index representation or arbitrary time/space hierarchy; only declared slots and exact pointers are implemented.",
+          "needed": "Add canonical table/index adapters and lossless multidimensional round-trip vectors without flattening scenes."
+        }
+      ],
+      "residual_gaps": [
+        "No direct proof for every table/index representation or arbitrary time/space hierarchy; only declared slots and exact pointers are implemented."
+      ]
+    },
+    {
+      "id": "25-03",
+      "title": "新增记录全量索引、生效与显式使用",
+      "source_line": 4650,
+      "status": "tested",
+      "checks": [
+        {
+          "id": "explicit_pending_version_and_default_pointer",
+          "description": "explicit ID/version selects a nondefault record while the default pointer is unchanged",
+          "status": "passed",
+          "test_node": "python/tests/test_preparation_25_acceptance.py::Preparation25AcceptanceTests::test_25_03_explicit_nondefault_does_not_change_default",
+          "evidence": {
+            "explicit_status": "pending",
+            "default_record_id": "knowledge-000000000001-34109af4d5dd"
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "existing_full_index_e2e",
+          "description": "all-status/corrupt history and explicit execution are covered by E2E-13",
+          "status": "passed",
+          "test_node": "python/tests/test_preparation_25_acceptance.py::Preparation25AcceptanceTests::test_25_03_explicit_nondefault_does_not_change_default",
+          "evidence": {
+            "e2e13_missing_checks": [],
+            "test_node": "python/tests/test_e2e_acceptance.py::E2EAcceptanceTests::test_e2e_13_record_index_and_explicit_use"
+          },
+          "gap": null,
+          "needed": null
+        }
+      ],
+      "residual_gaps": []
+    },
+    {
+      "id": "25-04",
+      "title": "规则收集、排列与兼容校验",
+      "source_line": 4663,
+      "status": "tested",
+      "checks": [
+        {
+          "id": "deterministic_order_and_required_missing",
+          "description": "layer/priority/scenario/ID ordering and missing required layers are explicit",
+          "status": "passed",
+          "test_node": "python/tests/test_preparation_25_acceptance.py::Preparation25AcceptanceTests::test_25_04_rule_order_required_missing_and_compatibility",
+          "evidence": {
+            "rule_order": [
+              "a",
+              "b"
+            ],
+            "missing_reason": "rule_missing"
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "unknown_operator_and_version_conflict",
+          "description": "scripts/unknown operators and incompatible knowledge versions fail stably",
+          "status": "passed",
+          "test_node": "python/tests/test_preparation_25_acceptance.py::Preparation25AcceptanceTests::test_25_04_rule_order_required_missing_and_compatibility",
+          "evidence": {
+            "unknown_code": "RULE_SET_INVALID",
+            "incompatible_code": "KNOWLEDGE_VERSION_INCOMPATIBLE",
+            "executed_arbitrary_code": false
+          },
+          "gap": null,
+          "needed": null
+        }
+      ],
+      "residual_gaps": []
+    },
+    {
+      "id": "25-05",
+      "title": "运行上下文与中途补充版本",
+      "source_line": 4676,
+      "status": "partial",
+      "checks": [
+        {
+          "id": "immutable_old_context_and_recompute_steps",
+          "description": "updates derive a new context and precise affected/recompute steps; progress is append-only",
+          "status": "passed",
+          "test_node": "python/tests/test_preparation_25_acceptance.py::Preparation25AcceptanceTests::test_25_05_context_refresh_progress_and_task_memory_lineage",
+          "evidence": {
+            "old_version_preserved": "1",
+            "new_version": "2",
+            "recompute_contains_segment": true
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "task_context_history_and_memory_binding",
+          "description": "supplement receipt re-prepares, all historical contexts verify, and result memory carries the execution context",
+          "status": "passed",
+          "test_node": "python/tests/test_preparation_25_acceptance.py::Preparation25AcceptanceTests::test_25_05_context_refresh_progress_and_task_memory_lineage",
+          "evidence": {
+            "context_count": 4,
+            "all_contexts_valid": true,
+            "memory_context_in_history": true,
+            "task_id": "task-prep-context",
+            "trajectory_context_versions_present": true
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "full_replay_reconstruction_from_trajectory_and_memory",
+          "description": "the complete execution process must be reconstructible from trajectory and memory records",
+          "status": "gap",
+          "test_node": "python/tests/test_preparation_25_acceptance.py::Preparation25AcceptanceTests::test_25_05_context_refresh_progress_and_task_memory_lineage",
+          "evidence": {
+            "observed": "context versions appear in durable event-log state frames and result memory"
+          },
+          "gap": "Presence and hash verification of lineage were proved, but a full replay/reconstruction of the process from an initial snapshot plus trajectory/memory was not exercised.",
+          "needed": "Add a snapshot/event-suffix/memory reconstruction assertion covering inputs, each context version, recomputation and final result."
+        },
+        {
+          "id": "cli_preparation_progress",
+          "description": "preparation-only CLI exposes plan and append-only context progress",
+          "status": "passed",
+          "test_node": "python/tests/test_preparation_25_acceptance.py::Preparation25AcceptanceTests::test_cli_preparation_aliases_and_progress_action",
+          "evidence": {
+            "plan_sha256_present": true,
+            "progress_action": "progress"
+          },
+          "gap": null,
+          "needed": null
+        }
+      ],
+      "residual_gaps": [
+        "Presence and hash verification of lineage were proved, but a full replay/reconstruction of the process from an initial snapshot plus trajectory/memory was not exercised."
+      ]
+    },
+    {
+      "id": "25-06",
+      "title": "运算就绪检查与缺失查询需求",
+      "source_line": 4689,
+      "status": "tested",
+      "checks": [
+        {
+          "id": "required_gate_and_standard_queries",
+          "description": "required missing data stops before segment and exposes query records",
+          "status": "passed",
+          "test_node": "python/tests/test_preparation_25_acceptance.py::Preparation25AcceptanceTests::test_25_06_gate_degraded_wait_user_read_failure_and_failed_version",
+          "evidence": {
+            "state": "waiting_supplement",
+            "missing_query_count": 4,
+            "result_absent": true
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "degraded_and_user_and_read_failure_routes",
+          "description": "optional absence degrades, unknown dimension waits for user, and I/O failure stays read_failed",
+          "status": "passed",
+          "test_node": "python/tests/test_preparation_25_acceptance.py::Preparation25AcceptanceTests::test_25_06_gate_degraded_wait_user_read_failure_and_failed_version",
+          "evidence": {
+            "degraded_state": "succeeded",
+            "degraded_status": "degraded",
+            "dimension_state": "waiting_user",
+            "read_failure_reasons": [
+              "read_failed",
+              "slot_missing",
+              "slot_missing",
+              "slot_missing"
+            ]
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "permanent_version_failure",
+          "description": "an explicit incompatible version terminates as failed rather than producing pseudo-success",
+          "status": "passed",
+          "test_node": "python/tests/test_preparation_25_acceptance.py::Preparation25AcceptanceTests::test_25_06_gate_degraded_wait_user_read_failure_and_failed_version",
+          "evidence": {
+            "state": "failed",
+            "code": "KNOWLEDGE_VERSION_INCOMPATIBLE"
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "explicit_opt_in_and_legacy_default",
+          "description": "no preparation call occurs without a flag; payload.prepare=true enables it",
+          "status": "passed",
+          "test_node": "python/tests/test_preparation_25_acceptance.py::Preparation25AcceptanceTests::test_default_execution_remains_legacy_without_opt_in",
+          "evidence": {
+            "legacy_state": "succeeded",
+            "legacy_preparation_extension": false,
+            "opted_state": "succeeded"
+          },
+          "gap": null,
+          "needed": null
+        }
+      ],
+      "residual_gaps": []
+    },
+    {
+      "id": "25-07",
+      "title": "代码型逻辑与实时版本管理",
+      "source_line": 4702,
+      "status": "tested",
+      "checks": [
+        {
+          "id": "version_hash_entrypoint_entry",
+          "description": "get and verify_binding pin the registered version, source hash and entrypoint without executing",
+          "status": "passed",
+          "test_node": "python/tests/test_preparation_25_acceptance.py::Preparation25AcceptanceTests::test_25_07_registry_version_hash_and_entrypoint_verification",
+          "evidence": {
+            "version": "1.0.0",
+            "entrypoint": "main",
+            "hash_algorithm": "sha256",
+            "bad_hash": "RECORD_HASH_MISMATCH",
+            "bad_entrypoint_reason": "entrypoint_mismatch"
+          },
+          "gap": null,
+          "needed": null
+        }
+      ],
+      "residual_gaps": []
+    },
+    {
+      "id": "25-08",
+      "title": "时间/空间维度元数据与一致性校验",
+      "source_line": 4715,
+      "status": "tested",
+      "checks": [
+        {
+          "id": "independent_time_space_dimensions",
+          "description": "time=1 and space=2 are independently declared and accepted",
+          "status": "passed",
+          "test_node": "python/tests/test_preparation_25_acceptance.py::Preparation25AcceptanceTests::test_25_08_dimension_metadata_and_existing_e2e",
+          "evidence": {
+            "allowed": true,
+            "missing_dimension_code": "DIMENSION_MISSING"
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "existing_dimension_and_cross_mapping_e2e",
+          "description": "dimensions, mismatch errors and explicit single-target mapping are covered by E2E-15",
+          "status": "passed",
+          "test_node": "python/tests/test_preparation_25_acceptance.py::Preparation25AcceptanceTests::test_25_08_dimension_metadata_and_existing_e2e",
+          "evidence": {
+            "e2e15_missing_checks": [],
+            "test_node": "python/tests/test_e2e_acceptance.py::E2EAcceptanceTests::test_e2e_15_dimensions_cross_mapping_and_six"
+          },
+          "gap": null,
+          "needed": null
+        }
+      ],
+      "residual_gaps": []
+    },
+    {
+      "id": "25-09",
+      "title": "记忆文件结果追加与回查",
+      "source_line": 4728,
+      "status": "partial",
+      "checks": [
+        {
+          "id": "original_result_jsonl_seq_id_and_isolation",
+          "description": "original segment result with a newline round-trips by memory ID and sequence and is not default knowledge",
+          "status": "passed",
+          "test_node": "python/tests/test_preparation_25_acceptance.py::Preparation25AcceptanceTests::test_25_09_memory_result_lookup_and_not_default_knowledge",
+          "evidence": {
+            "memory_id": "mem-25-09",
+            "received_seq": 1,
+            "original_payload_preserved": true,
+            "default_knowledge_hit": null
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "error_and_checkpoint_memory_coverage",
+          "description": "errors and configuration-permitted checkpoints must be appendable and retrievable in their original shapes",
+          "status": "gap",
+          "test_node": "python/tests/test_preparation_25_acceptance.py::Preparation25AcceptanceTests::test_25_09_memory_result_lookup_and_not_default_knowledge",
+          "evidence": {
+            "observed": "successful result memory and existing storage-level error validation were checked; TaskEngine error/checkpoint memory emission was not added"
+          },
+          "gap": "The TaskEngine does not uniformly append waiting/terminal errors and checkpoints as memory rows; task checkpoints and event log are durable elsewhere.",
+          "needed": "Define checkpoint opt-in policy and append/recovery behavior for error and checkpoint memory kinds, then assert seq/ID lookup and idempotent replay."
+        }
+      ],
+      "residual_gaps": [
+        "The TaskEngine does not uniformly append waiting/terminal errors and checkpoints as memory rows; task checkpoints and event log are durable elsewhere."
+      ]
+    },
+    {
+      "id": "25-10",
+      "title": "自然语言指定解析与目标消歧",
+      "source_line": 4741,
+      "status": "tested",
+      "checks": [
+        {
+          "id": "unique_reference_provenance_mapping_and_memory",
+          "description": "deterministic ordinal resolution emits internal refs, original text/evidence/mapping and an audit memory",
+          "status": "passed",
+          "test_node": "python/tests/test_preparation_25_acceptance.py::Preparation25AcceptanceTests::test_25_10_existing_adapter_unique_mapping_and_clarification",
+          "evidence": {
+            "target_path": [
+              "values",
+              1
+            ],
+            "source_record_id": "v",
+            "target_record_id": "B",
+            "evidence": [
+              "explicit_value_kind_filter",
+              "ordinal_target_item",
+              "single_candidate",
+              "unique_supplied_component"
+            ],
+            "memory_roundtrip": true
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "ambiguous_target_never_broadcasts",
+          "description": "multiple current targets return clarification and no mapping",
+          "status": "passed",
+          "test_node": "python/tests/test_preparation_25_acceptance.py::Preparation25AcceptanceTests::test_25_10_existing_adapter_unique_mapping_and_clarification",
+          "evidence": {
+            "must_clarify": true,
+            "mapping": null
+          },
+          "gap": null,
+          "needed": null
+        }
+      ],
+      "residual_gaps": []
+    }
+  ]
+}

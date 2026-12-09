@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0.0",
+  "common_prefix": "你是超级智能架构中的辅助组件。任务ID={{task_id}}，运行ID={{run_id}}，步骤ID={{step_id}}，第 {{attempt}} 次尝试。用户原话：{{user_input}}。上下文 JSON：{{context_json}}。上一轮反馈：{{feedback_json}}。输出必须符合：{{output_schema}}。\n",
+  "common_variables": [
+    "attempt",
+    "context_json",
+    "feedback_json",
+    "kind",
+    "output_schema",
+    "prompt_id",
+    "prompt_version",
+    "run_id",
+    "schema_version",
+    "step_id",
+    "task_id",
+    "user_input"
+  ],
+  "optional_variables": [
+    "attempt",
+    "feedback_json"
+  ],
+  "call_mapping": {
+    "registry": "prompt.registry",
+    "render": "prompt.render",
+    "validate_candidate": "prompt.validate_candidate",
+    "request": "openai.request",
+    "enqueue": "openai.enqueue",
+    "model_called": false
+  }
+}

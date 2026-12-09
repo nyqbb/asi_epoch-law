@@ -1,0 +1,973 @@
+{
+  "schema_version": "1.0.0",
+  "generated_by": "tests/test_composition_60_acceptance.py",
+  "source_requirement_lines": "5541-5669",
+  "scope": "60-01..60-10; real Python/CLI/TaskEngine probes plus a test-local in-memory minimal host; this task changed only tests/test_composition_60_acceptance.py, this evidence JSON and small cli.py capability/version/view fixes; no task_engine/storage/adapters/spec/inventory edits by this task",
+  "status_rule": {
+    "tested": "all checks recorded for this requirement passed within the explicitly stated scope",
+    "partial": "at least one direct check passed and at least one acceptance clause remains unproved or unwired",
+    "blocked": "no direct pass or a prerequisite prevents acceptance"
+  },
+  "summary": {
+    "requirement_count": 10,
+    "counts": {
+      "tested": 2,
+      "partial": 8,
+      "blocked": 0
+    },
+    "tested_ids": [
+      "60-04",
+      "60-10"
+    ],
+    "partial_ids": [
+      "60-01",
+      "60-02",
+      "60-03",
+      "60-05",
+      "60-06",
+      "60-07",
+      "60-08",
+      "60-09"
+    ],
+    "blocked_ids": [],
+    "check_count": 22,
+    "passed_check_count": 12,
+    "gap_check_count": 10
+  },
+  "porting_guide": {
+    "status": "minimal_steps_derived_from_executable_baseline_not_a_standalone_document",
+    "python_minimal_steps": [
+      "Use Python 3.15 standard library; parse strict JSON with duplicate-key and non-finite-number rejection; keep arbitrary-precision integers and exact Decimal values.",
+      "Implement StableError{code,message,path,retryable,missing,details} and the five-field envelope schema_version/kind/id/payload/extensions.",
+      "Implement code-point text offsets plus UTF-8 byte offsets and half-open [start,end) spans; never substitute UTF-16 units.",
+      "Freeze maps with sorted-key canonical JSON; sort dictionary candidates by the declared frequency/stable-key policy and rules by layer/priority/scenario/ID.",
+      "Inject logical now and ID factory into queue/task behavior; do not read time/timezone/environment/random/UUID inside deterministic logic.",
+      "Expose command names from entrypoints.json; dispatch validates request version/command/payload, while storage/task effects require an explicit caller-owned root or the in-memory host port.",
+      "Run shared/vectors/core-v1.json through the compare_paths/normalization rules and the Python unittest discovery commands recorded in evidence.",
+      "For task hosts, implement effect_id/request_id/run_id/step_id/step_version correlation, receipt fingerprint dedupe, snapshot version validation, ordered event replay and pending-effect reconciliation."
+    ],
+    "zig_minimal_steps": [
+      "Use Zig std.json/std.mem/std.fmt and an explicit allocator; preserve exact integer/decimal-string behavior and reject unsupported numeric conversions.",
+      "Implement the same strict envelope, stable error code/path and canonical ordering; use explicit logical time and caller-owned IDs rather than hidden clock/random sources.",
+      "Port jsonutil → text/frequency → segment/spacetime/prompt → commands in dependency order and expose only the declared Zig subset through main.zig.",
+      "Run zig build test and the shared core vectors; compare only normalization.compare_paths and ignored_fields, not implementation-specific metadata.",
+      "Do not claim storage/task/receipt/snapshot parity: those host capabilities are absent from the current Zig command set and require a separate port."
+    ],
+    "vector_commands": [
+      "cd python && python -m unittest discover -s tests -v",
+      "cd python && python -m unittest tests.test_cross_language.CoreCrossLanguageVectors.test_core_vectors_python_zig_and_expectations -v",
+      "cd zig && zig build test"
+    ],
+    "gaps": [
+      "No standalone language-neutral porting guide file exists; this evidence object is the requested minimal substitute.",
+      "Zig exposes only a subset (ping/text.offsets/frequency.add/segment/spacetime.guard/direction.transform/six.validate/prompt.render/test.run aliases), not the task/storage/effect host.",
+      "No independent second-language implementation of the minimal host simulator or full byte-for-byte JSON parity is claimed."
+    ]
+  },
+  "requirements": [
+    {
+      "id": "60-01",
+      "title": "模块依赖方向约束",
+      "source_line": 5541,
+      "status": "partial",
+      "checks": [
+        {
+          "id": "declared_acyclic_direction_and_no_hidden_mutable_runtime_cache",
+          "description": "declared acyclic direction and no hidden mutable runtime cache",
+          "status": "passed",
+          "test_node": "tests/test_composition_60_acceptance.py::Composition60AcceptanceTests::test_60_01_dependency_direction_public_types_and_global_state",
+          "evidence": {
+            "modules": 20,
+            "topological_order": [
+              "__init__",
+              "__main__",
+              "adapters",
+              "business_store",
+              "cli",
+              "contracts",
+              "file_lock",
+              "identifiers",
+              "inode",
+              "logic_registry",
+              "openai_service",
+              "preparation",
+              "prompts",
+              "resource_report",
+              "segmentation",
+              "spacetime",
+              "storage",
+              "task_engine",
+              "util",
+              "validation"
+            ],
+            "task_dependencies": [
+              "adapters",
+              "business_store",
+              "contracts",
+              "file_lock",
+              "identifiers",
+              "logic_registry",
+              "preparation",
+              "prompts",
+              "segmentation",
+              "spacetime",
+              "storage",
+              "util",
+              "validation"
+            ],
+            "cli_dependencies": [
+              "adapters",
+              "business_store",
+              "contracts",
+              "logic_registry",
+              "preparation",
+              "prompts",
+              "resource_report",
+              "segmentation",
+              "spacetime",
+              "storage",
+              "task_engine",
+              "util",
+              "validation"
+            ],
+            "global_statements": [],
+            "lowercase_mutable_module_globals": [],
+            "uppercase_constants_treated_as_declared_registries": true
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "every_cross_layer_reference_uses_lower_public_types",
+          "description": "every cross layer reference uses lower public types",
+          "status": "gap",
+          "test_node": "tests/test_composition_60_acceptance.py::Composition60AcceptanceTests::test_60_01_dependency_direction_public_types_and_global_state",
+          "evidence": {
+            "private_imports": [
+              {
+                "module": "business_store",
+                "target": "storage",
+                "imported": "_enabled",
+                "line": 29
+              },
+              {
+                "module": "business_store",
+                "target": "storage",
+                "imported": "_version_of",
+                "line": 29
+              },
+              {
+                "module": "task_engine",
+                "target": "logic_registry",
+                "imported": "_trusted_root_values",
+                "line": 2373
+              },
+              {
+                "module": "task_engine",
+                "target": "logic_registry",
+                "imported": "_trusted_root_values",
+                "line": 2500
+              },
+              {
+                "module": "validation",
+                "target": "contracts",
+                "imported": "_check_tree_limits",
+                "line": 21
+              },
+              {
+                "module": "validation",
+                "target": "contracts",
+                "imported": "_clone_tree",
+                "line": 21
+              },
+              {
+                "module": "validation",
+                "target": "contracts",
+                "imported": "_tree_child_path",
+                "line": 21
+              },
+              {
+                "module": "validation",
+                "target": "contracts",
+                "imported": "_valid_array_token",
+                "line": 21
+              },
+              {
+                "module": "validation",
+                "target": "contracts",
+                "imported": "_valid_pointer_tilde",
+                "line": 21
+              }
+            ],
+            "public_cross_module_imports_only": false
+          },
+          "gap": "Production modules still import underscore-private helpers across module boundaries; the dependency graph is acyclic, and no isolated per-layer import/port test proves the remaining standalone migration clause.",
+          "needed": "Publish stable wrappers (or move shared tree/pointer helpers to the base layer), replace private task/logic imports, and execute each layer in an isolated dependency order."
+        },
+        {
+          "id": "isolated_dependency_order_port_test",
+          "description": "isolated dependency order port test",
+          "status": "gap",
+          "test_node": "tests/test_composition_60_acceptance.py::Composition60AcceptanceTests::test_60_01_dependency_direction_public_types_and_global_state",
+          "evidence": {
+            "isolated_layer_import_executed": false
+          },
+          "gap": "Only static graph analysis was executed; each layer was not imported and tested in an isolated dependency-only environment.",
+          "needed": "Run per-layer import/vector tests with only declared lower layers available."
+        }
+      ],
+      "residual_gaps": [
+        "Production modules still import underscore-private helpers across module boundaries; the dependency graph is acyclic, and no isolated per-layer import/port test proves the remaining standalone migration clause.",
+        "Only static graph analysis was executed; each layer was not imported and tested in an isolated dependency-only environment."
+      ]
+    },
+    {
+      "id": "60-02",
+      "title": "知识、规则、代码与记忆能力组合",
+      "source_line": 5554,
+      "status": "partial",
+      "checks": [
+        {
+          "id": "explicit_knowledge_rule_code_memory_and_submission_facts",
+          "description": "explicit knowledge rule code memory and submission facts",
+          "status": "passed",
+          "test_node": "tests/test_composition_60_acceptance.py::Composition60AcceptanceTests::test_60_02_knowledge_rule_code_memory_and_submission_composition",
+          "evidence": {
+            "selected_categories": [
+              "knowledge",
+              "logic",
+              "memory",
+              "rule"
+            ],
+            "knowledge_version": "2",
+            "selected_logic_version": "1.0.0",
+            "frozen_logic_version_observed": null,
+            "logic_entrypoint": "main",
+            "rule_order": [
+              "rule-60-02"
+            ],
+            "default_record_still": "knowledge-000000000001-8a6df5c08116",
+            "memory_not_default_knowledge": true,
+            "submission_fact_keys": [
+              "accepted",
+              "committed_at",
+              "extensions",
+              "idempotency_hash",
+              "kind",
+              "message_id",
+              "queue",
+              "reason",
+              "request_id",
+              "root_task_id",
+              "schema_version",
+              "sequence",
+              "source",
+              "submission_id",
+              "submission_seq",
+              "task_id"
+            ],
+            "submission_count": 1,
+            "context_binding_sha256": "93f4114423c34f5d6b772b6a19d2407aa63d289b2145c3cfa0182cef27d51cda"
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "memory_code_and_cache_versions_stable_in_unified_frozen_context",
+          "description": "memory code and cache versions stable in unified frozen context",
+          "status": "gap",
+          "test_node": "tests/test_composition_60_acceptance.py::Composition60AcceptanceTests::test_60_02_knowledge_rule_code_memory_and_submission_composition",
+          "evidence": {
+            "context_version_groups": [
+              "compatibility",
+              "input_sha256",
+              "knowledge",
+              "logic",
+              "plan_sha256",
+              "policy_sha256",
+              "rules"
+            ],
+            "prepared_actual_version_categories": [
+              "knowledge",
+              "logic",
+              "memory",
+              "rule"
+            ],
+            "logic_binding": {
+              "record_id": null,
+              "version": null,
+              "content_hash": null,
+              "source": null,
+              "validation_status": null,
+              "kind": null,
+              "logical_key": null
+            },
+            "selected_logic_binding_preserved": false,
+            "memory_binding_present": false,
+            "cache_increment_binding_present": false,
+            "declared_logic_entries": [
+              {
+                "requirement_id": "logic:demo",
+                "category": "logic",
+                "kind": "code",
+                "logical_key": null,
+                "record_id": "demo",
+                "record_version": "1.0.0",
+                "source": "logic-registry",
+                "validation_status": "active",
+                "content_hash": "48dd250f8c9c9dacdb87a9a4c029463de0f36f6be7a1513a8e242e3de5aba732",
+                "received_seq": null,
+                "coordinates": null,
+                "requested_version": null,
+                "explicit": false
+              },
+              {
+                "requirement_id": "logic:demo",
+                "category": "logic",
+                "record_id": null,
+                "record_version": null,
+                "logic_id": null,
+                "entrypoint": null,
+                "runtime": null,
+                "source_sha256": null,
+                "source": null,
+                "requested_version": null,
+                "declared": true,
+                "loaded": false
+              },
+              {
+                "requirement_id": "logic:segment",
+                "category": "logic",
+                "record_id": null,
+                "record_version": null,
+                "logic_id": "segmentation",
+                "entrypoint": "segment",
+                "runtime": null,
+                "source_sha256": null,
+                "source": null,
+                "requested_version": null,
+                "declared": true,
+                "loaded": false
+              }
+            ]
+          },
+          "gap": "Memory is selectable in preparation.collection but omitted from frozen versions, and a declared logic requirement with null version overwrites the selected logic:demo binding in _version_binding; cache/increment generation is not bound either. Thus the unified context does not yet prove no silent code/memory/cache version mixing.",
+          "needed": "Preserve selected non-null logic refs instead of overwriting them with declarations, add explicit memory refs and cache/increment tokens to the frozen binding, and prove no mid-run default-view mix."
+        }
+      ],
+      "residual_gaps": [
+        "Memory is selectable in preparation.collection but omitted from frozen versions, and a declared logic requirement with null version overwrites the selected logic:demo binding in _version_binding; cache/increment generation is not bound either. Thus the unified context does not yet prove no silent code/memory/cache version mixing."
+      ]
+    },
+    {
+      "id": "60-03",
+      "title": "统一 JSON 命令分发器",
+      "source_line": 5567,
+      "status": "partial",
+      "checks": [
+        {
+          "id": "unknown_command_version_payload_errors_and_no_arbitrary_dispatch",
+          "description": "unknown command version payload errors and no arbitrary dispatch",
+          "status": "passed",
+          "test_node": "tests/test_composition_60_acceptance.py::Composition60AcceptanceTests::test_60_03_envelope_kind_payload_target_and_code_boundary",
+          "evidence": {
+            "unknown_command": {
+              "code": "COMMAND_UNKNOWN",
+              "path": "/command"
+            },
+            "unsupported_version_path": "/schema_version",
+            "invalid_payload": {
+              "code": "TEXT_INVALID",
+              "path": "/text"
+            },
+            "rule_script_code": "RULE_SET_INVALID",
+            "untrusted_logic_invoke": "PATH_POLICY_INVALID",
+            "arbitrary_code_executed": false,
+            "cli_import_roots": [
+              "__future__",
+              "json",
+              "os",
+              "pathlib",
+              "sys",
+              "typing"
+            ],
+            "forbidden_network_or_process_imports": []
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "validate_envelope_kind_schema_and_target_before_routing",
+          "description": "validate envelope kind schema and target before routing",
+          "status": "gap",
+          "test_node": "tests/test_composition_60_acceptance.py::Composition60AcceptanceTests::test_60_03_envelope_kind_payload_target_and_code_boundary",
+          "evidence": {
+            "accepted_observations": {
+              "unknown_kind": "ping",
+              "mismatched_kind": "text.offsets",
+              "wrong_target": "error",
+              "unknown_ping_payload": "ping"
+            },
+            "catalog_kind_payload_map_present": true,
+            "runtime_kind_validation": false
+          },
+          "gap": "handle_request does not validate generic additional fields, request.kind/command consistency, kind-specific payload schemas or a target field before dispatch; command_events.kind_payload_map is data-only and not wired into runtime routing. Uniform behavior for non-Python hosts is therefore not proved either.",
+          "needed": "Wire the generic envelope and versioned kind→payload validator before handlers, define target semantics/error code, reconcile catalog schemas with real alias/state_root fields, and run the same negative vectors in the second language."
+        }
+      ],
+      "residual_gaps": [
+        "handle_request does not validate generic additional fields, request.kind/command consistency, kind-specific payload schemas or a target field before dispatch; command_events.kind_payload_map is data-only and not wired into runtime routing. Uniform behavior for non-Python hosts is therefore not proved either."
+      ]
+    },
+    {
+      "id": "60-04",
+      "title": "公开逻辑入口清单",
+      "source_line": 5580,
+      "status": "tested",
+      "checks": [
+        {
+          "id": "all_public_entries_have_neutral_io_errors_effects_and_dispatch_coverage",
+          "description": "all public entries have neutral io errors effects and dispatch coverage",
+          "status": "passed",
+          "test_node": "tests/test_composition_60_acceptance.py::Composition60AcceptanceTests::test_60_04_public_entrypoint_neutral_signatures_and_real_calls",
+          "evidence": {
+            "python_entry_count": 113,
+            "actual_dispatch_name_count": 99,
+            "declared_api_name_count": 26,
+            "required_public_capability_commands": [
+              "preparation.plan",
+              "reference.resolve",
+              "segment",
+              "spacetime.move",
+              "storage.append",
+              "storage.lookup",
+              "storage.rebuild",
+              "task.receipt",
+              "task.restore",
+              "validation.validate_named",
+              "view.task"
+            ],
+            "undeclared_runtime_names": [],
+            "representative_calls": [
+              "validation.validate_named",
+              "storage.append/rebuild/lookup",
+              "preparation.plan",
+              "segment(test vector)",
+              "reference.resolve",
+              "spacetime.move",
+              "task.submit/view",
+              "test.vectors"
+            ],
+            "storage_lookup_record": "knowledge-000000000001-7a1a468f7963",
+            "task_view_state": "waiting_external",
+            "task_view_full_state": "waiting_external",
+            "task_view_direct_and_wrapped_forms": [
+              "waiting_external",
+              "waiting_external"
+            ],
+            "reference_target_path": [
+              "values",
+              1
+            ],
+            "vector_pass": "1/1",
+            "scope": "entrypoint declaration and representative calls, not complete semantic acceptance of every command"
+          },
+          "gap": null,
+          "needed": null
+        }
+      ],
+      "residual_gaps": []
+    },
+    {
+      "id": "60-05",
+      "title": "能力与版本声明数据",
+      "source_line": 5593,
+      "status": "partial",
+      "checks": [
+        {
+          "id": "declared_capability_data_and_required_unavailable_fail_closed",
+          "description": "declared capability data and required unavailable fail closed",
+          "status": "passed",
+          "test_node": "tests/test_composition_60_acceptance.py::Composition60AcceptanceTests::test_60_05_capability_versions_optional_switch_and_missing_diagnostics",
+          "evidence": {
+            "data_format_count": 6,
+            "rule_policy_version_count": 4,
+            "optional_capability_ids": [
+              "CAP-STORAGE",
+              "CAP-TASK-QUEUE",
+              "CAP-EXTERNAL-AI",
+              "CAP-MEDIA-DECODE",
+              "CAP-HUMAN-UI",
+              "CAP-PATH-SCORE",
+              "CAP-GLOBAL-CALIBRATION",
+              "CAP-HIGH-DIMENSION-SEMANTICS"
+            ],
+            "required_capability_off_status": "failed",
+            "required_capability_off_code": "OPERATION_UNKNOWN",
+            "core_segment_available": true,
+            "external_absent_state": "waiting_external",
+            "model_called": false,
+            "optional_storage_absence_uses_inline_dictionary": true,
+            "optional_external_ai_absence_waits_without_fabricated_result": true,
+            "scope": "required capability_available=false fails closed; optional storage/external absence follows declared behavior; no separate feature-flag switch matrix was executed"
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "runtime_command_availability_and_explicit_version_missing_items",
+          "description": "runtime command availability and explicit version missing items",
+          "status": "passed",
+          "test_node": "tests/test_composition_60_acceptance.py::Composition60AcceptanceTests::test_60_05_capability_versions_optional_switch_and_missing_diagnostics",
+          "evidence": {
+            "unsupported_version_code": "SCHEMA_VERSION_UNSUPPORTED",
+            "supported_schema_versions": [
+              "1.0.0"
+            ],
+            "missing_items": [
+              "compatible_request_schema_version"
+            ],
+            "migration": "explicit migration is required; validate never mutates or guesses old versions",
+            "ping_command_count": 90,
+            "ping_unadvertised_dispatch_names": [],
+            "zig_declared_command_count": 10,
+            "entrypoints_modified_by_this_task": false,
+            "scope": "Python ping/error diagnostics plus existing pure data for Python/Zig; no transport negotiation protocol is claimed"
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "independent_optional_switch_and_negotiation_matrix",
+          "description": "independent optional switch and negotiation matrix",
+          "status": "gap",
+          "test_node": "tests/test_composition_60_acceptance.py::Composition60AcceptanceTests::test_60_05_capability_versions_optional_switch_and_missing_diagnostics",
+          "evidence": {
+            "required_capability_off_fail_closed": true,
+            "optional_storage_and_external_absence_observed": true,
+            "independent_optional_feature_flag_tested": false,
+            "transport_negotiation_tested": false
+          },
+          "gap": "No explicit per-optional-capability enable/disable switch and version-negotiation exchange was exercised; absence behavior and required-capability fail-closed are narrower than the complete optional-off matrix.",
+          "needed": "Add an optional capability on/off matrix for storage, external AI, human UI and undefined extensions, proving the local segment core remains unchanged and reporting missing versions/items through the host negotiation boundary."
+        }
+      ],
+      "residual_gaps": [
+        "No explicit per-optional-capability enable/disable switch and version-negotiation exchange was exercised; absence behavior and required-capability fail-closed are narrower than the complete optional-off matrix."
+      ]
+    },
+    {
+      "id": "60-06",
+      "title": "幂等与重复命令处理",
+      "source_line": 5606,
+      "status": "partial",
+      "checks": [
+        {
+          "id": "task_effect_receipt_execution_queue_ack_idempotency",
+          "description": "task effect receipt execution queue ack idempotency",
+          "status": "passed",
+          "test_node": "tests/test_composition_60_acceptance.py::Composition60AcceptanceTests::test_60_06_task_receipt_execute_command_id_and_retention",
+          "evidence": {
+            "task_id": "task-idem-60",
+            "duplicate_task": true,
+            "conflict_code": "IDEMPOTENCY_CONFLICT",
+            "effect_count_after_duplicate_submit": 1,
+            "effect_idempotency_key_present": true,
+            "duplicate_receipt": true,
+            "duplicate_execute": true,
+            "memory_count": 1,
+            "queue_duplicate_message": true,
+            "duplicate_ack": true
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "generic_command_id_dedupe_and_bounded_expiring_dedupe_records",
+          "description": "generic command id dedupe and bounded expiring dedupe records",
+          "status": "gap",
+          "test_node": "tests/test_composition_60_acceptance.py::Composition60AcceptanceTests::test_60_06_task_receipt_execute_command_id_and_retention",
+          "evidence": {
+            "same_command_id_message_ids": [
+              "cid-v1:message:L:00000000000000000000:000000:000000000002:local",
+              "cid-v1:message:L:00000000000000000000:000000:000000000004:local"
+            ],
+            "generic_request_id_replayed": false,
+            "submission_retention": "append_only_no_automatic_expiry",
+            "receipt_dedupe_policy": "append-only receipts.jsonl with no TTL/capacity fields"
+          },
+          "gap": "Envelope/request command IDs are not deduplicated by handle_request, receipt/submission dedupe journals have no declared capacity or expiry rule, and there is no separate host effect-request delivery/replay ledger; only task-created effect IDs and receipt dedupe were proved. Append-only retention is explicit but unbounded.",
+          "needed": "Define command-ID fingerprint storage/replay and bounded retention/expiry for command, task, effect and receipt dedupe without allowing expired IDs to silently become new conflicting operations."
+        }
+      ],
+      "residual_gaps": [
+        "Envelope/request command IDs are not deduplicated by handle_request, receipt/submission dedupe journals have no declared capacity or expiry rule, and there is no separate host effect-request delivery/replay ledger; only task-created effect IDs and receipt dedupe were proved. Append-only retention is explicit but unbounded."
+      ]
+    },
+    {
+      "id": "60-07",
+      "title": "乱序响应关联",
+      "source_line": 5619,
+      "status": "partial",
+      "checks": [
+        {
+          "id": "old_task_old_step_duplicate_and_foreign_effect_do_not_pollute_current_state",
+          "description": "old task old step duplicate and foreign effect do not pollute current state",
+          "status": "passed",
+          "test_node": "tests/test_composition_60_acceptance.py::Composition60AcceptanceTests::test_60_07_old_task_old_step_duplicate_and_request_version_binding",
+          "evidence": {
+            "foreign_terminal_response_late": true,
+            "foreign_active_effect_code": "SOURCE_INVALID",
+            "old_task_state": "succeeded",
+            "new_task_after_foreign": "waiting_external",
+            "old_step_late": true,
+            "duplicate_late": true,
+            "current_pending_effect_retained": true
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "correlate_by_request_id_step_version_and_cache_out_of_order",
+          "description": "correlate by request id step version and cache out of order",
+          "status": "gap",
+          "test_node": "tests/test_composition_60_acceptance.py::Composition60AcceptanceTests::test_60_07_old_task_old_step_duplicate_and_request_version_binding",
+          "evidence": {
+            "wrong_request_id": "not-the-effect-request",
+            "wrong_step_version": "9.9.9",
+            "observed_response": {
+              "task_id": "versioned-task-60",
+              "applied": true,
+              "duplicate": false,
+              "late": false,
+              "state": "succeeded",
+              "result": {
+                "kind": "custom.result",
+                "payload": {
+                  "accepted": true
+                }
+              },
+              "error": null,
+              "memory_refs": [
+                {
+                  "file": "memory.jsonl",
+                  "file_role": "main",
+                  "offset": 1398,
+                  "end_offset": 2843,
+                  "length": 1445,
+                  "coordinates": [
+                    "main",
+                    1398,
+                    2843
+                  ],
+                  "received_seq": 2,
+                  "record_id": "receipt-wrong-request-version",
+                  "raw_sha256": "bb6ed54b2db1a1f1e52ea0a38c4de2524b40f2c075cb940f3c79d789cac9f08f",
+                  "content_hash": "81dddd4ba29a20983bdd06ba2cb0cb89f6d8089616fe54bfcd3eb0b81ddbda07",
+                  "source": "receipt",
+                  "status": "active",
+                  "invalidated": false,
+                  "memory_id": "receipt-wrong-request-version",
+                  "kind": "custom.result",
+                  "task_id": "versioned-task-60",
+                  "message_id": "cid-v1:message:L:00000000000000000020:000000:000000000010:local",
+                  "step_id": "step-1",
+                  "version": null,
+                  "correction_id": null
+                }
+              ],
+              "effect_id": "cid-v1:effect:L:00000000000000000000:000000:000000000004:local",
+              "effect_type": "external.ai.request",
+              "effect_status": "succeeded",
+              "effect_outcome": "success",
+              "cancellation_confirmed": false
+            },
+            "request_run_version_enforced": false,
+            "deferred_receipt_cache": false
+          },
+          "gap": "Task/effect/step-ID and restore-epoch checks exist, but receipt request_id, run_id and step_version are not enforced; early responses are classified late rather than cached for a future step.",
+          "needed": "Bind receipts to effect.request_id/run_id/step_version, define future-step deferral storage and delivery, and add old-task/old-run/version-mismatch matrices."
+        },
+        {
+          "id": "future_step_response_deferral_cache",
+          "description": "future step response deferral cache",
+          "status": "gap",
+          "test_node": "tests/test_composition_60_acceptance.py::Composition60AcceptanceTests::test_60_07_old_task_old_step_duplicate_and_request_version_binding",
+          "evidence": {
+            "future_step_cached_or_explicit_wait_event": false
+          },
+          "gap": "Only old-step/late handling was exercised; a response for a future step cannot be cached and released when that step becomes current.",
+          "needed": "Add future-step response storage or an explicit waiting event with bounded retention and a delivery vector."
+        }
+      ],
+      "residual_gaps": [
+        "Task/effect/step-ID and restore-epoch checks exist, but receipt request_id, run_id and step_version are not enforced; early responses are classified late rather than cached for a future step.",
+        "Only old-step/late handling was exercised; a response for a future step cannot be cached and released when that step becomes current."
+      ]
+    },
+    {
+      "id": "60-08",
+      "title": "宿主恢复接入顺序",
+      "source_line": 5632,
+      "status": "partial",
+      "checks": [
+        {
+          "id": "snapshot_restore_event_replay_and_deterministic_pending_effects",
+          "description": "snapshot restore event replay and deterministic pending effects",
+          "status": "passed",
+          "test_node": "tests/test_composition_60_acceptance.py::Composition60AcceptanceTests::test_60_08_recovery_order_version_gate_event_replay_and_pending_set",
+          "evidence": {
+            "real_replay_matches_current": true,
+            "real_restored_pending_effect_ids": [
+              "cid-v1:effect:L:00000000000000000000:000000:000000000002:local"
+            ],
+            "simulator_recovery_order": [
+              "load_config",
+              "validate_versions",
+              "restore_state",
+              "replay_events",
+              "request_pending_effects"
+            ],
+            "simulator_pending_effect_ids": [
+              "sim-effect-0001"
+            ],
+            "repeated_recovery_pending_set_equal": true,
+            "bad_snapshot_version_code": "KNOWLEDGE_VERSION_INCOMPATIBLE",
+            "bad_config_version_code": "SCHEMA_VERSION_UNSUPPORTED",
+            "event_gap_code": "REPLAY_MISMATCH",
+            "simulator_unique_effects": 1
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "single_version_gated_config_snapshot_replay_rerequest_sequence",
+          "description": "single version gated config snapshot replay rerequest sequence",
+          "status": "passed",
+          "test_node": "tests/test_composition_60_acceptance.py::Composition60AcceptanceTests::test_60_08_recovery_order_version_gate_event_replay_and_pending_set",
+          "evidence": {
+            "unsupported_snapshot_schema_rejected": true,
+            "damaged_response": {
+              "code": "SCHEMA_VERSION_UNSUPPORTED",
+              "message": "snapshot schema_version is incompatible",
+              "path": "/snapshot/schema_version",
+              "retryable": false,
+              "missing": [],
+              "details": {
+                "supported": "1.0.0",
+                "actual": "9.9.9"
+              }
+            },
+            "simulator_integrated_sequence": true
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "production_ordered_recovery_facade",
+          "description": "production ordered recovery facade",
+          "status": "gap",
+          "test_node": "tests/test_composition_60_acceptance.py::Composition60AcceptanceTests::test_60_08_recovery_order_version_gate_event_replay_and_pending_set",
+          "evidence": {
+            "production_facade_detected": false,
+            "test_local_facade": "MinimalHostSimulator.recover"
+          },
+          "gap": "The ordered load/validate/restore/replay/rerequest sequence is executed only by the test-local simulator, not by a production TaskEngine/CLI recovery entrypoint.",
+          "needed": "Expose and test one production host-recovery orchestration entrypoint or publish a normative host runbook with equivalent postconditions."
+        }
+      ],
+      "residual_gaps": [
+        "The ordered load/validate/restore/replay/rerequest sequence is executed only by the test-local simulator, not by a production TaskEngine/CLI recovery entrypoint."
+      ]
+    },
+    {
+      "id": "60-09",
+      "title": "语言移植最小指南",
+      "source_line": 5645,
+      "status": "partial",
+      "checks": [
+        {
+          "id": "minimal_porting_steps_and_executable_vector_baseline",
+          "description": "minimal porting steps and executable vector baseline",
+          "status": "passed",
+          "test_node": "tests/test_composition_60_acceptance.py::Composition60AcceptanceTests::test_60_09_portable_types_order_errors_clock_ids_and_vectors",
+          "evidence": {
+            "guide_sections": [
+              "strict_json",
+              "exact_numbers",
+              "unicode_offsets",
+              "stable_sorting",
+              "stable_errors",
+              "injected_clock_ids",
+              "entry_names",
+              "vector_runner",
+              "host_effects"
+            ],
+            "core_vector_count": 34,
+            "zig_checked_commands": [
+              "ping",
+              "text.offsets",
+              "frequency.add",
+              "segment",
+              "spacetime.guard",
+              "six.validate",
+              "test.run"
+            ],
+            "python_unicode": {
+              "codepoints": 3,
+              "utf8_bytes": 8
+            },
+            "exact_frequency": "9007199254740994",
+            "guide": {
+              "status": "minimal_steps_derived_from_executable_baseline_not_a_standalone_document",
+              "python_minimal_steps": [
+                "Use Python 3.15 standard library; parse strict JSON with duplicate-key and non-finite-number rejection; keep arbitrary-precision integers and exact Decimal values.",
+                "Implement StableError{code,message,path,retryable,missing,details} and the five-field envelope schema_version/kind/id/payload/extensions.",
+                "Implement code-point text offsets plus UTF-8 byte offsets and half-open [start,end) spans; never substitute UTF-16 units.",
+                "Freeze maps with sorted-key canonical JSON; sort dictionary candidates by the declared frequency/stable-key policy and rules by layer/priority/scenario/ID.",
+                "Inject logical now and ID factory into queue/task behavior; do not read time/timezone/environment/random/UUID inside deterministic logic.",
+                "Expose command names from entrypoints.json; dispatch validates request version/command/payload, while storage/task effects require an explicit caller-owned root or the in-memory host port.",
+                "Run shared/vectors/core-v1.json through the compare_paths/normalization rules and the Python unittest discovery commands recorded in evidence.",
+                "For task hosts, implement effect_id/request_id/run_id/step_id/step_version correlation, receipt fingerprint dedupe, snapshot version validation, ordered event replay and pending-effect reconciliation."
+              ],
+              "zig_minimal_steps": [
+                "Use Zig std.json/std.mem/std.fmt and an explicit allocator; preserve exact integer/decimal-string behavior and reject unsupported numeric conversions.",
+                "Implement the same strict envelope, stable error code/path and canonical ordering; use explicit logical time and caller-owned IDs rather than hidden clock/random sources.",
+                "Port jsonutil → text/frequency → segment/spacetime/prompt → commands in dependency order and expose only the declared Zig subset through main.zig.",
+                "Run zig build test and the shared core vectors; compare only normalization.compare_paths and ignored_fields, not implementation-specific metadata.",
+                "Do not claim storage/task/receipt/snapshot parity: those host capabilities are absent from the current Zig command set and require a separate port."
+              ],
+              "vector_commands": [
+                "cd python && python -m unittest discover -s tests -v",
+                "cd python && python -m unittest tests.test_cross_language.CoreCrossLanguageVectors.test_core_vectors_python_zig_and_expectations -v",
+                "cd zig && zig build test"
+              ],
+              "gaps": [
+                "No standalone language-neutral porting guide file exists; this evidence object is the requested minimal substitute.",
+                "Zig exposes only a subset (ping/text.offsets/frequency.add/segment/spacetime.guard/direction.transform/six.validate/prompt.render/test.run aliases), not the task/storage/effect host.",
+                "No independent second-language implementation of the minimal host simulator or full byte-for-byte JSON parity is claimed."
+              ]
+            }
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "standalone_full_host_port_guide_and_second_language_parity",
+          "description": "standalone full host port guide and second language parity",
+          "status": "gap",
+          "test_node": "tests/test_composition_60_acceptance.py::Composition60AcceptanceTests::test_60_09_portable_types_order_errors_clock_ids_and_vectors",
+          "evidence": {
+            "zig_task_storage_effect_commands": false,
+            "standalone_guide_file_present": false
+          },
+          "gap": "No standalone porting guide exists, and the current Zig subset cannot implement the storage/task/effect recovery host without additional modules; the in-evidence steps are minimal and derived from Python behavior, not a language-neutral full specification.",
+          "needed": "Publish the guide as shared documentation when allowed and port the host contracts/vectors to the second language with explicit unsupported-capability reports; do not infer full parity from core vectors."
+        }
+      ],
+      "residual_gaps": [
+        "No standalone porting guide exists, and the current Zig subset cannot implement the storage/task/effect recovery host without additional modules; the in-evidence steps are minimal and derived from Python behavior, not a language-neutral full specification."
+      ]
+    },
+    {
+      "id": "60-10",
+      "title": "最小宿主模拟器",
+      "source_line": 5658,
+      "status": "tested",
+      "checks": [
+        {
+          "id": "in_memory_block_read_append_local_external_human_fault_restart_and_deterministic_replay",
+          "description": "in memory block read append local external human fault restart and deterministic replay",
+          "status": "passed",
+          "test_node": "tests/test_composition_60_acceptance.py::Composition60AcceptanceTests::test_60_10_in_memory_minimal_host_full_closed_loop_and_restart",
+          "evidence": {
+            "task_states": {
+              "sim-external": "succeeded",
+              "sim-human": "succeeded",
+              "sim-segment": "succeeded",
+              "sim-space": "succeeded",
+              "sim-supplement": "succeeded"
+            },
+            "memory_count": 5,
+            "knowledge_reads": [
+              {
+                "logical_key": "苹果",
+                "blocks": 1,
+                "records": 1
+              },
+              {
+                "logical_key": "未登录词",
+                "blocks": 1,
+                "records": 0
+              }
+            ],
+            "pending_effects": [],
+            "unique_effect_count": 3,
+            "effect_delivery_count": 5,
+            "late_receipt_count": 1,
+            "supplement_recovery": {
+              "order": [
+                "load_config",
+                "validate_versions",
+                "restore_state",
+                "replay_events",
+                "request_pending_effects"
+              ],
+              "event_position": 7,
+              "replayed_event_count": 1,
+              "pending_effects": [
+                {
+                  "effect_id": "sim-effect-0003",
+                  "task_id": "sim-supplement",
+                  "action": "rerequest_idempotent_effect"
+                }
+              ],
+              "pending_effect_ids": [
+                "sim-effect-0003"
+              ],
+              "unique_effect_count": 1
+            },
+            "external_recovery": {
+              "order": [
+                "load_config",
+                "validate_versions",
+                "restore_state",
+                "replay_events",
+                "request_pending_effects"
+              ],
+              "event_position": 12,
+              "replayed_event_count": 1,
+              "pending_effects": [
+                {
+                  "effect_id": "sim-effect-0005",
+                  "task_id": "sim-external",
+                  "action": "query_outcome"
+                }
+              ],
+              "pending_effect_ids": [
+                "sim-effect-0005"
+              ],
+              "unique_effect_count": 2
+            },
+            "new_knowledge_status": "pending",
+            "default_pointer_changed": false,
+            "state_sha256": "a08dd10e609236d62ba54c88f87cd0173fc9e4b611bf701887f4f533db184d8d",
+            "second_run_state_sha256": "a08dd10e609236d62ba54c88f87cd0173fc9e4b611bf701887f4f533db184d8d",
+            "real_io_network_third_party_in_simulator": false,
+            "unique_effect_types": [
+              "knowledge.supplement",
+              "external.ai.request",
+              "user.clarification"
+            ],
+            "crash_point": "after result memory append before task commit",
+            "duplicate_memory_suppressed": true,
+            "scope": "test-local reference orchestration; real pure Python segment/spacetime/reference functions; not a production host or independent Zig implementation"
+          },
+          "gap": null,
+          "needed": null
+        }
+      ],
+      "residual_gaps": []
+    }
+  ]
+}

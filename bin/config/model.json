@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0.0",
+  "enabled": false,
+  "protocol": "openai_compatible_chat",
+  "base_url": "https://api.example.com/v1",
+  "model": "your-model-name",
+  "api_key_env": "EL_MODEL_API_KEY",
+  "timeout_seconds": 25,
+  "max_response_bytes": 1048576,
+  "temperature": 0,
+  "max_output_tokens": 8192
+}

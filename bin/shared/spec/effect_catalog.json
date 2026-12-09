@@ -1,0 +1,1926 @@
+{
+  "schema_version": "1.0.0",
+  "catalog_version": "1.0.0",
+  "requirement_id": "00-09",
+  "status": "versioned_normative_effect_contract_with_explicit_unwired_host_adapters",
+  "validator": {
+    "module": "superintelligence.validation",
+    "functions": [
+      "validate_named",
+      "validate"
+    ],
+    "schema_subset": "仅 type/required/properties/additionalProperties/items/enum/const/oneOf/anyOf/minimum/maximum/minLength/maxLength/minItems/maxItems 与注解；禁止 $ref。"
+  },
+  "common_request_fields": [
+    {
+      "name": "effect_id",
+      "type": "string",
+      "required": true,
+      "description": "任务内唯一效果标识；与 task_id 共同关联。"
+    },
+    {
+      "name": "effect_type",
+      "type": "string",
+      "required": true,
+      "description": "效果目录中的规范类型或已登记别名。"
+    },
+    {
+      "name": "task_id",
+      "type": "string",
+      "required": true,
+      "description": "产生效果的任务标识。"
+    },
+    {
+      "name": "step_id",
+      "type": "string",
+      "required": true,
+      "description": "效果所属步骤；迟到回执据此判断旧步骤。"
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "required": true,
+      "description": "pending/running/waiting 或终态；请求初始为 pending。"
+    },
+    {
+      "name": "idempotency_key",
+      "type": "string",
+      "required": true,
+      "description": "相同效果请求的幂等键；不得包含秘密。"
+    },
+    {
+      "name": "details",
+      "type": "object",
+      "required": true,
+      "description": "该效果的输入载荷，结构由 input.schema 约束。"
+    },
+    {
+      "name": "receipt_id",
+      "type": "string",
+      "required": false,
+      "description": "收到回执后填写的稳定回执标识。"
+    },
+    {
+      "name": "schema_version",
+      "type": "string",
+      "required": false,
+      "description": "显式信封版本，当前仅允许 1.0.0。"
+    },
+    {
+      "name": "extensions",
+      "type": "object",
+      "required": false,
+      "description": "非权威扩展；未知顶层字段仍拒绝。"
+    }
+  ],
+  "common_receipt_fields": [
+    {
+      "name": "schema_version",
+      "type": "string",
+      "required": false,
+      "description": "回执信封版本；缺省为兼容旧回执，新适配器应显式提供。"
+    },
+    {
+      "name": "task_id",
+      "type": "string",
+      "required": true,
+      "description": "必须与目标任务一致。"
+    },
+    {
+      "name": "receipt_id",
+      "type": "string",
+      "required": true,
+      "description": "回执去重标识。"
+    },
+    {
+      "name": "effect_id",
+      "type": "string",
+      "required": true,
+      "description": "目标效果标识。"
+    },
+    {
+      "name": "effect_type",
+      "type": "string",
+      "required": true,
+      "description": "规范效果类型或已登记别名。"
+    },
+    {
+      "name": "step_id",
+      "type": "string",
+      "required": true,
+      "description": "完成时的步骤；旧步骤按迟到处理。"
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "required": true,
+      "description": "success/succeeded/failed/unknown/cancelled/pending 等显式状态。"
+    },
+    {
+      "name": "idempotency_key",
+      "type": "string",
+      "required": false,
+      "description": "效果请求幂等键；新宿主回执应回传。"
+    },
+    {
+      "name": "result",
+      "type": "object",
+      "required": false,
+      "description": "成功输出，结构由各效果 output.schema 约束。"
+    },
+    {
+      "name": "error",
+      "type": "object",
+      "required": false,
+      "description": "失败/未知/取消时的稳定错误对象。"
+    },
+    {
+      "name": "extensions",
+      "type": "object",
+      "required": false,
+      "description": "扩展字段容器。"
+    }
+  ],
+  "outcome_policy": {
+    "success": "只有持久提交或外部完成证据存在时才报告成功。",
+    "failure": "明确未执行或已失败；携带稳定错误码，不与 unknown 混用。",
+    "unknown": "超时、连接中断或响应丢失导致无法判断是否执行；不得直接报告 failure。",
+    "cancelled": "取消请求被接受或确认；若效果可能已提交，必须同时保留 unknown/completed 的可查询状态。",
+    "duplicate": "同一 receipt_id 与内容指纹重放，applied=false、duplicate=true。",
+    "late": "旧 step/result/restore epoch 或终态后的回执，applied=false、late=true，不覆盖当前结果。"
+  },
+  "effects": [
+    {
+      "id": "EFF-READ-BLOCK",
+      "effect_type": "read_block",
+      "aliases": [
+        "storage.read_block",
+        "storage.read"
+      ],
+      "version": "1.0.0",
+      "title": "读取存储块",
+      "implementation_status": "catalog_contract; concrete host adapter not implied",
+      "idempotency": {
+        "scope": "task_id + effect_type + idempotency_key",
+        "request_fingerprint": "canonical_json(input) + task/step/effect identity",
+        "same_key_same_content": "返回首次成功结果或相同等待视图",
+        "same_key_different_content": "IDEMPOTENCY_CONFLICT，不执行第二次",
+        "unknown_recovery": "先按 effect_id/idempotency_key 查询；无法确认时不得假定失败或成功"
+      },
+      "input": {
+        "fields": [
+          {
+            "name": "state_root",
+            "type": "string",
+            "required": true,
+            "description": "调用方显式状态根，不读取环境路径。"
+          },
+          {
+            "name": "category",
+            "type": "string",
+            "required": true,
+            "description": "knowledge/rule/logic/memory。"
+          },
+          {
+            "name": "file",
+            "type": "string",
+            "required": true,
+            "description": "受信索引给出的文件名，不是任意路径。"
+          },
+          {
+            "name": "offset",
+            "type": "integer",
+            "required": true,
+            "description": "起始字节偏移，最小 0。"
+          },
+          {
+            "name": "length",
+            "type": "integer",
+            "required": true,
+            "description": "读取字节数，范围 1..16777216。"
+          }
+        ],
+        "schema": {
+          "type": "object",
+          "properties": {
+            "state_root": {
+              "description": "调用方显式状态根，不读取环境路径。",
+              "type": "string"
+            },
+            "category": {
+              "description": "knowledge/rule/logic/memory。",
+              "type": "string"
+            },
+            "file": {
+              "description": "受信索引给出的文件名，不是任意路径。",
+              "type": "string"
+            },
+            "offset": {
+              "description": "起始字节偏移，最小 0。",
+              "type": "integer"
+            },
+            "length": {
+              "description": "读取字节数，范围 1..16777216。",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "state_root",
+            "category",
+            "file",
+            "offset",
+            "length"
+          ],
+          "additionalProperties": false
+        },
+        "example": {
+          "state_root": "/tmp/contract-state",
+          "category": "knowledge",
+          "file": "knowledge.inc",
+          "offset": 0,
+          "length": 4096
+        }
+      },
+      "output": {
+        "fields": [
+          {
+            "name": "bytes",
+            "type": "string",
+            "required": true,
+            "description": "读取内容的 Base64 或 UTF-8 文本表示，由传输约定。"
+          },
+          {
+            "name": "offset",
+            "type": "integer",
+            "required": true,
+            "description": "实际起始偏移。"
+          },
+          {
+            "name": "end_offset",
+            "type": "integer",
+            "required": true,
+            "description": "实际结束偏移。"
+          },
+          {
+            "name": "raw_sha256",
+            "type": "string",
+            "required": true,
+            "description": "原始字节 SHA-256。"
+          },
+          {
+            "name": "cache_status",
+            "type": "string",
+            "required": false,
+            "description": "hit/miss/bypass。"
+          }
+        ],
+        "schema": {
+          "type": "object",
+          "properties": {
+            "bytes": {
+              "description": "读取内容的 Base64 或 UTF-8 文本表示，由传输约定。",
+              "type": "string"
+            },
+            "offset": {
+              "description": "实际起始偏移。",
+              "type": "integer"
+            },
+            "end_offset": {
+              "description": "实际结束偏移。",
+              "type": "integer"
+            },
+            "raw_sha256": {
+              "description": "原始字节 SHA-256。",
+              "type": "string"
+            },
+            "cache_status": {
+              "description": "hit/miss/bypass。",
+              "type": "string"
+            }
+          },
+          "required": [
+            "bytes",
+            "offset",
+            "end_offset",
+            "raw_sha256"
+          ],
+          "additionalProperties": false
+        },
+        "example": {
+          "bytes": "YWJj",
+          "offset": 0,
+          "end_offset": 1,
+          "raw_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "request_example": {
+        "schema_version": "1.0.0",
+        "effect_id": "effect-read_block-1",
+        "effect_type": "read_block",
+        "task_id": "task-effect-1",
+        "step_id": "step-1",
+        "status": "pending",
+        "idempotency_key": "idem-read_block-request-1",
+        "details": {
+          "state_root": "/tmp/contract-state",
+          "category": "knowledge",
+          "file": "knowledge.inc",
+          "offset": 0,
+          "length": 4096
+        },
+        "extensions": {}
+      },
+      "outcomes": {
+        "success": {
+          "receipt_status": "succeeded",
+          "core_behavior": "校验长度、哈希与坐标后返回块；索引失效时回退顺序扫描。",
+          "duplicate": "相同 receipt_id/幂等键重放首次视图，不重复追加记忆、知识或外部副作用。",
+          "late": "旧 step_id、旧 result_version 或终态后的回执标记 late，applied=false，不覆盖新状态。",
+          "stable_error_codes": [],
+          "status_query": "未知或取消未确认时，以同一 effect_id 和 idempotency_key 调用宿主状态查询；查询仍未知则保持等待/有界重试，不得直接重放非幂等副作用。"
+        },
+        "failure": {
+          "receipt_status": "failed",
+          "core_behavior": "永久失败进入失败/校正分支；可重试错误按错误目录有界退避，均不得伪装成功。",
+          "duplicate": "相同 receipt_id/幂等键重放首次视图，不重复追加记忆、知识或外部副作用。",
+          "late": "旧 step_id、旧 result_version 或终态后的回执标记 late，applied=false，不覆盖新状态。",
+          "stable_error_codes": [
+            "STORAGE_READ_FAILED",
+            "STORAGE_IO_ERROR",
+            "INDEX_SOURCE_CHANGED"
+          ],
+          "status_query": "未知或取消未确认时，以同一 effect_id 和 idempotency_key 调用宿主状态查询；查询仍未知则保持等待/有界重试，不得直接重放非幂等副作用。"
+        },
+        "unknown": {
+          "receipt_status": "unknown",
+          "core_behavior": "结果未知，保持可恢复并优先查询；仅显式配置允许时有界重试同一幂等请求。",
+          "duplicate": "相同 receipt_id/幂等键重放首次视图，不重复追加记忆、知识或外部副作用。",
+          "late": "旧 step_id、旧 result_version 或终态后的回执标记 late，applied=false，不覆盖新状态。",
+          "stable_error_codes": [
+            "EFFECT_RESULT_UNKNOWN",
+            "EFFECT_UNKNOWN"
+          ],
+          "status_query": "未知或取消未确认时，以同一 effect_id 和 idempotency_key 调用宿主状态查询；查询仍未知则保持等待/有界重试，不得直接重放非幂等副作用。"
+        },
+        "cancelled": {
+          "receipt_status": "cancelled",
+          "core_behavior": "操作者取消后关闭待决效果；取消回执只确认取消，不把可能已发生的外部副作用改写成未发生。",
+          "duplicate": "相同 receipt_id/幂等键重放首次视图，不重复追加记忆、知识或外部副作用。",
+          "late": "旧 step_id、旧 result_version 或终态后的回执标记 late，applied=false，不覆盖新状态。",
+          "stable_error_codes": [
+            "EFFECT_CANCELLED",
+            "TASK_CANCELLED"
+          ],
+          "status_query": "未知或取消未确认时，以同一 effect_id 和 idempotency_key 调用宿主状态查询；查询仍未知则保持等待/有界重试，不得直接重放非幂等副作用。"
+        }
+      },
+      "stable_error_codes": [
+        "EFFECT_CANCELLED",
+        "EFFECT_RESULT_UNKNOWN",
+        "IDEMPOTENCY_CONFLICT",
+        "INDEX_SOURCE_CHANGED",
+        "STORAGE_IO_ERROR",
+        "STORAGE_READ_FAILED"
+      ],
+      "runtime_wiring": "请求样例可校验；除已有 knowledge.supplement/user.clarification/external 请求外，核心当前主要直接调用存储/查询 API，并不自动生成此目录全部效果。"
+    },
+    {
+      "id": "EFF-APPEND",
+      "effect_type": "append",
+      "aliases": [
+        "storage.append",
+        "memory.append",
+        "event.append"
+      ],
+      "version": "1.0.0",
+      "title": "追加权威记录",
+      "implementation_status": "catalog_contract; concrete host adapter not implied",
+      "idempotency": {
+        "scope": "task_id + effect_type + idempotency_key",
+        "request_fingerprint": "canonical_json(input) + task/step/effect identity",
+        "same_key_same_content": "返回首次成功结果或相同等待视图",
+        "same_key_different_content": "IDEMPOTENCY_CONFLICT，不执行第二次",
+        "unknown_recovery": "先按 effect_id/idempotency_key 查询；无法确认时不得假定失败或成功"
+      },
+      "input": {
+        "fields": [
+          {
+            "name": "state_root",
+            "type": "string",
+            "required": true,
+            "description": "调用方显式状态根。"
+          },
+          {
+            "name": "category",
+            "type": "string",
+            "required": true,
+            "description": "记录类别。"
+          },
+          {
+            "name": "record",
+            "type": "object",
+            "required": true,
+            "description": "待追加的业务记录或记忆信封。"
+          },
+          {
+            "name": "idempotency_key",
+            "type": "string",
+            "required": true,
+            "description": "调用方生成的稳定追加键。"
+          },
+          {
+            "name": "source",
+            "type": "string",
+            "required": true,
+            "description": "非空来源标识。"
+          }
+        ],
+        "schema": {
+          "type": "object",
+          "properties": {
+            "state_root": {
+              "description": "调用方显式状态根。",
+              "type": "string"
+            },
+            "category": {
+              "description": "记录类别。",
+              "type": "string"
+            },
+            "record": {
+              "description": "待追加的业务记录或记忆信封。",
+              "type": "object"
+            },
+            "idempotency_key": {
+              "description": "调用方生成的稳定追加键。",
+              "type": "string"
+            },
+            "source": {
+              "description": "非空来源标识。",
+              "type": "string"
+            }
+          },
+          "required": [
+            "state_root",
+            "category",
+            "record",
+            "idempotency_key",
+            "source"
+          ],
+          "additionalProperties": false
+        },
+        "example": {
+          "state_root": "/tmp/contract-state",
+          "category": "knowledge",
+          "record": {
+            "key": "苹果",
+            "frequency": 1
+          },
+          "idempotency_key": "idem-append-1",
+          "source": "contract-example"
+        }
+      },
+      "output": {
+        "fields": [
+          {
+            "name": "record_id",
+            "type": "string",
+            "required": true,
+            "description": "记录标识。"
+          },
+          {
+            "name": "record_version",
+            "type": "string",
+            "required": true,
+            "description": "记录版本。"
+          },
+          {
+            "name": "received_seq",
+            "type": "integer",
+            "required": true,
+            "description": "物理接收序号；损坏尾部不保证连续。"
+          },
+          {
+            "name": "coordinates",
+            "type": "object",
+            "required": true,
+            "description": "文件、偏移、长度和原始哈希。"
+          },
+          {
+            "name": "idempotent_replay",
+            "type": "boolean",
+            "required": true,
+            "description": "是否重放首次成功结果。"
+          }
+        ],
+        "schema": {
+          "type": "object",
+          "properties": {
+            "record_id": {
+              "description": "记录标识。",
+              "type": "string"
+            },
+            "record_version": {
+              "description": "记录版本。",
+              "type": "string"
+            },
+            "received_seq": {
+              "description": "物理接收序号；损坏尾部不保证连续。",
+              "type": "integer"
+            },
+            "coordinates": {
+              "description": "文件、偏移、长度和原始哈希。",
+              "type": "object"
+            },
+            "idempotent_replay": {
+              "description": "是否重放首次成功结果。",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "record_id",
+            "record_version",
+            "received_seq",
+            "coordinates",
+            "idempotent_replay"
+          ],
+          "additionalProperties": false
+        },
+        "example": {
+          "record_id": "record-1",
+          "record_version": "1",
+          "received_seq": 1,
+          "coordinates": {
+            "file": "knowledge.inc",
+            "offset": 0
+          },
+          "idempotent_replay": true
+        }
+      },
+      "request_example": {
+        "schema_version": "1.0.0",
+        "effect_id": "effect-append-1",
+        "effect_type": "append",
+        "task_id": "task-effect-1",
+        "step_id": "step-1",
+        "status": "pending",
+        "idempotency_key": "idem-append-request-1",
+        "details": {
+          "state_root": "/tmp/contract-state",
+          "category": "knowledge",
+          "record": {
+            "key": "苹果",
+            "frequency": 1
+          },
+          "idempotency_key": "idem-append-1",
+          "source": "contract-example"
+        },
+        "extensions": {}
+      },
+      "outcomes": {
+        "success": {
+          "receipt_status": "succeeded",
+          "core_behavior": "在同一写锁和幂等范围内追加；相同键同内容重放，不同内容拒绝。",
+          "duplicate": "相同 receipt_id/幂等键重放首次视图，不重复追加记忆、知识或外部副作用。",
+          "late": "旧 step_id、旧 result_version 或终态后的回执标记 late，applied=false，不覆盖新状态。",
+          "stable_error_codes": [],
+          "status_query": "未知或取消未确认时，以同一 effect_id 和 idempotency_key 调用宿主状态查询；查询仍未知则保持等待/有界重试，不得直接重放非幂等副作用。"
+        },
+        "failure": {
+          "receipt_status": "failed",
+          "core_behavior": "永久失败进入失败/校正分支；可重试错误按错误目录有界退避，均不得伪装成功。",
+          "duplicate": "相同 receipt_id/幂等键重放首次视图，不重复追加记忆、知识或外部副作用。",
+          "late": "旧 step_id、旧 result_version 或终态后的回执标记 late，applied=false，不覆盖新状态。",
+          "stable_error_codes": [
+            "STORAGE_IO_ERROR",
+            "IDEMPOTENCY_CONFLICT",
+            "RECORD_STATUS_INVALID",
+            "MEMORY_ENVELOPE_INVALID"
+          ],
+          "status_query": "未知或取消未确认时，以同一 effect_id 和 idempotency_key 调用宿主状态查询；查询仍未知则保持等待/有界重试，不得直接重放非幂等副作用。"
+        },
+        "unknown": {
+          "receipt_status": "unknown",
+          "core_behavior": "结果未知，保持可恢复并优先查询；仅显式配置允许时有界重试同一幂等请求。",
+          "duplicate": "相同 receipt_id/幂等键重放首次视图，不重复追加记忆、知识或外部副作用。",
+          "late": "旧 step_id、旧 result_version 或终态后的回执标记 late，applied=false，不覆盖新状态。",
+          "stable_error_codes": [
+            "EFFECT_RESULT_UNKNOWN",
+            "EFFECT_UNKNOWN"
+          ],
+          "status_query": "未知或取消未确认时，以同一 effect_id 和 idempotency_key 调用宿主状态查询；查询仍未知则保持等待/有界重试，不得直接重放非幂等副作用。"
+        },
+        "cancelled": {
+          "receipt_status": "cancelled",
+          "core_behavior": "操作者取消后关闭待决效果；取消回执只确认取消，不把可能已发生的外部副作用改写成未发生。",
+          "duplicate": "相同 receipt_id/幂等键重放首次视图，不重复追加记忆、知识或外部副作用。",
+          "late": "旧 step_id、旧 result_version 或终态后的回执标记 late，applied=false，不覆盖新状态。",
+          "stable_error_codes": [
+            "EFFECT_CANCELLED",
+            "TASK_CANCELLED"
+          ],
+          "status_query": "未知或取消未确认时，以同一 effect_id 和 idempotency_key 调用宿主状态查询；查询仍未知则保持等待/有界重试，不得直接重放非幂等副作用。"
+        }
+      },
+      "stable_error_codes": [
+        "EFFECT_CANCELLED",
+        "EFFECT_RESULT_UNKNOWN",
+        "IDEMPOTENCY_CONFLICT",
+        "MEMORY_ENVELOPE_INVALID",
+        "RECORD_STATUS_INVALID",
+        "STORAGE_IO_ERROR"
+      ],
+      "runtime_wiring": "请求样例可校验；除已有 knowledge.supplement/user.clarification/external 请求外，核心当前主要直接调用存储/查询 API，并不自动生成此目录全部效果。"
+    },
+    {
+      "id": "EFF-COMMIT",
+      "effect_type": "commit",
+      "aliases": [
+        "storage.commit",
+        "storage.compact",
+        "snapshot.activate"
+      ],
+      "version": "1.0.0",
+      "title": "原子提交或激活代际",
+      "implementation_status": "catalog_contract; concrete host adapter not implied",
+      "idempotency": {
+        "scope": "task_id + effect_type + idempotency_key",
+        "request_fingerprint": "canonical_json(input) + task/step/effect identity",
+        "same_key_same_content": "返回首次成功结果或相同等待视图",
+        "same_key_different_content": "IDEMPOTENCY_CONFLICT，不执行第二次",
+        "unknown_recovery": "先按 effect_id/idempotency_key 查询；无法确认时不得假定失败或成功"
+      },
+      "input": {
+        "fields": [
+          {
+            "name": "state_root",
+            "type": "string",
+            "required": true,
+            "description": "显式状态根。"
+          },
+          {
+            "name": "commit_id",
+            "type": "string",
+            "required": true,
+            "description": "稳定提交/压缩/快照代际标识。"
+          },
+          {
+            "name": "generation",
+            "type": "integer",
+            "required": true,
+            "description": "待激活代际版本。"
+          },
+          {
+            "name": "expected_source_token",
+            "type": "string",
+            "required": false,
+            "description": "来源或索引变化检测令牌。"
+          },
+          {
+            "name": "idempotency_key",
+            "type": "string",
+            "required": true,
+            "description": "提交幂等键。"
+          }
+        ],
+        "schema": {
+          "type": "object",
+          "properties": {
+            "state_root": {
+              "description": "显式状态根。",
+              "type": "string"
+            },
+            "commit_id": {
+              "description": "稳定提交/压缩/快照代际标识。",
+              "type": "string"
+            },
+            "generation": {
+              "description": "待激活代际版本。",
+              "type": "integer"
+            },
+            "expected_source_token": {
+              "description": "来源或索引变化检测令牌。",
+              "type": "string"
+            },
+            "idempotency_key": {
+              "description": "提交幂等键。",
+              "type": "string"
+            }
+          },
+          "required": [
+            "state_root",
+            "commit_id",
+            "generation",
+            "idempotency_key"
+          ],
+          "additionalProperties": false
+        },
+        "example": {
+          "state_root": "/tmp/contract-state",
+          "commit_id": "commit-1",
+          "generation": 1,
+          "idempotency_key": "idem-commit-1"
+        }
+      },
+      "output": {
+        "fields": [
+          {
+            "name": "commit_id",
+            "type": "string",
+            "required": true,
+            "description": "已验证的提交标识。"
+          },
+          {
+            "name": "generation",
+            "type": "integer",
+            "required": true,
+            "description": "已激活代际。"
+          },
+          {
+            "name": "manifest_sha256",
+            "type": "string",
+            "required": true,
+            "description": "提交清单摘要。"
+          },
+          {
+            "name": "activated",
+            "type": "boolean",
+            "required": true,
+            "description": "是否处于已激活状态。"
+          }
+        ],
+        "schema": {
+          "type": "object",
+          "properties": {
+            "commit_id": {
+              "description": "已验证的提交标识。",
+              "type": "string"
+            },
+            "generation": {
+              "description": "已激活代际。",
+              "type": "integer"
+            },
+            "manifest_sha256": {
+              "description": "提交清单摘要。",
+              "type": "string"
+            },
+            "activated": {
+              "description": "是否处于已激活状态。",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "commit_id",
+            "generation",
+            "manifest_sha256",
+            "activated"
+          ],
+          "additionalProperties": false
+        },
+        "example": {
+          "commit_id": "commit-1",
+          "generation": 1,
+          "manifest_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "activated": true
+        }
+      },
+      "request_example": {
+        "schema_version": "1.0.0",
+        "effect_id": "effect-commit-1",
+        "effect_type": "commit",
+        "task_id": "task-effect-1",
+        "step_id": "step-1",
+        "status": "pending",
+        "idempotency_key": "idem-commit-request-1",
+        "details": {
+          "state_root": "/tmp/contract-state",
+          "commit_id": "commit-1",
+          "generation": 1,
+          "idempotency_key": "idem-commit-1"
+        },
+        "extensions": {}
+      },
+      "outcomes": {
+        "success": {
+          "receipt_status": "succeeded",
+          "core_behavior": "先写临时文件并 fsync，再以原子替换或提交清单激活；提交点之后才可报告成功。",
+          "duplicate": "相同 receipt_id/幂等键重放首次视图，不重复追加记忆、知识或外部副作用。",
+          "late": "旧 step_id、旧 result_version 或终态后的回执标记 late，applied=false，不覆盖新状态。",
+          "stable_error_codes": [],
+          "status_query": "未知或取消未确认时，以同一 effect_id 和 idempotency_key 调用宿主状态查询；查询仍未知则保持等待/有界重试，不得直接重放非幂等副作用。"
+        },
+        "failure": {
+          "receipt_status": "failed",
+          "core_behavior": "永久失败进入失败/校正分支；可重试错误按错误目录有界退避，均不得伪装成功。",
+          "duplicate": "相同 receipt_id/幂等键重放首次视图，不重复追加记忆、知识或外部副作用。",
+          "late": "旧 step_id、旧 result_version 或终态后的回执标记 late，applied=false，不覆盖新状态。",
+          "stable_error_codes": [
+            "INDEX_SOURCE_CHANGED",
+            "CHECKPOINT_CORRUPT",
+            "SNAPSHOT_EXISTS",
+            "STORAGE_IO_ERROR"
+          ],
+          "status_query": "未知或取消未确认时，以同一 effect_id 和 idempotency_key 调用宿主状态查询；查询仍未知则保持等待/有界重试，不得直接重放非幂等副作用。"
+        },
+        "unknown": {
+          "receipt_status": "unknown",
+          "core_behavior": "结果未知，保持可恢复并优先查询；仅显式配置允许时有界重试同一幂等请求。",
+          "duplicate": "相同 receipt_id/幂等键重放首次视图，不重复追加记忆、知识或外部副作用。",
+          "late": "旧 step_id、旧 result_version 或终态后的回执标记 late，applied=false，不覆盖新状态。",
+          "stable_error_codes": [
+            "EFFECT_RESULT_UNKNOWN",
+            "EFFECT_UNKNOWN"
+          ],
+          "status_query": "未知或取消未确认时，以同一 effect_id 和 idempotency_key 调用宿主状态查询；查询仍未知则保持等待/有界重试，不得直接重放非幂等副作用。"
+        },
+        "cancelled": {
+          "receipt_status": "cancelled",
+          "core_behavior": "操作者取消后关闭待决效果；取消回执只确认取消，不把可能已发生的外部副作用改写成未发生。",
+          "duplicate": "相同 receipt_id/幂等键重放首次视图，不重复追加记忆、知识或外部副作用。",
+          "late": "旧 step_id、旧 result_version 或终态后的回执标记 late，applied=false，不覆盖新状态。",
+          "stable_error_codes": [
+            "EFFECT_CANCELLED",
+            "TASK_CANCELLED"
+          ],
+          "status_query": "未知或取消未确认时，以同一 effect_id 和 idempotency_key 调用宿主状态查询；查询仍未知则保持等待/有界重试，不得直接重放非幂等副作用。"
+        }
+      },
+      "stable_error_codes": [
+        "CHECKPOINT_CORRUPT",
+        "EFFECT_CANCELLED",
+        "EFFECT_RESULT_UNKNOWN",
+        "IDEMPOTENCY_CONFLICT",
+        "INDEX_SOURCE_CHANGED",
+        "SNAPSHOT_EXISTS",
+        "STORAGE_IO_ERROR"
+      ],
+      "runtime_wiring": "请求样例可校验；除已有 knowledge.supplement/user.clarification/external 请求外，核心当前主要直接调用存储/查询 API，并不自动生成此目录全部效果。"
+    },
+    {
+      "id": "EFF-EXTERNAL-UNDERSTAND",
+      "effect_type": "external_understand",
+      "aliases": [
+        "external.understand",
+        "external.ai.request",
+        "model.understand"
+      ],
+      "version": "1.0.0",
+      "title": "外部理解/模型请求",
+      "implementation_status": "catalog_contract; concrete host adapter not implied",
+      "idempotency": {
+        "scope": "task_id + effect_type + idempotency_key",
+        "request_fingerprint": "canonical_json(input) + task/step/effect identity",
+        "same_key_same_content": "返回首次成功结果或相同等待视图",
+        "same_key_different_content": "IDEMPOTENCY_CONFLICT，不执行第二次",
+        "unknown_recovery": "先按 effect_id/idempotency_key 查询；无法确认时不得假定失败或成功"
+      },
+      "input": {
+        "fields": [
+          {
+            "name": "capability",
+            "type": "string",
+            "required": true,
+            "description": "宿主模型或理解能力标识。"
+          },
+          {
+            "name": "input",
+            "type": "object",
+            "required": true,
+            "description": "已去除秘密的受控上下文。"
+          },
+          {
+            "name": "model",
+            "type": "string",
+            "required": false,
+            "description": "显式模型版本；未指定时由宿主固定并回传。"
+          },
+          {
+            "name": "source_refs",
+            "type": "array",
+            "required": false,
+            "description": "输入引用及内容哈希。"
+          },
+          {
+            "name": "idempotency_key",
+            "type": "string",
+            "required": true,
+            "description": "外部请求幂等键。"
+          }
+        ],
+        "schema": {
+          "type": "object",
+          "properties": {
+            "capability": {
+              "description": "宿主模型或理解能力标识。",
+              "type": "string"
+            },
+            "input": {
+              "description": "已去除秘密的受控上下文。",
+              "type": "object"
+            },
+            "model": {
+              "description": "显式模型版本；未指定时由宿主固定并回传。",
+              "type": "string"
+            },
+            "source_refs": {
+              "description": "输入引用及内容哈希。",
+              "type": "array"
+            },
+            "idempotency_key": {
+              "description": "外部请求幂等键。",
+              "type": "string"
+            }
+          },
+          "required": [
+            "capability",
+            "input",
+            "idempotency_key"
+          ],
+          "additionalProperties": false
+        },
+        "example": {
+          "capability": "example.capability",
+          "input": {
+            "text": "苹果"
+          },
+          "idempotency_key": "idem-external_understand-1"
+        }
+      },
+      "output": {
+        "fields": [
+          {
+            "name": "result",
+            "type": "object",
+            "required": true,
+            "description": "结构化理解结果或候选。"
+          },
+          {
+            "name": "model_version",
+            "type": "string",
+            "required": true,
+            "description": "实际模型/能力版本。"
+          },
+          {
+            "name": "usage",
+            "type": "object",
+            "required": false,
+            "description": "宿主报告的用量；不用于确定性核心排序。"
+          },
+          {
+            "name": "source_receipt",
+            "type": "string",
+            "required": false,
+            "description": "宿主侧请求回执。"
+          }
+        ],
+        "schema": {
+          "type": "object",
+          "properties": {
+            "result": {
+              "description": "结构化理解结果或候选。",
+              "type": "object"
+            },
+            "model_version": {
+              "description": "实际模型/能力版本。",
+              "type": "string"
+            },
+            "usage": {
+              "description": "宿主报告的用量；不用于确定性核心排序。",
+              "type": "object"
+            },
+            "source_receipt": {
+              "description": "宿主侧请求回执。",
+              "type": "string"
+            }
+          },
+          "required": [
+            "result",
+            "model_version"
+          ],
+          "additionalProperties": false
+        },
+        "example": {
+          "result": {
+            "answer": 42
+          },
+          "model_version": "example-model-1"
+        }
+      },
+      "request_example": {
+        "schema_version": "1.0.0",
+        "effect_id": "effect-external_understand-1",
+        "effect_type": "external_understand",
+        "task_id": "task-effect-1",
+        "step_id": "step-1",
+        "status": "pending",
+        "idempotency_key": "idem-external_understand-request-1",
+        "details": {
+          "capability": "example.capability",
+          "input": {
+            "text": "苹果"
+          },
+          "idempotency_key": "idem-external_understand-1"
+        },
+        "extensions": {}
+      },
+      "outcomes": {
+        "success": {
+          "receipt_status": "succeeded",
+          "core_behavior": "只把宿主返回视为候选；来源、模型版本和结果哈希随回执保存，不自动提升为知识。",
+          "duplicate": "相同 receipt_id/幂等键重放首次视图，不重复追加记忆、知识或外部副作用。",
+          "late": "旧 step_id、旧 result_version 或终态后的回执标记 late，applied=false，不覆盖新状态。",
+          "stable_error_codes": [],
+          "status_query": "未知或取消未确认时，以同一 effect_id 和 idempotency_key 调用宿主状态查询；查询仍未知则保持等待/有界重试，不得直接重放非幂等副作用。"
+        },
+        "failure": {
+          "receipt_status": "failed",
+          "core_behavior": "永久失败进入失败/校正分支；可重试错误按错误目录有界退避，均不得伪装成功。",
+          "duplicate": "相同 receipt_id/幂等键重放首次视图，不重复追加记忆、知识或外部副作用。",
+          "late": "旧 step_id、旧 result_version 或终态后的回执标记 late，applied=false，不覆盖新状态。",
+          "stable_error_codes": [
+            "EXTERNAL_UNAVAILABLE",
+            "EXTERNAL_TIMEOUT",
+            "RATE_LIMITED",
+            "EXTERNAL_EFFECT_FAILED"
+          ],
+          "status_query": "未知或取消未确认时，以同一 effect_id 和 idempotency_key 调用宿主状态查询；查询仍未知则保持等待/有界重试，不得直接重放非幂等副作用。"
+        },
+        "unknown": {
+          "receipt_status": "unknown",
+          "core_behavior": "结果未知，保持可恢复并优先查询；仅显式配置允许时有界重试同一幂等请求。",
+          "duplicate": "相同 receipt_id/幂等键重放首次视图，不重复追加记忆、知识或外部副作用。",
+          "late": "旧 step_id、旧 result_version 或终态后的回执标记 late，applied=false，不覆盖新状态。",
+          "stable_error_codes": [
+            "EFFECT_RESULT_UNKNOWN",
+            "EFFECT_UNKNOWN"
+          ],
+          "status_query": "未知或取消未确认时，以同一 effect_id 和 idempotency_key 调用宿主状态查询；查询仍未知则保持等待/有界重试，不得直接重放非幂等副作用。"
+        },
+        "cancelled": {
+          "receipt_status": "cancelled",
+          "core_behavior": "操作者取消后关闭待决效果；取消回执只确认取消，不把可能已发生的外部副作用改写成未发生。",
+          "duplicate": "相同 receipt_id/幂等键重放首次视图，不重复追加记忆、知识或外部副作用。",
+          "late": "旧 step_id、旧 result_version 或终态后的回执标记 late，applied=false，不覆盖新状态。",
+          "stable_error_codes": [
+            "EFFECT_CANCELLED",
+            "TASK_CANCELLED"
+          ],
+          "status_query": "未知或取消未确认时，以同一 effect_id 和 idempotency_key 调用宿主状态查询；查询仍未知则保持等待/有界重试，不得直接重放非幂等副作用。"
+        }
+      },
+      "stable_error_codes": [
+        "EFFECT_CANCELLED",
+        "EFFECT_RESULT_UNKNOWN",
+        "EXTERNAL_EFFECT_FAILED",
+        "EXTERNAL_TIMEOUT",
+        "EXTERNAL_UNAVAILABLE",
+        "IDEMPOTENCY_CONFLICT",
+        "RATE_LIMITED"
+      ],
+      "runtime_wiring": "请求样例可校验；除已有 knowledge.supplement/user.clarification/external 请求外，核心当前主要直接调用存储/查询 API，并不自动生成此目录全部效果。"
+    },
+    {
+      "id": "EFF-SEARCH",
+      "effect_type": "search",
+      "aliases": [
+        "external.search",
+        "web.search",
+        "knowledge.search"
+      ],
+      "version": "1.0.0",
+      "title": "外部搜索",
+      "implementation_status": "catalog_contract; concrete host adapter not implied",
+      "idempotency": {
+        "scope": "task_id + effect_type + idempotency_key",
+        "request_fingerprint": "canonical_json(input) + task/step/effect identity",
+        "same_key_same_content": "返回首次成功结果或相同等待视图",
+        "same_key_different_content": "IDEMPOTENCY_CONFLICT，不执行第二次",
+        "unknown_recovery": "先按 effect_id/idempotency_key 查询；无法确认时不得假定失败或成功"
+      },
+      "input": {
+        "fields": [
+          {
+            "name": "query",
+            "type": "string",
+            "required": true,
+            "description": "不含凭据的查询文本。"
+          },
+          {
+            "name": "scope",
+            "type": "object",
+            "required": false,
+            "description": "允许的来源、时间范围和结果上限。"
+          },
+          {
+            "name": "max_results",
+            "type": "integer",
+            "required": true,
+            "description": "结果上限，范围 1..100。"
+          },
+          {
+            "name": "idempotency_key",
+            "type": "string",
+            "required": true,
+            "description": "搜索请求幂等键。"
+          }
+        ],
+        "schema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "description": "不含凭据的查询文本。",
+              "type": "string"
+            },
+            "scope": {
+              "description": "允许的来源、时间范围和结果上限。",
+              "type": "object"
+            },
+            "max_results": {
+              "description": "结果上限，范围 1..100。",
+              "type": "integer"
+            },
+            "idempotency_key": {
+              "description": "搜索请求幂等键。",
+              "type": "string"
+            }
+          },
+          "required": [
+            "query",
+            "max_results",
+            "idempotency_key"
+          ],
+          "additionalProperties": false
+        },
+        "example": {
+          "query": "苹果 分词",
+          "max_results": 5,
+          "idempotency_key": "idem-search-1"
+        }
+      },
+      "output": {
+        "fields": [
+          {
+            "name": "results",
+            "type": "array",
+            "required": true,
+            "description": "带来源 URL/引用、摘要和内容哈希的结果数组。"
+          },
+          {
+            "name": "provider",
+            "type": "string",
+            "required": true,
+            "description": "搜索提供方及版本。"
+          },
+          {
+            "name": "queried_at",
+            "type": "string",
+            "required": false,
+            "description": "宿主注入时间；不得冒充核心逻辑时间。"
+          }
+        ],
+        "schema": {
+          "type": "object",
+          "properties": {
+            "results": {
+              "description": "带来源 URL/引用、摘要和内容哈希的结果数组。",
+              "type": "array"
+            },
+            "provider": {
+              "description": "搜索提供方及版本。",
+              "type": "string"
+            },
+            "queried_at": {
+              "description": "宿主注入时间；不得冒充核心逻辑时间。",
+              "type": "string"
+            }
+          },
+          "required": [
+            "results",
+            "provider"
+          ],
+          "additionalProperties": false
+        },
+        "example": {
+          "results": [
+            {
+              "url": "https://example.invalid/source-1"
+            }
+          ],
+          "provider": "example-provider"
+        }
+      },
+      "request_example": {
+        "schema_version": "1.0.0",
+        "effect_id": "effect-search-1",
+        "effect_type": "search",
+        "task_id": "task-effect-1",
+        "step_id": "step-1",
+        "status": "pending",
+        "idempotency_key": "idem-search-request-1",
+        "details": {
+          "query": "苹果 分词",
+          "max_results": 5,
+          "idempotency_key": "idem-search-1"
+        },
+        "extensions": {}
+      },
+      "outcomes": {
+        "success": {
+          "receipt_status": "succeeded",
+          "core_behavior": "保存查询、来源和结果哈希；搜索结果是待核验证据，不直接成为默认知识。",
+          "duplicate": "相同 receipt_id/幂等键重放首次视图，不重复追加记忆、知识或外部副作用。",
+          "late": "旧 step_id、旧 result_version 或终态后的回执标记 late，applied=false，不覆盖新状态。",
+          "stable_error_codes": [],
+          "status_query": "未知或取消未确认时，以同一 effect_id 和 idempotency_key 调用宿主状态查询；查询仍未知则保持等待/有界重试，不得直接重放非幂等副作用。"
+        },
+        "failure": {
+          "receipt_status": "failed",
+          "core_behavior": "永久失败进入失败/校正分支；可重试错误按错误目录有界退避，均不得伪装成功。",
+          "duplicate": "相同 receipt_id/幂等键重放首次视图，不重复追加记忆、知识或外部副作用。",
+          "late": "旧 step_id、旧 result_version 或终态后的回执标记 late，applied=false，不覆盖新状态。",
+          "stable_error_codes": [
+            "EXTERNAL_UNAVAILABLE",
+            "EXTERNAL_TIMEOUT",
+            "RATE_LIMITED",
+            "EXTERNAL_EFFECT_FAILED"
+          ],
+          "status_query": "未知或取消未确认时，以同一 effect_id 和 idempotency_key 调用宿主状态查询；查询仍未知则保持等待/有界重试，不得直接重放非幂等副作用。"
+        },
+        "unknown": {
+          "receipt_status": "unknown",
+          "core_behavior": "结果未知，保持可恢复并优先查询；仅显式配置允许时有界重试同一幂等请求。",
+          "duplicate": "相同 receipt_id/幂等键重放首次视图，不重复追加记忆、知识或外部副作用。",
+          "late": "旧 step_id、旧 result_version 或终态后的回执标记 late，applied=false，不覆盖新状态。",
+          "stable_error_codes": [
+            "EFFECT_RESULT_UNKNOWN",
+            "EFFECT_UNKNOWN"
+          ],
+          "status_query": "未知或取消未确认时，以同一 effect_id 和 idempotency_key 调用宿主状态查询；查询仍未知则保持等待/有界重试，不得直接重放非幂等副作用。"
+        },
+        "cancelled": {
+          "receipt_status": "cancelled",
+          "core_behavior": "操作者取消后关闭待决效果；取消回执只确认取消，不把可能已发生的外部副作用改写成未发生。",
+          "duplicate": "相同 receipt_id/幂等键重放首次视图，不重复追加记忆、知识或外部副作用。",
+          "late": "旧 step_id、旧 result_version 或终态后的回执标记 late，applied=false，不覆盖新状态。",
+          "stable_error_codes": [
+            "EFFECT_CANCELLED",
+            "TASK_CANCELLED"
+          ],
+          "status_query": "未知或取消未确认时，以同一 effect_id 和 idempotency_key 调用宿主状态查询；查询仍未知则保持等待/有界重试，不得直接重放非幂等副作用。"
+        }
+      },
+      "stable_error_codes": [
+        "EFFECT_CANCELLED",
+        "EFFECT_RESULT_UNKNOWN",
+        "EXTERNAL_EFFECT_FAILED",
+        "EXTERNAL_TIMEOUT",
+        "EXTERNAL_UNAVAILABLE",
+        "IDEMPOTENCY_CONFLICT",
+        "RATE_LIMITED"
+      ],
+      "runtime_wiring": "请求样例可校验；除已有 knowledge.supplement/user.clarification/external 请求外，核心当前主要直接调用存储/查询 API，并不自动生成此目录全部效果。"
+    },
+    {
+      "id": "EFF-REQUEST-DECISION",
+      "effect_type": "request_decision",
+      "aliases": [
+        "human.request_decision",
+        "user.clarification",
+        "human.decision"
+      ],
+      "version": "1.0.0",
+      "title": "请求人工决策/澄清",
+      "implementation_status": "catalog_contract; concrete host adapter not implied",
+      "idempotency": {
+        "scope": "task_id + effect_type + idempotency_key",
+        "request_fingerprint": "canonical_json(input) + task/step/effect identity",
+        "same_key_same_content": "返回首次成功结果或相同等待视图",
+        "same_key_different_content": "IDEMPOTENCY_CONFLICT，不执行第二次",
+        "unknown_recovery": "先按 effect_id/idempotency_key 查询；无法确认时不得假定失败或成功"
+      },
+      "input": {
+        "fields": [
+          {
+            "name": "question",
+            "type": "string",
+            "required": true,
+            "description": "需要人工回答的问题。"
+          },
+          {
+            "name": "options",
+            "type": "array",
+            "required": false,
+            "description": "显式候选及目标引用。"
+          },
+          {
+            "name": "context_refs",
+            "type": "array",
+            "required": true,
+            "description": "可回查的上下文和冲突证据。"
+          },
+          {
+            "name": "deadline_logical_time",
+            "type": "integer",
+            "required": false,
+            "description": "由调用方注入的逻辑截止值。"
+          }
+        ],
+        "schema": {
+          "type": "object",
+          "properties": {
+            "question": {
+              "description": "需要人工回答的问题。",
+              "type": "string"
+            },
+            "options": {
+              "description": "显式候选及目标引用。",
+              "type": "array"
+            },
+            "context_refs": {
+              "description": "可回查的上下文和冲突证据。",
+              "type": "array"
+            },
+            "deadline_logical_time": {
+              "description": "由调用方注入的逻辑截止值。",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "question",
+            "context_refs"
+          ],
+          "additionalProperties": false
+        },
+        "example": {
+          "question": "请选择唯一目标项",
+          "context_refs": [
+            "context-1"
+          ]
+        }
+      },
+      "output": {
+        "fields": [
+          {
+            "name": "decision",
+            "type": "object",
+            "required": true,
+            "description": "选择、人工来源、理由和目标引用。"
+          },
+          {
+            "name": "decided_by",
+            "type": "string",
+            "required": true,
+            "description": "宿主人工主体标识，不保存秘密。"
+          },
+          {
+            "name": "decision_ref",
+            "type": "string",
+            "required": true,
+            "description": "可审计的决策回执引用。"
+          }
+        ],
+        "schema": {
+          "type": "object",
+          "properties": {
+            "decision": {
+              "description": "选择、人工来源、理由和目标引用。",
+              "type": "object"
+            },
+            "decided_by": {
+              "description": "宿主人工主体标识，不保存秘密。",
+              "type": "string"
+            },
+            "decision_ref": {
+              "description": "可审计的决策回执引用。",
+              "type": "string"
+            }
+          },
+          "required": [
+            "decision",
+            "decided_by",
+            "decision_ref"
+          ],
+          "additionalProperties": false
+        },
+        "example": {
+          "decision": {
+            "target": "time"
+          },
+          "decided_by": "reviewer-1",
+          "decision_ref": "decision-1"
+        }
+      },
+      "request_example": {
+        "schema_version": "1.0.0",
+        "effect_id": "effect-request_decision-1",
+        "effect_type": "request_decision",
+        "task_id": "task-effect-1",
+        "step_id": "step-1",
+        "status": "pending",
+        "idempotency_key": "idem-request_decision-request-1",
+        "details": {
+          "question": "请选择唯一目标项",
+          "context_refs": [
+            "context-1"
+          ]
+        },
+        "extensions": {}
+      },
+      "outcomes": {
+        "success": {
+          "receipt_status": "succeeded",
+          "core_behavior": "任务保持 waiting_user；只有匹配 effect/step/source 的决策回执可恢复，不自动选择候选。",
+          "duplicate": "相同 receipt_id/幂等键重放首次视图，不重复追加记忆、知识或外部副作用。",
+          "late": "旧 step_id、旧 result_version 或终态后的回执标记 late，applied=false，不覆盖新状态。",
+          "stable_error_codes": [],
+          "status_query": "未知或取消未确认时，以同一 effect_id 和 idempotency_key 调用宿主状态查询；查询仍未知则保持等待/有界重试，不得直接重放非幂等副作用。"
+        },
+        "failure": {
+          "receipt_status": "failed",
+          "core_behavior": "永久失败进入失败/校正分支；可重试错误按错误目录有界退避，均不得伪装成功。",
+          "duplicate": "相同 receipt_id/幂等键重放首次视图，不重复追加记忆、知识或外部副作用。",
+          "late": "旧 step_id、旧 result_version 或终态后的回执标记 late，applied=false，不覆盖新状态。",
+          "stable_error_codes": [
+            "HUMAN_DECISION_REQUIRED",
+            "TARGET_AMBIGUOUS",
+            "TARGET_NOT_FOUND",
+            "INPUT_INVALID"
+          ],
+          "status_query": "未知或取消未确认时，以同一 effect_id 和 idempotency_key 调用宿主状态查询；查询仍未知则保持等待/有界重试，不得直接重放非幂等副作用。"
+        },
+        "unknown": {
+          "receipt_status": "unknown",
+          "core_behavior": "结果未知，保持可恢复并优先查询；仅显式配置允许时有界重试同一幂等请求。",
+          "duplicate": "相同 receipt_id/幂等键重放首次视图，不重复追加记忆、知识或外部副作用。",
+          "late": "旧 step_id、旧 result_version 或终态后的回执标记 late，applied=false，不覆盖新状态。",
+          "stable_error_codes": [
+            "EFFECT_RESULT_UNKNOWN",
+            "EFFECT_UNKNOWN"
+          ],
+          "status_query": "未知或取消未确认时，以同一 effect_id 和 idempotency_key 调用宿主状态查询；查询仍未知则保持等待/有界重试，不得直接重放非幂等副作用。"
+        },
+        "cancelled": {
+          "receipt_status": "cancelled",
+          "core_behavior": "操作者取消后关闭待决效果；取消回执只确认取消，不把可能已发生的外部副作用改写成未发生。",
+          "duplicate": "相同 receipt_id/幂等键重放首次视图，不重复追加记忆、知识或外部副作用。",
+          "late": "旧 step_id、旧 result_version 或终态后的回执标记 late，applied=false，不覆盖新状态。",
+          "stable_error_codes": [
+            "EFFECT_CANCELLED",
+            "TASK_CANCELLED"
+          ],
+          "status_query": "未知或取消未确认时，以同一 effect_id 和 idempotency_key 调用宿主状态查询；查询仍未知则保持等待/有界重试，不得直接重放非幂等副作用。"
+        }
+      },
+      "stable_error_codes": [
+        "EFFECT_CANCELLED",
+        "EFFECT_RESULT_UNKNOWN",
+        "HUMAN_DECISION_REQUIRED",
+        "IDEMPOTENCY_CONFLICT",
+        "INPUT_INVALID",
+        "TARGET_AMBIGUOUS",
+        "TARGET_NOT_FOUND"
+      ],
+      "runtime_wiring": "请求样例可校验；除已有 knowledge.supplement/user.clarification/external 请求外，核心当前主要直接调用存储/查询 API，并不自动生成此目录全部效果。"
+    },
+    {
+      "id": "EFF-RECORD-EVENT",
+      "effect_type": "record_event",
+      "aliases": [
+        "event.record",
+        "task.event.append"
+      ],
+      "version": "1.0.0",
+      "title": "记录操作事件",
+      "implementation_status": "catalog_contract; concrete host adapter not implied",
+      "idempotency": {
+        "scope": "task_id + effect_type + idempotency_key",
+        "request_fingerprint": "canonical_json(input) + task/step/effect identity",
+        "same_key_same_content": "返回首次成功结果或相同等待视图",
+        "same_key_different_content": "IDEMPOTENCY_CONFLICT，不执行第二次",
+        "unknown_recovery": "先按 effect_id/idempotency_key 查询；无法确认时不得假定失败或成功"
+      },
+      "input": {
+        "fields": [
+          {
+            "name": "stream",
+            "type": "string",
+            "required": true,
+            "description": "queue/task/trajectory/audit 流名称。"
+          },
+          {
+            "name": "event_type",
+            "type": "string",
+            "required": true,
+            "description": "已登记事件类型。"
+          },
+          {
+            "name": "event_seq",
+            "type": "integer",
+            "required": true,
+            "description": "流内单调序号。"
+          },
+          {
+            "name": "payload",
+            "type": "object",
+            "required": true,
+            "description": "事件体；不得含秘密或任意可执行表达式。"
+          },
+          {
+            "name": "idempotency_key",
+            "type": "string",
+            "required": true,
+            "description": "由流、序号和事件内容形成的幂等键。"
+          }
+        ],
+        "schema": {
+          "type": "object",
+          "properties": {
+            "stream": {
+              "description": "queue/task/trajectory/audit 流名称。",
+              "type": "string"
+            },
+            "event_type": {
+              "description": "已登记事件类型。",
+              "type": "string"
+            },
+            "event_seq": {
+              "description": "流内单调序号。",
+              "type": "integer"
+            },
+            "payload": {
+              "description": "事件体；不得含秘密或任意可执行表达式。",
+              "type": "object"
+            },
+            "idempotency_key": {
+              "description": "由流、序号和事件内容形成的幂等键。",
+              "type": "string"
+            }
+          },
+          "required": [
+            "stream",
+            "event_type",
+            "event_seq",
+            "payload",
+            "idempotency_key"
+          ],
+          "additionalProperties": false
+        },
+        "example": {
+          "stream": "task",
+          "event_type": "task.state_transition",
+          "event_seq": 1,
+          "payload": {
+            "to": "running"
+          },
+          "idempotency_key": "idem-record_event-1"
+        }
+      },
+      "output": {
+        "fields": [
+          {
+            "name": "event_id",
+            "type": "string",
+            "required": true,
+            "description": "持久化事件标识。"
+          },
+          {
+            "name": "event_seq",
+            "type": "integer",
+            "required": true,
+            "description": "已接受或重放的序号。"
+          },
+          {
+            "name": "event_hash",
+            "type": "string",
+            "required": false,
+            "description": "哈希链事件的摘要。"
+          },
+          {
+            "name": "duplicate",
+            "type": "boolean",
+            "required": true,
+            "description": "是否为相同事件的重复投递。"
+          }
+        ],
+        "schema": {
+          "type": "object",
+          "properties": {
+            "event_id": {
+              "description": "持久化事件标识。",
+              "type": "string"
+            },
+            "event_seq": {
+              "description": "已接受或重放的序号。",
+              "type": "integer"
+            },
+            "event_hash": {
+              "description": "哈希链事件的摘要。",
+              "type": "string"
+            },
+            "duplicate": {
+              "description": "是否为相同事件的重复投递。",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "event_id",
+            "event_seq",
+            "duplicate"
+          ],
+          "additionalProperties": false
+        },
+        "example": {
+          "event_id": "event-1",
+          "event_seq": 1,
+          "duplicate": true
+        }
+      },
+      "request_example": {
+        "schema_version": "1.0.0",
+        "effect_id": "effect-record_event-1",
+        "effect_type": "record_event",
+        "task_id": "task-effect-1",
+        "step_id": "step-1",
+        "status": "pending",
+        "idempotency_key": "idem-record_event-request-1",
+        "details": {
+          "stream": "task",
+          "event_type": "task.state_transition",
+          "event_seq": 1,
+          "payload": {
+            "to": "running"
+          },
+          "idempotency_key": "idem-record_event-1"
+        },
+        "extensions": {}
+      },
+      "outcomes": {
+        "success": {
+          "receipt_status": "succeeded",
+          "core_behavior": "按流和 event_seq 去重；相同内容重放，冲突内容拒绝，迟到事件不得回退当前投影。",
+          "duplicate": "相同 receipt_id/幂等键重放首次视图，不重复追加记忆、知识或外部副作用。",
+          "late": "旧 step_id、旧 result_version 或终态后的回执标记 late，applied=false，不覆盖新状态。",
+          "stable_error_codes": [],
+          "status_query": "未知或取消未确认时，以同一 effect_id 和 idempotency_key 调用宿主状态查询；查询仍未知则保持等待/有界重试，不得直接重放非幂等副作用。"
+        },
+        "failure": {
+          "receipt_status": "failed",
+          "core_behavior": "永久失败进入失败/校正分支；可重试错误按错误目录有界退避，均不得伪装成功。",
+          "duplicate": "相同 receipt_id/幂等键重放首次视图，不重复追加记忆、知识或外部副作用。",
+          "late": "旧 step_id、旧 result_version 或终态后的回执标记 late，applied=false，不覆盖新状态。",
+          "stable_error_codes": [
+            "STORAGE_IO_ERROR",
+            "IDEMPOTENCY_CONFLICT",
+            "RECORD_HASH_MISMATCH"
+          ],
+          "status_query": "未知或取消未确认时，以同一 effect_id 和 idempotency_key 调用宿主状态查询；查询仍未知则保持等待/有界重试，不得直接重放非幂等副作用。"
+        },
+        "unknown": {
+          "receipt_status": "unknown",
+          "core_behavior": "结果未知，保持可恢复并优先查询；仅显式配置允许时有界重试同一幂等请求。",
+          "duplicate": "相同 receipt_id/幂等键重放首次视图，不重复追加记忆、知识或外部副作用。",
+          "late": "旧 step_id、旧 result_version 或终态后的回执标记 late，applied=false，不覆盖新状态。",
+          "stable_error_codes": [
+            "EFFECT_RESULT_UNKNOWN",
+            "EFFECT_UNKNOWN"
+          ],
+          "status_query": "未知或取消未确认时，以同一 effect_id 和 idempotency_key 调用宿主状态查询；查询仍未知则保持等待/有界重试，不得直接重放非幂等副作用。"
+        },
+        "cancelled": {
+          "receipt_status": "cancelled",
+          "core_behavior": "操作者取消后关闭待决效果；取消回执只确认取消，不把可能已发生的外部副作用改写成未发生。",
+          "duplicate": "相同 receipt_id/幂等键重放首次视图，不重复追加记忆、知识或外部副作用。",
+          "late": "旧 step_id、旧 result_version 或终态后的回执标记 late，applied=false，不覆盖新状态。",
+          "stable_error_codes": [
+            "EFFECT_CANCELLED",
+            "TASK_CANCELLED"
+          ],
+          "status_query": "未知或取消未确认时，以同一 effect_id 和 idempotency_key 调用宿主状态查询；查询仍未知则保持等待/有界重试，不得直接重放非幂等副作用。"
+        }
+      },
+      "stable_error_codes": [
+        "EFFECT_CANCELLED",
+        "EFFECT_RESULT_UNKNOWN",
+        "IDEMPOTENCY_CONFLICT",
+        "RECORD_HASH_MISMATCH",
+        "STORAGE_IO_ERROR"
+      ],
+      "runtime_wiring": "请求样例可校验；除已有 knowledge.supplement/user.clarification/external 请求外，核心当前主要直接调用存储/查询 API，并不自动生成此目录全部效果。"
+    },
+    {
+      "id": "EFF-KNOWLEDGE-SUPPLEMENT",
+      "effect_type": "knowledge_supplement",
+      "aliases": [
+        "knowledge.supplement",
+        "memory.supplement"
+      ],
+      "version": "1.0.0",
+      "title": "请求知识补全",
+      "implementation_status": "catalog_contract; concrete host adapter not implied",
+      "idempotency": {
+        "scope": "task_id + effect_type + idempotency_key",
+        "request_fingerprint": "canonical_json(input) + task/step/effect identity",
+        "same_key_same_content": "返回首次成功结果或相同等待视图",
+        "same_key_different_content": "IDEMPOTENCY_CONFLICT，不执行第二次",
+        "unknown_recovery": "先按 effect_id/idempotency_key 查询；无法确认时不得假定失败或成功"
+      },
+      "input": {
+        "fields": [
+          {
+            "name": "missing",
+            "type": "array",
+            "required": true,
+            "description": "缺失键、规则或版本引用数组。"
+          },
+          {
+            "name": "problem_key",
+            "type": "string",
+            "required": true,
+            "description": "同一问题的补全/校正计数键。"
+          },
+          {
+            "name": "cause",
+            "type": "object",
+            "required": true,
+            "description": "触发补全的稳定错误。"
+          },
+          {
+            "name": "max_rounds",
+            "type": "integer",
+            "required": true,
+            "description": "剩余或允许的补全轮次。"
+          }
+        ],
+        "schema": {
+          "type": "object",
+          "properties": {
+            "missing": {
+              "description": "缺失键、规则或版本引用数组。",
+              "type": "array"
+            },
+            "problem_key": {
+              "description": "同一问题的补全/校正计数键。",
+              "type": "string"
+            },
+            "cause": {
+              "description": "触发补全的稳定错误。",
+              "type": "object"
+            },
+            "max_rounds": {
+              "description": "剩余或允许的补全轮次。",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "missing",
+            "problem_key",
+            "cause",
+            "max_rounds"
+          ],
+          "additionalProperties": false
+        },
+        "example": {
+          "missing": [
+            {
+              "kind": "knowledge",
+              "key": "苹果"
+            }
+          ],
+          "problem_key": "problem-1",
+          "cause": {
+            "code": "KNOWLEDGE_REQUIRED"
+          },
+          "max_rounds": 3
+        }
+      },
+      "output": {
+        "fields": [
+          {
+            "name": "knowledge_records",
+            "type": "array",
+            "required": false,
+            "description": "经来源和状态标记的候选知识记录。"
+          },
+          {
+            "name": "input_patch",
+            "type": "object",
+            "required": false,
+            "description": "显式输入补丁，不覆盖任务身份和预算。"
+          },
+          {
+            "name": "supplement_ref",
+            "type": "string",
+            "required": true,
+            "description": "补全过程回执或来源引用。"
+          }
+        ],
+        "schema": {
+          "type": "object",
+          "properties": {
+            "knowledge_records": {
+              "description": "经来源和状态标记的候选知识记录。",
+              "type": "array"
+            },
+            "input_patch": {
+              "description": "显式输入补丁，不覆盖任务身份和预算。",
+              "type": "object"
+            },
+            "supplement_ref": {
+              "description": "补全过程回执或来源引用。",
+              "type": "string"
+            }
+          },
+          "required": [
+            "supplement_ref"
+          ],
+          "additionalProperties": false
+        },
+        "example": {
+          "supplement_ref": "supplement-1"
+        }
+      },
+      "request_example": {
+        "schema_version": "1.0.0",
+        "effect_id": "effect-knowledge_supplement-1",
+        "effect_type": "knowledge_supplement",
+        "task_id": "task-effect-1",
+        "step_id": "step-1",
+        "status": "pending",
+        "idempotency_key": "idem-knowledge_supplement-request-1",
+        "details": {
+          "missing": [
+            {
+              "kind": "knowledge",
+              "key": "苹果"
+            }
+          ],
+          "problem_key": "problem-1",
+          "cause": {
+            "code": "KNOWLEDGE_REQUIRED"
+          },
+          "max_rounds": 3
+        },
+        "extensions": {}
+      },
+      "outcomes": {
+        "success": {
+          "receipt_status": "succeeded",
+          "core_behavior": "任务进入 waiting_supplement；候选记录先校验和保留来源，不静默激活，轮次耗尽后失败。",
+          "duplicate": "相同 receipt_id/幂等键重放首次视图，不重复追加记忆、知识或外部副作用。",
+          "late": "旧 step_id、旧 result_version 或终态后的回执标记 late，applied=false，不覆盖新状态。",
+          "stable_error_codes": [],
+          "status_query": "未知或取消未确认时，以同一 effect_id 和 idempotency_key 调用宿主状态查询；查询仍未知则保持等待/有界重试，不得直接重放非幂等副作用。"
+        },
+        "failure": {
+          "receipt_status": "failed",
+          "core_behavior": "永久失败进入失败/校正分支；可重试错误按错误目录有界退避，均不得伪装成功。",
+          "duplicate": "相同 receipt_id/幂等键重放首次视图，不重复追加记忆、知识或外部副作用。",
+          "late": "旧 step_id、旧 result_version 或终态后的回执标记 late，applied=false，不覆盖新状态。",
+          "stable_error_codes": [
+            "KNOWLEDGE_REQUIRED",
+            "KNOWLEDGE_RECORDS_INVALID",
+            "SUPPLEMENT_LIMIT",
+            "IDEMPOTENCY_CONFLICT"
+          ],
+          "status_query": "未知或取消未确认时，以同一 effect_id 和 idempotency_key 调用宿主状态查询；查询仍未知则保持等待/有界重试，不得直接重放非幂等副作用。"
+        },
+        "unknown": {
+          "receipt_status": "unknown",
+          "core_behavior": "结果未知，保持可恢复并优先查询；仅显式配置允许时有界重试同一幂等请求。",
+          "duplicate": "相同 receipt_id/幂等键重放首次视图，不重复追加记忆、知识或外部副作用。",
+          "late": "旧 step_id、旧 result_version 或终态后的回执标记 late，applied=false，不覆盖新状态。",
+          "stable_error_codes": [
+            "EFFECT_RESULT_UNKNOWN",
+            "EFFECT_UNKNOWN"
+          ],
+          "status_query": "未知或取消未确认时，以同一 effect_id 和 idempotency_key 调用宿主状态查询；查询仍未知则保持等待/有界重试，不得直接重放非幂等副作用。"
+        },
+        "cancelled": {
+          "receipt_status": "cancelled",
+          "core_behavior": "操作者取消后关闭待决效果；取消回执只确认取消，不把可能已发生的外部副作用改写成未发生。",
+          "duplicate": "相同 receipt_id/幂等键重放首次视图，不重复追加记忆、知识或外部副作用。",
+          "late": "旧 step_id、旧 result_version 或终态后的回执标记 late，applied=false，不覆盖新状态。",
+          "stable_error_codes": [
+            "EFFECT_CANCELLED",
+            "TASK_CANCELLED"
+          ],
+          "status_query": "未知或取消未确认时，以同一 effect_id 和 idempotency_key 调用宿主状态查询；查询仍未知则保持等待/有界重试，不得直接重放非幂等副作用。"
+        }
+      },
+      "stable_error_codes": [
+        "EFFECT_CANCELLED",
+        "EFFECT_RESULT_UNKNOWN",
+        "IDEMPOTENCY_CONFLICT",
+        "KNOWLEDGE_RECORDS_INVALID",
+        "KNOWLEDGE_REQUIRED",
+        "SUPPLEMENT_LIMIT"
+      ],
+      "runtime_wiring": "请求样例可校验；除已有 knowledge.supplement/user.clarification/external 请求外，核心当前主要直接调用存储/查询 API，并不自动生成此目录全部效果。"
+    }
+  ],
+  "host_boundary": "核心不绑定 HTTP、SDK、数据库、模型、搜索、OCR、人工 UI 或具体文件传输；所有真实 I/O 由宿主适配器在声明权限内执行。",
+  "unwired": [
+    "effect_catalog 尚未被 TaskEngine 用作自动生成/校验所有效果的唯一注册表。",
+    "未知结果状态查询与取消确认状态机尚未对所有类型实现。",
+    "目录中的 read_block/commit/search/record_event 等目前主要是直接 API 或宿主待接入契约。"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://superintelligence.local/schemas/memory-record.schema.json",
+  "title": "记忆结果信封 memory.record v1",
+  "description": "kind 是结果种类，不是固定值；具体结果 payload 由 command_events.json 的 kind_payload_map 选择。",
+  "type": "object",
+  "required": ["schema_version", "kind", "id", "payload", "extensions"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "kind": {"type": "string", "minLength": 1, "maxLength": 128},
+    "id": {"type": "string", "minLength": 1, "maxLength": 512},
+    "memory_id": {"type": "string", "minLength": 1, "maxLength": 512},
+    "payload": {"type": "object", "additionalProperties": true},
+    "extensions": {"type": "object", "additionalProperties": true},
+    "source": {"type": "string", "minLength": 1, "maxLength": 512},
+    "seq": {"type": "integer", "minimum": 1},
+    "received_seq": {"type": "integer", "minimum": 1},
+    "memory_ref": {"type": "object", "additionalProperties": true},
+    "content_hash": {"type": "string", "minLength": 64, "maxLength": 64}
+  },
+  "additionalProperties": false
+}

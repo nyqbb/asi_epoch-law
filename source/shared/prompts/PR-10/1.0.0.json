@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0.0",
+  "id": "PR-10",
+  "version": "1.0.0",
+  "name": "历史记忆检索相关性整理",
+  "output_kind": "memory.relevance_candidates",
+  "variables": [
+    "query",
+    "memory_records",
+    "task_scope",
+    "allowed_result_kinds",
+    "max_results"
+  ],
+  "body": "整理历史运行记录：query={{query}}；memory_records={{memory_records}}；task_scope={{task_scope}}；allowed_result_kinds={{allowed_result_kinds}}；max_results={{max_results}}。只能返回输入中存在的 memory_ref，不得补造结果或把失败说成成功；精确 ID/序号查询不需要模型；记忆不等于正式知识，不得建议直接覆盖知识；无法确认时说明局限。输出 results[{memory_ref,result_kind,relevance_reason,evidence_pointer,limitations}]、timeline_hint、missing_context[]，最多 max_results 条。",
+  "call_mapping": {
+    "render": "prompt.render",
+    "validate_candidate": "prompt.validate_candidate",
+    "request": "openai.request",
+    "enqueue": "openai.enqueue"
+  }
+}

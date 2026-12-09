@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0.0",
+  "id": "PR-15",
+  "version": "1.0.0",
+  "name": "多音字与拼音候选",
+  "output_kind": "pronunciation.candidates",
+  "variables": [
+    "token_result",
+    "source_text",
+    "pronunciation_policy",
+    "language"
+  ],
+  "body": "根据 token_result={{token_result}}、source_text={{source_text}}、pronunciation_policy={{pronunciation_policy}} 和 language={{language}} 给出读音候选。每条必须关联输入文本字符位置和分词索引；没有把握时返回多个读音或 needs_human，不得编造拼音；拼音格式和声调按 pronunciation_policy；不得把读音自动写回正式词条。输出 pronunciations[{text,start,end,token_index,readings[{pinyin,confidence_level,evidence}],selected_reading,must_clarify}]、questions[]。",
+  "call_mapping": {
+    "render": "prompt.render",
+    "validate_candidate": "prompt.validate_candidate",
+    "request": "openai.request",
+    "enqueue": "openai.enqueue"
+  }
+}

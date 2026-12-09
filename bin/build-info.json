@@ -1,0 +1,32 @@
+{
+  "source_files": {
+    "python": 22,
+    "zig": 10,
+    "web": 5,
+    "tests": 54,
+    "config": 9,
+    "other": 5,
+    "shared": 107,
+    "docs": 6,
+    "data": 6
+  },
+  "zig": {
+    "skipped": true
+  },
+  "source": "source/",
+  "bin": "bin/",
+  "authoritative_data_modified": false,
+  "secret_scan": {
+    "blockers": 0,
+    "targets": [
+      "source",
+      "bin",
+      "actual_build_inputs"
+    ],
+    "source_files": 227,
+    "bin_files": 68,
+    "build_input_files": 41,
+    "archive_members_scanned": 50,
+    "values_included": false
+  }
+}

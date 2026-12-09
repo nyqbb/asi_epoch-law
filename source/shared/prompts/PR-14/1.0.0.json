@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0.0",
+  "id": "PR-14",
+  "version": "1.0.0",
+  "name": "依存句法分析候选",
+  "output_kind": "syntax.dependency_candidates",
+  "variables": [
+    "token_result",
+    "sentence_groups",
+    "relation_schema",
+    "language"
+  ],
+  "body": "对 token_result={{token_result}} 和 sentence_groups={{sentence_groups}} 生成依存关系候选；relation_schema={{relation_schema}}；language={{language}}。head 和 dependent 必须使用已有 token index，不得创建悬空索引；不得生成自指或环；当前只输出候选，不把句法关系当确定事实；省略、并列和无法判定结构必须标记不确定。输出 relations[{sentence_id,head_index,dependent_index,relation,confidence_level,evidence}]、roots[]、ambiguities[]、invalid_spans[]。",
+  "call_mapping": {
+    "render": "prompt.render",
+    "validate_candidate": "prompt.validate_candidate",
+    "request": "openai.request",
+    "enqueue": "openai.enqueue"
+  }
+}

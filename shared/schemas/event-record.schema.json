@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://superintelligence.local/schemas/event-record.schema.json",
+  "title": "队列或任务操作事件 event v1",
+  "description": "事件 ID、序号、类型、关联任务/消息和逻辑时间构成幂等排序边界；具体事件体由 command_events.json 选择。",
+  "type": "object",
+  "required": ["schema_version", "event_id", "event_seq", "event_type", "logical_time", "payload", "extensions"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "event_id": {"type": "string", "minLength": 1, "maxLength": 512},
+    "event_seq": {"type": "integer", "minimum": 1},
+    "event_type": {"type": "string", "minLength": 1, "maxLength": 128},
+    "queue": {"enum": ["message_queue", "execution_queue"]},
+    "task_id": {"type": ["string", "null"], "maxLength": 512},
+    "message_id": {"type": ["string", "null"], "maxLength": 512},
+    "task_message_id": {"type": ["string", "null"], "maxLength": 512},
+    "run_id": {"type": ["string", "null"], "maxLength": 512},
+    "step_id": {"type": ["string", "null"], "maxLength": 512},
+    "step_version": {"type": ["string", "integer", "null"]},
+    "result_version": {"type": ["string", "integer", "null"]},
+    "attempt": {"type": "integer", "minimum": 0, "default": 0},
+    "logical_time": {"type": "integer", "minimum": 0},
+    "time_source": {"type": "string", "maxLength": 64},
+    "causation_id": {"type": ["string", "null"], "maxLength": 512},
+    "correlation_id": {"type": ["string", "null"], "maxLength": 512},
+    "payload": {"type": "object", "additionalProperties": true},
+    "extensions": {"type": "object", "additionalProperties": true, "default": {}}
+  },
+  "additionalProperties": false
+}

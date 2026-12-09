@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://superintelligence.local/schemas/effect-receipt.schema.json",
+  "title": "宿主效果回执 effect-receipt v1",
+  "type": "object",
+  "required": [
+    "task_id",
+    "receipt_id",
+    "effect_id",
+    "effect_type",
+    "step_id",
+    "status"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "kind": {
+      "const": "effect.receipt"
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "root_task_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 512
+    },
+    "receipt_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "effect_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "effect_type": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "step_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "waiting",
+        "running",
+        "success",
+        "succeeded",
+        "completed",
+        "supplemented",
+        "knowledge_supplement",
+        "clarification",
+        "user_input",
+        "failed",
+        "failure",
+        "error",
+        "timeout",
+        "timed_out",
+        "rate_limited",
+        "cancelled",
+        "canceled",
+        "rejected",
+        "unknown",
+        "missing",
+        "knowledge_missing"
+      ]
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "result": {},
+    "output": {},
+    "error": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "knowledge_records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    "input_patch": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "source": {
+      "type": [
+        "string",
+        "object"
+      ]
+    },
+    "source_ref": {
+      "type": [
+        "string",
+        "object"
+      ]
+    },
+    "producer": {
+      "type": [
+        "string",
+        "object"
+      ]
+    },
+    "origin": {
+      "type": [
+        "string",
+        "object"
+      ]
+    },
+    "host": {
+      "type": [
+        "string",
+        "object"
+      ]
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "logical_time": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "now": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "extensions": {
+      "type": "object",
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false
+}

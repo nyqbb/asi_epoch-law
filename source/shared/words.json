@@ -1,0 +1,467 @@
+{
+  "schema_version": "1.0.0",
+  "catalog_id": "segmentation-words-v1",
+  "description": "供分词、规则层、单元关联、时空映射与方向映射验收使用的词语清单。仅描述输入与预期观察点，不定义生产词表。",
+  "fields": {
+    "id": "类别内唯一编号",
+    "text": "精确输入文本；保留原始空白、符号与 Unicode 码点",
+    "expected": "人工审阅用观察点，不是机器的完整断言",
+    "tags": "可选标签，供筛选测试子集"
+  },
+  "categories": [
+    {
+      "id": "A",
+      "name": "词典词",
+      "purpose": "验证最长匹配、频次排序、origin=dictionary 与多字词边界",
+      "items": [
+        {
+          "id": "A-01",
+          "text": "人工智能",
+          "tags": ["dictionary", "four-char"],
+          "expected": {
+            "summary": "构造词典键“人工智能”(frequency=100) 时整体命中",
+            "tokens": ["人工智能"],
+            "origins": ["dictionary"],
+            "offsets": [[0, 4]]
+          }
+        },
+        {
+          "id": "A-02",
+          "text": "苹果",
+          "tags": ["dictionary", "two-char"],
+          "expected": {
+            "summary": "构造词典键“苹果”(frequency=20) 时整体命中",
+            "tokens": ["苹果"],
+            "origins": ["dictionary"]
+          }
+        },
+        {
+          "id": "A-03",
+          "text": "天气",
+          "tags": ["dictionary", "phrase-evidence"],
+          "expected": {
+            "summary": "构造词典键“天气”时命中；在“查询天气”中从下标 2 开始",
+            "offsets": [[0, 2]]
+          }
+        },
+        {
+          "id": "A-04",
+          "text": "查询",
+          "tags": ["dictionary", "intent"],
+          "expected": {
+            "summary": "构造词典键“查询”时命中；供第7层意图候选规则使用",
+            "offsets": [[0, 2]]
+          }
+        },
+        {
+          "id": "A-05",
+          "text": "甲乙",
+          "tags": ["dictionary", "comparable-bucket"],
+          "expected": {
+            "summary": "同 language/word_type/corpus_id 桶时参与最长匹配与频次比较",
+            "tokens": ["甲乙"]
+          }
+        },
+        {
+          "id": "A-06",
+          "text": "甲乙丙",
+          "tags": ["dictionary", "single-char-fallback"],
+          "expected": {
+            "summary": "未构造“甲乙丙”词典键时回退为三个未知单字或已有短词组合",
+            "tokens_any_of": [["甲", "乙", "丙"], ["甲乙", "丙"], ["甲", "乙丙"]]
+          }
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "name": "未登录词与特殊字符",
+      "purpose": "验证未知回退、代理对/扩展区码点与 emoji 的码点/UTF-8 偏移",
+      "items": [
+        {
+          "id": "B-01",
+          "text": "甲乙丙丁",
+          "tags": ["unknown", "char-fallback"],
+          "expected": {
+            "summary": "无词典时按 cfg.unknown_mode=char 回退为四个未知单字",
+            "tokens": ["甲", "乙", "丙", "丁"],
+            "origins": ["unknown", "unknown", "unknown", "unknown"]
+          }
+        },
+        {
+          "id": "B-02",
+          "text": "龘",
+          "tags": ["unknown", "rare-cjk"],
+          "expected": {
+            "summary": "单个生僻字不报错，作为一个未知单元",
+            "text_length": 1
+          }
+        },
+        {
+          "id": "B-03",
+          "text": "𠮷",
+          "tags": ["unicode", "supplementary-plane"],
+          "expected": {
+            "summary": "扩展 B 区单码点；码点长度 1，UTF-8 长度 4",
+            "text_length": 1,
+            "utf8_length": 4
+          }
+        },
+        {
+          "id": "B-04",
+          "text": "😀",
+          "tags": ["unicode", "emoji"],
+          "expected": {
+            "summary": "emoji 单码点；不得因 UTF-16 代理对拆成两个单元",
+            "text_length": 1,
+            "utf8_length": 4
+          }
+        },
+        {
+          "id": "B-05",
+          "text": "A汉😀",
+          "tags": ["unicode", "mixed", "offsets"],
+          "expected": {
+            "summary": "text.offsets(start=1,end=3) 应返回“汉😀”，UTF-8 1..8",
+            "span": {"text": "汉😀", "utf8_start": 1, "utf8_end": 8}
+          }
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "name": "符号与标点",
+      "purpose": "验证符号独立成词、词典键不得跨符号匹配、句边界识别",
+      "items": [
+        {
+          "id": "C-01",
+          "text": "，",
+          "tags": ["symbol", "single"],
+          "expected": {"summary": "单个全角逗号作为一个符号单元", "origins": ["symbol"]}
+        },
+        {
+          "id": "C-02",
+          "text": "。",
+          "tags": ["symbol", "sentence-boundary"],
+          "expected": {"summary": "句号触发已确认句边界", "origins": ["symbol"]}
+        },
+        {
+          "id": "C-03",
+          "text": "？？！",
+          "tags": ["symbol", "run"],
+          "expected": {
+            "summary": "连续符号逐个成词，text_length=3",
+            "text_length": 3,
+            "origins": ["symbol", "symbol", "symbol"]
+          }
+        },
+        {
+          "id": "C-04",
+          "text": "（甲）",
+          "tags": ["symbol", "bracket"],
+          "expected": {
+            "summary": "括号不被吞入相邻词，词与括号边界清晰",
+            "tokens_any_of": [["（", "甲", "）"], ["（", "甲）"]]
+          }
+        },
+        {
+          "id": "C-05",
+          "text": "甲，乙",
+          "tags": ["symbol", "no-cross"],
+          "expected": {
+            "summary": "构造词典键“甲乙”时不得跨逗号命中",
+            "no_dictionary_token": "甲乙"
+          }
+        },
+        {
+          "id": "C-06",
+          "text": "……——～",
+          "tags": ["symbol", "multi-char-punctuation"],
+          "expected": {"summary": "省略号/破折号/波浪线按符号表处理，不报错"}
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "name": "混合书写",
+      "purpose": "验证中英混排、空格、连字符与数字字母边界",
+      "items": [
+        {
+          "id": "D-01",
+          "text": "AI 人工智能",
+          "tags": ["mixed", "space"],
+          "expected": {"summary": "空格分隔两个书写块；不得把空格并入词"}
+        },
+        {
+          "id": "D-02",
+          "text": "GPT-4",
+          "tags": ["mixed", "hyphen"],
+          "expected": {"summary": "连字符作为边界；数字与字母分别可识别"}
+        },
+        {
+          "id": "D-03",
+          "text": "甲a乙",
+          "tags": ["mixed", "script-boundary"],
+          "expected": {"summary": "汉-拉丁-汉交界处可切分，词典键“甲a乙”可整体命中"}
+        },
+        {
+          "id": "D-04",
+          "text": "3D打印",
+          "tags": ["mixed", "digit-letter"],
+          "expected": {"summary": "数字与字母组合不崩溃；边界由词典/未知回退决定"}
+        },
+        {
+          "id": "D-05",
+          "text": "苹果。Apple",
+          "tags": ["mixed", "sentence"],
+          "expected": {"summary": "句号形成句边界；两侧文本独立处理"}
+        }
+      ]
+    },
+    {
+      "id": "E",
+      "name": "数字与单位",
+      "purpose": "验证数量识别、单位绑定、目标槽位歧义与十进制字符串",
+      "items": [
+        {
+          "id": "E-01",
+          "text": "3秒",
+          "tags": ["quantity", "unit", "time_range"],
+          "expected": {
+            "summary": "指定 quantity_target=time_range 时采用 value=3、unit=秒；未指定时报 TARGET_AMBIGUOUS",
+            "mapping": {"time_range": {"value_or_ref": 3, "unit": "秒"}}
+          }
+        },
+        {
+          "id": "E-02",
+          "text": "5",
+          "tags": ["quantity", "explicit-binding"],
+          "expected": {
+            "summary": "在“把 5 加到 B”中通过 slot_bindings 绑定 space_range，缺单位标记 unit_missing",
+            "mapping": {"space_range": {"value_or_ref": 5, "unit": null}}
+          }
+        },
+        {
+          "id": "E-03",
+          "text": "10米",
+          "tags": ["quantity", "space_range"],
+          "expected": {"summary": "数量和单位可分离；目标槽位必须显式声明"}
+        },
+        {
+          "id": "E-04",
+          "text": "2026年12月8日",
+          "tags": ["date", "multi-quantity"],
+          "expected": {"summary": "多个数量/单位片段不得静默合并为一个槽位值"}
+        },
+        {
+          "id": "E-05",
+          "text": "-3.5",
+          "tags": ["decimal", "sign"],
+          "expected": {"summary": "小数与负号按十进制字符串处理，禁止浮点判定"}
+        }
+      ]
+    },
+    {
+      "id": "F",
+      "name": "方向与层级",
+      "purpose": "验证上下左右前后的轴符号与木林森父子链",
+      "items": [
+        {
+          "id": "F-01",
+          "text": "上",
+          "tags": ["direction", "vertical"],
+          "expected": {"summary": "图像/音频上方向必须由 axis_profile 显式给出正负号，否则 TARGET_AMBIGUOUS"}
+        },
+        {
+          "id": "F-02",
+          "text": "下",
+          "tags": ["direction", "vertical"],
+          "expected": {"summary": "与“上”符号相反；不得使用隐式默认"}
+        },
+        {
+          "id": "F-03",
+          "text": "左",
+          "tags": ["direction", "horizontal"],
+          "expected": {"summary": "图像水平轴固定向右为正，因此“左”sign=-1"}
+        },
+        {
+          "id": "F-04",
+          "text": "右",
+          "tags": ["direction", "horizontal"],
+          "expected": {"summary": "图像水平轴 sign=1"}
+        },
+        {
+          "id": "F-05",
+          "text": "前",
+          "tags": ["direction", "unsupported"],
+          "expected": {"summary": "视频模态未声明前后方向时返回 DIRECTION_UNKNOWN"}
+        },
+        {
+          "id": "F-06",
+          "text": "木林森",
+          "tags": ["hierarchy"],
+          "expected": {
+            "summary": "层级 木<林<森；木 vs 森=smaller，森 vs 林=larger",
+            "comparisons": {"木:森": "smaller", "森:林": "larger"}
+          }
+        }
+      ]
+    },
+    {
+      "id": "G",
+      "name": "程度、价值与情感",
+      "purpose": "验证有序桶、整数符号映射与情感双维分离",
+      "items": [
+        {
+          "id": "G-01",
+          "text": "有点",
+          "tags": ["degree", "bucket-1"],
+          "expected": {"summary": "默认程度桶 1；不得与倍数相乘", "bucket": 1}
+        },
+        {
+          "id": "G-02",
+          "text": "很",
+          "tags": ["degree", "bucket-3"],
+          "expected": {"summary": "默认程度桶 3；有点 vs 很 = smaller", "bucket": 3}
+        },
+        {
+          "id": "G-03",
+          "text": "非常",
+          "tags": ["degree", "bucket-4"],
+          "expected": {"summary": "未声明桶时 SPEC_REQUIRED，不猜测程度值"}
+        },
+        {
+          "id": "G-04",
+          "text": "好",
+          "tags": ["value", "positive"],
+          "expected": {"summary": "默认价值映射为正；好 vs 坏 = larger"}
+        },
+        {
+          "id": "G-05",
+          "text": "坏",
+          "tags": ["value", "negative"],
+          "expected": {"summary": "默认价值映射为负"}
+        },
+        {
+          "id": "G-06",
+          "text": "未知",
+          "tags": ["value", "zero"],
+          "expected": {"summary": "默认价值映射为 0；未知 vs 好 = smaller"}
+        },
+        {
+          "id": "G-07",
+          "text": "开心/愤怒",
+          "tags": ["emotion", "valence", "intensity"],
+          "expected": {
+            "summary": "情感按 valence 与 intensity 两维分别比较，不产生合成分数",
+            "combined_score": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "H",
+      "name": "句子与段落",
+      "purpose": "验证句边界、句级单元关联与多句输入",
+      "items": [
+        {
+          "id": "H-01",
+          "text": "甲。乙。",
+          "tags": ["sentence", "two-sentences"],
+          "expected": {"summary": "两个句单元 s1/s2，prev/next 相邻", "unit_count": 2}
+        },
+        {
+          "id": "H-02",
+          "text": "第一句。第二句！",
+          "tags": ["sentence", "mixed-terminator"],
+          "expected": {"summary": "句号和感叹号都形成句边界", "unit_count": 2}
+        },
+        {
+          "id": "H-03",
+          "text": "你好！世界。",
+          "tags": ["sentence", "greeting"],
+          "expected": {"summary": "句子切分不依赖特定词典键"}
+        },
+        {
+          "id": "H-04",
+          "text": "甲。乙。丙。",
+          "tags": ["sentence", "three-sentences"],
+          "expected": {"summary": "三个句单元，首尾 prev/next 为 null", "unit_count": 3}
+        }
+      ]
+    },
+    {
+      "id": "I",
+      "name": "边界与异常输入",
+      "purpose": "验证空输入、纯符号、NUL、超长文本与稳定错误码",
+      "items": [
+        {
+          "id": "I-01",
+          "text": "",
+          "tags": ["empty"],
+          "expected": {"summary": "空文本返回 tokens=[]、text_length=0，不报错", "tokens": []}
+        },
+        {
+          "id": "I-02",
+          "text": "？？！",
+          "tags": ["symbols-only"],
+          "expected": {"summary": "纯符号不产生未知词回退，全部为 symbol", "origins": ["symbol", "symbol", "symbol"]}
+        },
+        {
+          "id": "I-03",
+          "text": "\\u0000",
+          "tags": ["nul", "control"],
+          "expected": {"summary": "文本中的 NUL 与控制字节按文本单元处理，不当作 .inode 分隔字节"}
+        },
+        {
+          "id": "I-04",
+          "text": "甲甲甲……（重复 100000 次）",
+          "tags": ["long-text", "limit"],
+          "expected": {"summary": "超过 max_text_chars 时返回稳定错误，不产生部分结果"}
+        },
+        {
+          "id": "I-05",
+          "text": "甲",
+          "tags": ["rule-layers", "version-gate"],
+          "expected": {"summary": "声明第4～7层但缺 rules_version>=2.0.0 时 SPEC_REQUIRED"}
+        }
+      ]
+    },
+    {
+      "id": "J",
+      "name": "步骤与序列",
+      "purpose": "验证 step 级关联的声明容器、最近邻与歧义",
+      "items": [
+        {
+          "id": "J-01",
+          "text": "甲乙",
+          "tags": ["step", "explicit-spans"],
+          "expected": {
+            "summary": "steps=[s1:0..1, s2:1..2] 时链为 s1→s2",
+            "unit_ids": ["s1", "s2"]
+          }
+        },
+        {
+          "id": "J-02",
+          "text": "甲乙丙",
+          "tags": ["step", "ambiguous"],
+          "expected": {
+            "summary": "s2 与 s3 同为 1..2 时，s1 的下一个为 null 并报 TARGET_AMBIGUOUS"
+          }
+        },
+        {
+          "id": "J-03",
+          "text": "甲",
+          "tags": ["step", "missing-container"],
+          "expected": {"summary": "声明 level=step 但未给 steps 时 TARGET_NOT_FOUND"}
+        },
+        {
+          "id": "J-04",
+          "text": "步骤一步骤二",
+          "tags": ["step", "natural-language"],
+          "expected": {"summary": "自然语言步骤词不自动生成 step 容器，仍需显式 steps"}
+        }
+      ]
+    }
+  ]
+}

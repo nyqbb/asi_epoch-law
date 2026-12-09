@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://superintelligence.local/schemas/command-request.schema.json",
+  "title": "逻辑命令请求",
+  "type": "object",
+  "required": ["command"],
+  "properties": {
+    "schema_version": {"const": "1.0.0", "default": "1.0.0"},
+    "id": {"type": "string", "maxLength": 512, "default": ""},
+    "kind": {"type": "string", "minLength": 1, "maxLength": 128, "description": "可选请求 kind；出现时必须为 command.request 或与 command 相同的已登记命令 kind。"},
+    "target": {"type": "string", "minLength": 1, "maxLength": 128, "description": "可选运行时目标；由分发器按本进程显式接受的目标名核对。"},
+    "schema_validation": {"enum": ["strict", "warn", "off"], "default": "warn", "description": "strict 拒绝契约问题；warn 放行并写入响应 extensions.schema_validation.warnings；off 跳过 Schema 断言。版本协商和错误目标检查不受此开关关闭。"},
+    "command": {"type": "string", "minLength": 1, "maxLength": 128},
+    "payload": {"type": "object", "additionalProperties": true, "default": {}},
+    "extensions": {"type": "object", "additionalProperties": true, "default": {}}
+  },
+  "additionalProperties": false
+}

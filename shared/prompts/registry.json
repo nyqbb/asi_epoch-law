@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0.0",
+  "registry_version": "1.0.0",
+  "common_path": "common.json",
+  "prompts": [
+    {
+      "id": "PR-01",
+      "version": "1.0.0",
+      "path": "PR-01/1.0.0.json"
+    },
+    {
+      "id": "PR-02",
+      "version": "1.0.0",
+      "path": "PR-02/1.0.0.json"
+    },
+    {
+      "id": "PR-03",
+      "version": "1.0.0",
+      "path": "PR-03/1.0.0.json"
+    },
+    {
+      "id": "PR-04",
+      "version": "1.0.0",
+      "path": "PR-04/1.0.0.json"
+    },
+    {
+      "id": "PR-05",
+      "version": "1.0.0",
+      "path": "PR-05/1.0.0.json"
+    },
+    {
+      "id": "PR-06",
+      "version": "1.0.0",
+      "path": "PR-06/1.0.0.json"
+    },
+    {
+      "id": "PR-07",
+      "version": "1.0.0",
+      "path": "PR-07/1.0.0.json"
+    },
+    {
+      "id": "PR-08",
+      "version": "1.0.0",
+      "path": "PR-08/1.0.0.json"
+    },
+    {
+      "id": "PR-09",
+      "version": "1.0.0",
+      "path": "PR-09/1.0.0.json"
+    },
+    {
+      "id": "PR-10",
+      "version": "1.0.0",
+      "path": "PR-10/1.0.0.json"
+    },
+    {
+      "id": "PR-11",
+      "version": "1.0.0",
+      "path": "PR-11/1.0.0.json"
+    },
+    {
+      "id": "PR-12",
+      "version": "1.0.0",
+      "path": "PR-12/1.0.0.json"
+    },
+    {
+      "id": "PR-13",
+      "version": "1.0.0",
+      "path": "PR-13/1.0.0.json"
+    },
+    {
+      "id": "PR-14",
+      "version": "1.0.0",
+      "path": "PR-14/1.0.0.json"
+    },
+    {
+      "id": "PR-15",
+      "version": "1.0.0",
+      "path": "PR-15/1.0.0.json"
+    },
+    {
+      "id": "PR-16",
+      "version": "1.0.0",
+      "path": "PR-16/1.0.0.json"
+    }
+  ]
+}

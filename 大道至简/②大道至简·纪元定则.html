@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>《大道至简·纪元定则》</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+
+<!-- 引入带拼音的楷体：澳声通拼音文楷 (ToneOZ Pinyin WenKai) -->
+<link rel="stylesheet" href="https://unpkg.com/@chinese-fonts/toneoz-pinyin-wenkai/dist/toneoz-pinyin-wenkai/results.css" />
+<!-- 引入普通楷体作为备用：霞鹜文楷 (LXGW WenKai) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@callmebill/lxgw-wenkai-web@latest/style.css" />
+
+<style>
+  :root{
+    --ink:#2b1d14; --muted:#6b5040; --line:#d8b99a;
+    --bg-soft:#fdf3e7; --accent:#c96a1b; --accent-deep:#7b3f1d;
+    --choco:#5a3520; --choco-light:#8a5a3c;
+    --wrap-bg:#fffaf3; --page-bg:#f6e9d8; --table-head:#f2dcc2;
+    --def-bg:#fbebd6; --thm-bg:#f3ede0;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%; scroll-behavior:smooth}
+  body{
+    margin:0;
+    padding:clamp(.8em,3vw,3em) clamp(.6em,3vw,1.5em) clamp(2em,6vw,5em);
+    background:var(--page-bg); color:var(--ink);
+    /* 优先使用拼音楷体，然后是普通楷体，最后是系统默认 */
+    font-family: "ToneOZ-Pinyin-WenKai", "LXGW WenKai", "KaiTi", "STKaiti", "Kaiti SC", serif;
+    /* 加大行高，防止拼音遮挡 */
+    line-height:2.2; font-size:clamp(15px,1.05vw + 11px,18px);
+    overflow-wrap:break-word; word-break:break-word;
+  }
+
+  /* ---------- 加载动画样式 ---------- */
+  .loader-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--page-bg);
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    transition: opacity 0.6s ease, visibility 0.6s ease;
+  }
+  .loader-overlay.hidden {
+    opacity: 0;
+    visibility: hidden;
+  }
+  .spinner {
+    width: 50px;
+    height: 50px;
+    border: 4px solid rgba(201, 106, 27, 0.2);
+    border-top: 4px solid var(--accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 20px;
+  }
+  .loader-text {
+    color: var(--choco);
+    font-size: 1.1em;
+    letter-spacing: 0.2em;
+    margin-left: 0.2em;
+  }
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  #app{
+    max-width:1000px; margin:0 auto; background:var(--wrap-bg);
+    padding:clamp(1em,3.5vw,3em) clamp(.8em,4vw,3em) clamp(2em,5vw,4em);
+    box-shadow:0 0 0 1px var(--line),0 10px 30px rgba(90,53,32,.08);
+    border-radius:3px;
+  }
+
+  /* ---------- 右上角菜单按钮，与目录标题持平 ---------- */
+  .side-trigger{
+    position:fixed; top:14px; right:14px;
+    width:38px; height:38px; border-radius:8px;
+    background:var(--accent); opacity:.85;
+    border:none; cursor:pointer; z-index:1001;
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:18px; line-height:1;
+    box-shadow:0 3px 10px rgba(201,106,27,.32);
+    transition:opacity .18s, background .18s, transform .18s;
+    user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent;
+    padding:0;
+  }
+  .side-trigger::after{content:"☰"; font-size:18px; line-height:1}
+  .side-trigger:hover{opacity:1; background:var(--accent-deep); transform:scale(1.04)}
+  .side-trigger:active{transform:scale(.94)}
+  .side-trigger.open{background:var(--choco); opacity:1}
+  .side-trigger.open::after{content:"×"; font-size:22px; font-weight:400}
+
+  .side-backdrop{
+    position:fixed; inset:0; background:rgba(43,29,20,.18);
+    z-index:999; opacity:0; pointer-events:none; transition:opacity .22s;
+  }
+  .side-backdrop.show{opacity:1; pointer-events:auto}
+
+  /* ---------- 右侧滑出菜单 ---------- */
+  .side-panel{
+    position:fixed; top:0; right:0; bottom:0;
+    width:min(290px, 82vw);
+    background:var(--wrap-bg);
+    border-left:1px solid var(--line);
+    box-shadow:-6px 0 28px rgba(90,53,32,.18);
+    z-index:1000;
+    display:flex; flex-direction:column;
+    transform:translateX(105%);
+    transition:transform .26s cubic-bezier(.4,.0,.2,1);
+  }
+  .side-panel.show{transform:translateX(0)}
+
+  .side-head{
+    padding:.75em 3.9em .75em 1em;
+    background:var(--choco); color:#fff;
+    display:flex; align-items:center;
+    letter-spacing:.12em;
+    min-height:66px;
+  }
+  .side-head .title{font-size:1.05em; font-weight:700}
+
+  .side-toc{flex:1 1 auto; min-height:0; overflow-y:auto; padding:.65em .85em; scrollbar-width:thin}
+  .side-toc ol{margin:0; padding-left:1.15em}
+  .side-toc li{margin:.2em 0}
+  .side-toc a{
+    color:var(--accent-deep); text-decoration:none;
+    display:inline-block; padding:.1em .22em; border-radius:3px;
+    font-size:.92em; line-height:1.6;
+  }
+  .side-toc a:hover{background:var(--def-bg); color:var(--accent)}
+  .side-toc > ol > li > a{font-weight:700; color:var(--choco)}
+
+  /* 四个按钮一行 */
+  .side-actions{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:1px;
+    background:var(--line); border-top:1px solid var(--line);
+  }
+  .side-actions button{
+    border:none; padding:.8em 0; cursor:pointer;
+    font-family:inherit; font-size:.86em;
+    background:var(--wrap-bg); color:var(--choco);
+    transition:background .15s, color .15s; letter-spacing:.02em;
+    white-space:nowrap;
+  }
+  .side-actions button:hover{background:var(--def-bg); color:var(--accent-deep)}
+  .side-actions button:nth-child(1){color:var(--accent-deep)}
+
+  .side-hint{
+    position:fixed; top:60px; right:14px;
+    background:var(--choco); color:#fff;
+    padding:.35em .75em; border-radius:6px; font-size:.8em;
+    z-index:1002; pointer-events:none;
+    opacity:0; transition:opacity .2s;
+    letter-spacing:.05em;
+    white-space:nowrap;
+  }
+  .side-hint.show{opacity:1}
+
+  .shot-mask{
+    position:fixed; inset:0; background:rgba(43,29,20,.55);
+    z-index:2000; display:none; align-items:center; justify-content:center;
+    color:#fff; letter-spacing:.15em; font-size:1.1em;
+  }
+  .shot-mask.show{display:flex}
+  .shot-mask .box{background:var(--choco); padding:1.1em 1.9em; border-radius:10px; box-shadow:0 12px 36px rgba(0,0,0,.35); text-align:center; line-height:1.7}
+  .shot-mask .box small{display:block; opacity:.7; font-size:.8em; margin-top:.35em; letter-spacing:.05em}
+
+  /* ---------- 扉页：完美居中，去掉书名号，两行显示 ---------- */
+  .title-page{
+    min-height:80vh;
+    min-height:calc(100svh - 4em);
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    text-align:center;
+    padding:clamp(2em,6vw,4em) 0;
+    border-bottom:3px double var(--choco);
+    margin-bottom:clamp(1.5em,4vw,3em);
+  }
+  .title-page .book-title{
+    display:block;
+    font-size:clamp(2.4em,7vw,4em);
+    color:var(--choco);
+    margin:0 0 1.1em; line-height:1.5;
+    font-weight:700;
+    text-align:center;
+  }
+  .title-page .book-title .title-line{
+    display:inline-block;
+    letter-spacing:.22em;
+    margin-right:-.22em; 
+  }
+  .title-page .book-title .title-line-wrap{
+    display:block;
+    text-align:center;
+  }
+  .title-page .series{
+    font-size:clamp(1.05em,2.2vw,1.35em);
+    letter-spacing:.55em; color:var(--muted);
+    margin-right:-.55em;
+    margin:0 0 2.4em;
+  }
+  .title-page .author{
+    font-size:clamp(1.15em,2.1vw,1.35em);
+    letter-spacing:.3em;
+    margin-right:-.3em;
+    color:var(--ink);
+    margin:0 0 .9em;
+  }
+  .title-page .date{
+    font-size:clamp(.95em,1.6vw,1.1em);
+    letter-spacing:.22em;
+    margin-right:-.22em;
+    color:var(--muted);
+    margin:0;
+  }
+
+  /* ---------- 正文 ---------- */
+  h2{font-size:clamp(1.3em,2.6vw,1.8em);letter-spacing:.1em;margin:clamp(2em,5vw,3em) 0 .8em;padding-bottom:.25em;border-bottom:2px solid var(--accent);color:var(--accent-deep);scroll-margin-top:1em;text-align:center;line-height:1.6}
+  h3{font-size:clamp(1.08em,1.4vw,1.32em);margin:clamp(1.6em,4vw,2.4em) 0 .7em;color:var(--choco);scroll-margin-top:1em;line-height:1.6}
+  h3::before{content:"";display:inline-block;width:.45em;height:.45em;background:var(--accent);margin-right:.6em;vertical-align:middle;transform:rotate(45deg)}
+  h4{font-size:clamp(1em,1.1vw,1.1em);margin:clamp(1.2em,3vw,1.8em) 0 .5em;color:var(--choco-light);line-height:1.6}
+  section.chapter,section.section{scroll-margin-top:1em}
+  p{margin:.55em 0;text-align:justify;text-indent:2em}
+  .preface{margin:2em 0 1em}
+
+  .def-card{margin:1.2em 0;border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--wrap-bg);border-radius:3px;overflow:hidden}
+  .def-card .def-head{padding:.6em .9em;background:var(--def-bg);color:var(--ink);text-indent:0;border-bottom:1px solid var(--line)}
+  .def-card .def-head strong{color:var(--accent-deep);font-weight:700;margin-right:.5em}
+  .def-card .def-body{padding:.2em 1em .8em;text-indent:0}
+  .def-card .def-body p{text-indent:2em;margin:.5em 0}
+  .thm-card{margin:1.2em 0;border:1px solid var(--line);border-left:4px solid var(--choco-light);background:var(--wrap-bg);border-radius:3px;overflow:hidden}
+  .thm-card .thm-head{padding:.6em .9em;background:var(--thm-bg);color:var(--choco);font-weight:700;text-indent:0;border-bottom:1px solid var(--line)}
+  .thm-card .thm-body{padding:.2em 1em .8em;text-indent:0}
+  .thm-card .thm-body p{text-indent:2em;margin:.5em 0}
+  .cor-card{margin:1.2em 0;border:1px solid var(--line);border-left:4px solid var(--muted);background:#fbf8f1;border-radius:3px;overflow:hidden}
+  .cor-card .cor-head{padding:.6em .9em;background:#efe9dd;color:var(--muted);font-weight:700;text-indent:0;border-bottom:1px solid var(--line)}
+  .cor-card .cor-body{padding:.2em 1em .8em;text-indent:0}
+  .cor-card .cor-body p{text-indent:2em;margin:.5em 0}
+  pre.formula{font-family:"JetBrains Mono","Consolas","Courier New",monospace;background:var(--bg-soft);border-left:4px solid var(--choco-light);color:var(--choco);padding:.7em 1em;margin:.7em 0;font-size:clamp(.8em,1vw,.96em);line-height:1.65;white-space:pre-wrap;overflow-x:auto;border-radius:2px;text-indent:0}
+  .def-card pre.formula,.thm-card pre.formula,.cor-card pre.formula{background:#fffdf8}
+  .table-wrap{width:100%;overflow-x:auto;margin:.9em 0;border:1px solid transparent}
+  table{border-collapse:collapse;width:100%;min-width:480px;font-size:clamp(.8em,.95vw,.96em)}
+  table.compact{min-width:0}
+  th,td{border:1px solid var(--line);padding:.5em .7em;vertical-align:top}
+  th{background:var(--table-head);text-align:center;font-weight:700;color:var(--choco)}
+  td{color:var(--ink)}
+  .matrix-block{margin:1.2em 0;border:1px solid var(--line);background:var(--wrap-bg);border-radius:2px;overflow:hidden;text-indent:0}
+  .matrix-block .matrix-title{padding:.4em .9em;background:var(--table-head);color:var(--choco);font-weight:700;font-size:.95em;border-bottom:1px solid var(--line);text-indent:0}
+  .matrix-block .matrix-body{padding:8px}
+  .matrix-block .matrix-note{padding:.45em .85em .6em;font-size:.9em;color:var(--muted);border-top:1px dashed var(--line);background:#fffdf8;text-indent:0}
+  .matrix-1x1-cell{padding:1.4em 1em;text-align:center;font-family:"Segoe UI Symbol","Noto Sans Symbols","KaiTi","STKaiti",sans-serif;font-size:clamp(1em,1.6vw,1.35em);color:var(--choco);background:var(--bg-soft);border:1px solid var(--line);border-radius:2px;white-space:nowrap;overflow-x:auto;letter-spacing:.05em;text-indent:0}
+  .matrix-grid{display:grid;gap:6px}
+  .matrix-grid.size-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .matrix-grid.size-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cell-block{padding:3px;background:var(--bg-soft);border:1px solid var(--choco-light);border-radius:2px;min-width:0;overflow:hidden}
+  .small-matrix{width:100%;border-collapse:collapse;table-layout:fixed;min-width:0}
+  .small-matrix td{border:1px solid var(--line);padding:.35em .05em;text-align:center;white-space:nowrap;font-family:"Segoe UI Symbol","Noto Sans Symbols","KaiTi","STKaiti",sans-serif;font-size:clamp(.55em,1.2vw,.88em);color:var(--choco);background:var(--wrap-bg);letter-spacing:0}
+  @media (max-width:720px){.matrix-grid.size-2,.matrix-grid.size-3{grid-template-columns:1fr}.small-matrix td{font-size:clamp(.85em,3.3vw,1.05em);padding:.45em .1em}}
+  ul,ol{margin:.5em 0 .8em;padding-left:1.8em}
+  li{margin:.2em 0;text-indent:0}
+  li::marker{color:var(--accent)}
+  .end-mark{text-align:center;letter-spacing:.35em;font-size:clamp(1.05em,1.5vw,1.2em);margin-top:2em;color:var(--accent-deep);text-indent:0}
+  @media (max-width:480px){#app{box-shadow:0 0 0 1px var(--line)}table:not(.small-matrix){min-width:420px}pre.formula{padding:.6em .7em}}
+
+  /* ================= 打印目录（屏幕上不显示，只在打印时出现） ================= */
+  .print-toc{display:none}
+
+  /* ================= 打印样式 ================= */
+  @media print{
+    @page{ size:A4; margin:12mm 10mm 14mm; }
+
+    html,body{ background:#fff !important; }
+    body{
+      padding:0 !important; margin:0 !important;
+      font-size:10.8pt; line-height:1.7;
+      -webkit-print-color-adjust:exact; print-color-adjust:exact;
+    }
+    #app{
+      max-width:none; width:auto; margin:0; padding:0;
+      box-shadow:none !important; border-radius:0; background:#fff;
+      page-break-inside:auto; break-inside:auto;
+    }
+
+    .loader-overlay,.side-trigger,.side-panel,.side-backdrop,.side-hint,.shot-mask{ display:none !important; }
+
+    .title-page{
+      height:268mm;
+      min-height:0 !important;
+      display:flex !important;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      padding:0 !important;
+      margin:0 !important;
+      border-bottom:none !important;
+      overflow:hidden;
+      page-break-after:always !important;
+      break-after:page !important;
+      page-break-inside:avoid !important;
+      break-inside:avoid !important;
+    }
+    .title-page .book-title{
+      font-size:30pt;
+      margin:0 0 1em;
+      color:#5a3520;
+      font-weight:700;
+    }
+    .title-page .book-title .title-line{
+      letter-spacing:.22em;
+      margin-right:-.22em;
+    }
+    .title-page .book-title .title-line-wrap{
+      display:block;
+      text-align:center;
+    }
+    .title-page .series{
+      font-size:13pt;
+      letter-spacing:.55em;
+      margin-right:-.55em;
+      margin-bottom: 2.6em;
+      color:#6b5040;
+    }
+    .title-page .author{ font-size:13pt; letter-spacing:.3em; margin-right:-.3em; margin-bottom: .6em; }
+    .title-page .date{ font-size:11pt; letter-spacing:.22em; margin-right:-.22em; }
+
+    .print-toc{
+      display:block !important;
+      page-break-after:always !important;
+      break-after:page !important;
+      page-break-inside:avoid !important;
+      break-inside:avoid !important;
+      margin:0 !important;
+      padding:0 !important;
+    }
+    .print-toc-title{
+      text-align:center;
+      font-size:17pt;
+      font-weight:700;
+      letter-spacing:.45em; margin-right:-.45em;
+      color:#5a3520;
+      margin:0 0 7mm;
+      padding-bottom:2.5mm;
+      border-bottom:2px solid #c96a1b;
+    }
+    .print-toc-cols{
+      column-count:2;
+      column-gap:12mm;
+      column-rule:1px solid #e3cdb4;
+      column-fill:balance;
+    }
+    .print-toc-cols ol{margin:0; padding:0; list-style:none;}
+    .print-toc-cols > ol > li{margin:0 0 5mm; page-break-inside:avoid; break-inside:avoid;}
+    .print-toc-cols > ol > li > ol{margin:1.5mm 0 0; padding-left:1.5em;}
+    .print-toc-cols > ol > li > ol > li{font-size:9.5pt;line-height:1.75;color:#4a3527;text-indent:0;page-break-inside:avoid;break-inside:avoid;}
+    .print-toc-cols .ptoc-ch{font-size:10.5pt;font-weight:700;color:#5a3520;letter-spacing:.06em;}
+
+    section.chapter,section.section,.subsection,
+    .def-card,.thm-card,.cor-card,.matrix-block{
+      page-break-inside:auto !important;
+      break-inside:auto !important;
+    }
+    .def-card,.thm-card,.cor-card{ margin:.7em 0; }
+    .def-card .def-body,.thm-card .thm-body,.cor-card .cor-body{ padding:.1em .8em .5em; }
+
+    h2,h3,h4{
+      page-break-after:auto !important;
+      break-after:auto !important;
+      page-break-inside:avoid;
+      break-inside:avoid;
+    }
+    h2{ font-size:15pt; margin:.9em 0 .4em; padding-bottom:.2em; }
+    h3{ font-size:12.5pt; margin:.8em 0 .3em; }
+    h4{ font-size:11pt; margin:.6em 0 .25em; }
+
+    .preface{ margin:.8em 0 .6em; }
+
+    .table-wrap{ overflow:visible !important; margin:.6em 0; }
+    table{ min-width:0 !important; width:100% !important; font-size:9pt; }
+    table.compact{ min-width:0 !important; }
+    th,td{ padding:.28em .45em; }
+    thead{ display:table-header-group; }
+    tfoot{ display:table-footer-group; }
+    tr,td,th{ page-break-inside:auto; break-inside:auto; }
+
+    p{ margin:.35em 0; orphans:3; widows:3; }
+    ul,ol{ margin:.3em 0 .5em; }
+
+    pre.formula{
+      font-size:9pt; white-space:pre-wrap; overflow:visible;
+      page-break-inside:avoid; break-inside:avoid;
+      margin:.45em 0; padding:.45em .7em;
+    }
+
+    .matrix-grid.size-2{ grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+    .matrix-grid.size-3{ grid-template-columns:repeat(3,minmax(0,1fr)) !important; }
+    .matrix-grid{ gap:4px; }
+    .matrix-block .matrix-body{ padding:5px; }
+    .small-matrix td{ font-size:8pt !important; padding:.2em .04em !important; }
+    .matrix-1x1-cell{ font-size:11pt !important; padding:.8em .6em !important; }
+    .matrix-block .matrix-note{ font-size:9pt; }
+
+    .end-mark{ margin-top:1em; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 加载遮罩层 -->
+<div id="loader" class="loader-overlay">
+  <div class="spinner"></div>
+  <div class="loader-text">加载中…</div>
+</div>
+
+<div id="app"></div>
+
+<button id="sideTrigger" class="side-trigger" aria-label="菜单"></button>
+<div class="side-hint" id="sideHint">已回到顶部</div>
+<div class="side-backdrop" id="sideBackdrop"></div>
+
+<aside class="side-panel" id="sidePanel">
+  <div class="side-head">
+    <span class="title">目录</span>
+  </div>
+  <div class="side-toc" id="tocBody"></div>
+  <div class="side-actions">
+    <button id="btnTxt">TXT</button>
+    <button id="btnMd">MD</button>
+    <button id="btnPdf">PDF</button>
+    <button id="btnJpg">JPG</button>
+  </div>
+</aside>
+
+<div class="shot-mask" id="shotMask">
+  <div class="box">正在生成长图…<small>整页渲染需要几秒</small></div>
+</div>
+
+<script type="application/json" id="doc-data">
+{
+  "type": "document",
+  "title": "《大道至简·纪元定则》",
+  "bookTitle": "大道至简 纪元定则",
+  "series": "",
+  "author": "元清",
+  "date": "二零二六年十月",
+  "prefaceTitle": "引言",
+  "preface": [
+    "本书建立一套关于世界如何构成、如何变化的法则。全书只围绕一个基本判断展开：世界由两部分构成——宇宙与数学。宇宙可以看作时空，数学可以看作间域。时空是框架，间域是运算。",
+    "本书的核心命题是：世界的一切变化，均由时空之间的重叠运算产生。这一命题贯穿全书，既适用于模型，也适用于现实世界本身。",
+    "现实世界与模型在底层遵循同一套规律。任何一个对象，都同时具有“在何处、有多大”与“如何变化、何时变化”两重属性；二者不可分离。对象与对象之间的相互作用——冷热交换、碰撞、生长、衰败、传播、衰减——都是运算，都发生在对象与对象之间。现实世界本身就是时空与间域的统一体，模型只是把这套规律显式化、可计算化、可审计化。",
+    "本书在叙述中会沿用若干传统术语——两仪、三才、四象、五行、六爻、八卦。本书只借用这些术语的数量与结构位，不取其传统象征含义。读者若对传统术语不熟悉，可直接依据运算符与结构位理解，不影响阅读。",
+    "全书分两章。第一章为宇宙法则，对应时空一侧，依次说明：任何事物如何拆分为时空与运算，可见一侧与不可见一侧如何区分，全无与全有如何作为起点，两个维度如何合成时空，三类变量如何承载数据，时空与运算如何叠加，单个时空内部如何得到两个结果，八个运算符如何归位，两个时空相遇如何得到最终结果。第二章为数学法则，对应运算一侧，说明数字如何从 1、2、3 三个基数生成，符号如何排布，矩阵如何逐层扩展。"
+  ],
+  "children": [
+    {
+      "type": "chapter",
+      "title": "第一章 宇宙法则",
+      "children": [
+        {
+          "type": "section",
+          "title": "第零节 无极·全零",
+          "children": [
+            {"type": "def-card", "name": "定义 0.1（无极）", "body": "记全零态为无极，记作 0。", "content": [
+              {"type": "formula", "text": "0 = 全零"},
+              {"type": "para", "text": "释义："},
+              {"type": "para", "text": "全零态，指一组相关项全部同时缺席，不存在只缺席一部分、只在场一部分的中间情形。0 与 1 互为生成条件：没有全零，就无所谓全一；没有全一，也无所谓全零。"},
+              {"type": "para", "text": "0 不是“空无”。空无是“什么都没有”，而全零是“全部同时不在场”——它仍然是一个完整的状态，只是这个状态的内容是“全部缺席”。"},
+              {"type": "para", "text": "表达式："},
+              {"type": "formula", "text": "无极 = 全部没有依赖"},
+              {"type": "para", "text": "无极表示：所有相关项同时不在场，同时不成立。它与太极互为反面：无极是全无依赖，太极是全有依赖。"}
+            ]}
+          ]
+        },
+        {
+          "type": "section",
+          "title": "第一节 太极·全一",
+          "children": [
+            {"type": "def-card", "name": "定义 1.1（太极）", "body": "记全一态为太极，记作 1。", "content": [
+              {"type": "formula", "text": "1 = 全一"},
+              {"type": "para", "text": "释义："},
+              {"type": "para", "text": "全一态，指一组相关项全部同时在场、同时成立、互相依赖，缺一不可。1 与 0 互为生成条件：有 1 则各项一体成立，无 1 则各项一体缺席。"},
+              {"type": "para", "text": "1 不是“一个”。数字意义上的 1 是计数单位，而全一态是“全部都在”的整体状态。它表示的不是数量，而是绑定关系：相关各项要么全部在场，要么全部不在场，不存在只在场一部分的情形。"},
+              {"type": "para", "text": "表达式："},
+              {"type": "formula", "text": "太极 = 全部有依赖"},
+              {"type": "para", "text": "太极表示：所有相关项同时在场、同时成立。它与无极互为反面：太极是全有依赖，无极是全无依赖。"},
+              {"type": "para", "text": "1 在全书公式中反复出现时，均按“全有/全无的绑定开关”理解：1 在场，相关各项一体成立；1 缺席，整体不成立。"}
+            ]},
+            {"type": "thm-card", "name": "定理 1.1（太极九宫格）", "content": [
+              {"type": "para", "text": "0 至 9 按功能类与计算维度归位，如下表。"},
+              {"type": "table",
+                "header": ["计算维度 ＼ 功能类", "法则类", "运算类", "结果类"],
+                "rows": [
+                  ["单维（时间或空间，二选一）", "1 太极 = 全一绑定态", "2 两仪 = 时空", "3 三才 = 容器（频率＋能量＋范围）"],
+                  ["双维（时间和空间，两者都要）", "5 五行 = 算术表达式", "4 四象 = 时空＋间域", "6 六爻 = 两个时空的间域"],
+                  ["时空合一（全部组合）", "7 七合 = 两式结果", "8 八卦符号 = + − × ÷ > < = !", "9 九归 = 最终结果"]
+                ]
+              }
+            ]}
+          ]
+        },
+        {
+          "type": "section",
+          "title": "第二节 两仪·时空",
+          "children": [
+            {"type": "def-card", "name": "定义 2.1（两仪）", "body": "两仪由两个全一绑定态同时在场、绑定而成。", "content": [
+              {"type": "formula", "text": "2 = 1 + 1"},
+              {"type": "para", "text": "释义："},
+              {"type": "para", "text": "两个“1”不是数值相加，是两个全一态同时成立、不可分割。第一个 1 是时间侧的全一绑定，第二个 1 是空间侧的全一绑定；两者同时在场，才构成两仪。"},
+              {"type": "para", "text": "表达式："},
+              {"type": "formula", "text": "两仪 = 时间 + 空间 = 时空"},
+              {"type": "para", "text": "时间，是顺序本身，回答“何时、先后、谁先谁后”。空间，是范围本身，回答“何处、多大、在什么范围内”。时间与空间绑定共存、不可分割；两者绑定后的整体，就是时空。"},
+              {"type": "para", "text": "两仪说明的是：任何事物都同时具有时间属性与空间属性，二者不能拆开单独取用。"}
+            ]},
+            {"type": "cor-card", "name": "推论 2.1（二即时空）", "content": [
+              {"type": "formula", "text": "2 = 时空"},
+              {"type": "para", "text": "凡公式中出现 2，其值均为时空，即时间与空间。"}
+            ]}
+          ]
+        },
+        {
+          "type": "section",
+          "title": "第三节 三才·容器",
+          "children": [
+            {"type": "def-card", "name": "定义 3.1（三才）", "body": "三才由全一绑定态与两仪绑定而成。", "content": [
+              {"type": "formula", "text": "3 = 1 + 2"},
+              {"type": "para", "text": "释义："},
+              {"type": "para", "text": "这里的一是全有/全无的绑定开关：一在场，则全一态与时空全部绑定、同时成立；一缺席，则三才整体不成立。三才不是“一加二等于三”的算术关系，而是“全一态与时空绑定后展开的容器结构”。"},
+              {"type": "para", "text": "表达式："},
+              {"type": "formula", "text": "三才 = 容器（频率 + 能量 + 范围）"},
+              {"type": "para", "text": "三才是容器，容器中承载三项基础数据："},
+              {"type": "table",
+                "header": ["项", "内容", "说明"],
+                "rows": [
+                  ["频率", "振动/周期值", "容器承载的第一项基础数据"],
+                  ["能量", "能量值", "容器承载的第二项基础数据"],
+                  ["范围", "范围/尺度值", "容器承载的第三项基础数据"]
+                ]
+              },
+              {"type": "para", "text": "三项并列共存、缺一不可。三才不与两仪重复：两仪是范畴，三才是承载具体数据的容器。"}
+            ]}
+          ]
+        },
+        {
+          "type": "section",
+          "title": "第四节 四象·间域",
+          "children": [
+            {"type": "def-card", "name": "定义 4.1（四象，路径一）", "body": "4 = 1 + 3", "content": [
+              {"type": "formula", "text": "4 = 1 + 3"},
+              {"type": "para", "text": "释义："},
+              {"type": "para", "text": "这里的一是全有/全无的绑定开关。一在场，则全一态与三才容器全部绑定、同时成立；一缺席，则四象整体不成立。"},
+              {"type": "para", "text": "表达式："},
+              {"type": "formula", "text": "四象 = 全一态 + 三才容器"}
+            ]},
+            {"type": "def-card", "name": "定义 4.2（四象，路径二）", "body": "4 = 2 + 2", "content": [
+              {"type": "formula", "text": "4 = 2 + 2"},
+              {"type": "para", "text": "释义："},
+              {"type": "para", "text": "两个“2”是两个两仪组，各自先合成，再叠加："},
+              {"type": "formula", "text": "4 = 2 + 2\n  = 时空 + 间域\n  =（时间 + 空间）+（时域 + 空域）"},
+              {"type": "para", "text": "第一个 2 是时空（时间＋空间），第二个 2 是间域（时域＋空域）；时空与间域再合为四象。"},
+              {"type": "para", "text": "表达式："},
+              {"type": "formula", "text": "四象 = 时空 + 间域"},
+              {"type": "para", "text": "四象是时空与间域两组两仪的叠加。第一组 2 合为时空，第二组 2 合为间域。"},
+              {"type": "table",
+                "header": ["范畴", "构成", "回答什么", "本身是什么"],
+                "rows": [
+                  ["时间", "时＋间", "何时、先后", "顺序本身"],
+                  ["空间", "空＋间", "何处、多大", "范围本身"],
+                  ["时域", "时＋域", "如何发生、持续多久", "过程本身"],
+                  ["空域", "空＋域", "何物、是谁、边界在哪", "实体本身"],
+                  ["时空", "时间＋空间", "何时何地", "第一个 2"],
+                  ["间域", "时域＋空域", "过程与实体交互", "第二个 2"]
+                ]
+              }
+            ]}
+          ]
+        },
+        {
+          "type": "section",
+          "title": "第五节 五行·算式",
+          "children": [
+            {"type": "def-card", "name": "定义 5.1（五行，路径一）", "body": "5 = 1 + 4", "content": [
+              {"type": "formula", "text": "5 = 1 + 4"},
+              {"type": "para", "text": "释义："},
+              {"type": "para", "text": "这里的一是全有/全无的绑定开关。一在场，则全一态与四象（时空＋间域）全部绑定、同时成立；一缺席，则五行整体不成立。"},
+              {"type": "para", "text": "表达式："},
+              {"type": "formula", "text": "五行 = 全一态 + 四象"}
+            ]},
+            {"type": "def-card", "name": "定义 5.2（五行，路径二）", "body": "5 = 2 + 3", "content": [
+              {"type": "formula", "text": "5 = 2 + 3"},
+              {"type": "para", "text": "释义："},
+              {"type": "para", "text": "两仪（2 = 时空）与三才容器（3）叠加。两仪提供时空框架，三才容器提供频率、能量、范围三项基础数据；两者叠加后，展开为算术表达式的五个结构位。"},
+              {"type": "para", "text": "表达式："},
+              {"type": "formula", "text": "五行 = 左操作数 + 运算符 + 右操作数 + 关系符 + 结果"},
+              {"type": "para", "text": "一个算术表达式拆开正好五份，每份对应一个五行角色："},
+              {"type": "table",
+                "header": ["位", "内容", "五行", "角色", "说明"],
+                "rows": [
+                  ["1", "左操作数", "木", "类型/主体", "被运算的主体"],
+                  ["2", "运算符", "金", "运算", "执行加减乘除"],
+                  ["3", "右操作数", "土", "成员/属性", "参与运算的属性"],
+                  ["4", "关系符", "火", "连接", "连接左右两边"],
+                  ["5", "结果", "水", "结果", "最终值，必须非空"]
+                ]
+              },
+              {"type": "para", "text": "五份结构位缺一不可，合起来才是完整的算术表达式。"}
+            ]}
+          ]
+        },
+        {
+          "type": "section",
+          "title": "第六节 六爻·数据",
+          "children": [
+            {"type": "def-card", "name": "定义 6.1（六爻，路径一）", "body": "6 = 3 + 3", "content": [
+              {"type": "formula", "text": "6 = 3 + 3"},
+              {"type": "para", "text": "释义："},
+              {"type": "para", "text": "两个 3 是两个三才容器，一个属时间侧，一个属空间侧。时间侧三才装时间的频率、能量、范围；空间侧三才装空间的频率、能量、范围。"},
+              {"type": "formula", "text": "6 = 3（时间侧三才）+ 3（空间侧三才）"},
+              {"type": "list", "ordered": false, "items": [
+                "第一个 3 = 时间侧三才：时间的频率、时间的能量、时间的范围；",
+                "第二个 3 = 空间侧三才：空间的频率、空间的能量、空间的范围。"
+              ]},
+              {"type": "para", "text": "两者组合，生成六项基础数据位，即两个时空的间域。"},
+              {"type": "para", "text": "表达式："},
+              {"type": "formula", "text": "六爻 = 时间侧三才 + 空间侧三才"}
+            ]},
+            {"type": "def-card", "name": "定义 6.2（六爻，路径二）", "body": "6 = 2 + 4", "content": [
+              {"type": "formula", "text": "6 = 2 + 4"},
+              {"type": "para", "text": "释义："},
+              {"type": "para", "text": "两仪（2 = 时空）与四象（4 = 时空＋间域）叠加。时空加（时空加间域），合起来是两个时空加间域。"},
+              {"type": "formula", "text": "6 = 时空 +（时空 + 间域）= 两个时空 + 间域"},
+              {"type": "para", "text": "表达式："},
+              {"type": "formula", "text": "六爻 = 两个时空 + 间域"}
+            ]},
+            {"type": "def-card", "name": "定义 6.3（六爻，路径三）", "body": "6 = 2 × 3", "content": [
+              {"type": "formula", "text": "6 = 2 × 3"},
+              {"type": "para", "text": "释义："},
+              {"type": "para", "text": "两仪（2 = 时空）与三才容器（3）倍化交织。时空的每一侧与容器的每一项交叉对应，生成六项基础数据位。"},
+              {"type": "para", "text": "表达式："},
+              {"type": "formula", "text": "六爻 = 时空 × 三才容器"}
+            ]},
+            {"type": "def-card", "name": "定义 6.4（六爻的符号组合）", "body": "六爻由两个三爻符号上下组合而成。下卦为内，上卦为外。书写时下卦在左，上卦在右。", "content": [
+              {"type": "para", "text": "八卦到运算符的映射："},
+              {"type": "formula", "text": "乾 ☰ = +（加和）\n兑 ☱ = −（减差）\n离 ☲ = ×（乘积）\n震 ☳ = ÷（除商）\n巽 ☴ = >（大于）\n坎 ☵ = <（小于）\n艮 ☶ = =（等于）\n坤 ☷ = !（非等）"},
+              {"type": "para", "text": "组合规则：八个运算符两两有序组合，8 × 8 = 64，得六十四种符号组合。下卦符号在前，上卦符号在后。"},
+              {"type": "para", "text": "乾坤两卦：乾为天，䷀，下乾上乾，纪元符号 ++，符号意义为聚合再聚合、开创再开创；坤为地，䷁，下坤上坤，纪元符号 !!，符号意义为否定再否定、终结再终结。"},
+              {"type": "para", "text": "六爻在数学层面，就是两个运算符的有序组合；六十四卦，就是八个运算符的全部两两组合。"},
+              {"type": "para", "text": "表达式："},
+              {"type": "formula", "text": "六爻 = 两个时空的间域"},
+              {"type": "para", "text": "六爻是两个时空的间域，属于运算类。三条路径都指向同一结果："},
+              {"type": "list", "ordered": false, "items": [
+                "路径一 6 = 3 + 3：时间侧三才＋空间侧三才。",
+                "路径二 6 = 2 + 4：时空＋（时空＋间域）= 两个时空＋间域。",
+                "路径三 6 = 2 × 3：时空×三才容器，倍化交织。"
+              ]}
+            ]}
+          ]
+        },
+        {
+          "type": "section",
+          "title": "第七节 七合·两式",
+          "children": [
+            {"type": "def-card", "name": "定义 7.1（两式结果，路径一）", "body": "7 = 1 + 6", "content": [
+              {"type": "formula", "text": "7 = 1 + 6"},
+              {"type": "para", "text": "释义："},
+              {"type": "para", "text": "这里的一是全有/全无的绑定开关。一在场，则全一态与六爻（两个时空的间域）全部绑定、同时成立；一缺席，则七整体不成立。"},
+              {"type": "para", "text": "表达式："},
+              {"type": "formula", "text": "七 = 全一态 + 六爻"}
+            ]},
+            {"type": "def-card", "name": "定义 7.2（两式结果，路径二）", "body": "7 = 2 + 5", "content": [
+              {"type": "formula", "text": "7 = 2 + 5"},
+              {"type": "para", "text": "释义："},
+              {"type": "para", "text": "两仪（2 = 时空）与五行（5 = 算术表达式）叠加。时空给框架，算术表达式给五个结构位，合起来得到时间式结果加空间式结果。"},
+              {"type": "formula", "text": "7 = 时空 + 算术表达式 = 时间式结果 + 空间式结果"},
+              {"type": "para", "text": "表达式："},
+              {"type": "formula", "text": "七 = 时空 + 算术表达式"}
+            ]},
+            {"type": "def-card", "name": "定义 7.3（两式结果，路径三）", "body": "7 = 3 + 4", "content": [
+              {"type": "formula", "text": "7 = 3 + 4"},
+              {"type": "para", "text": "释义："},
+              {"type": "para", "text": "三才容器（3）与四象（4 = 时空＋间域）叠加。"},
+              {"type": "para", "text": "表达式："},
+              {"type": "formula", "text": "七 = 五行式（时间）+ 五行式（空间）"},
+              {"type": "para", "text": "七是两个五行算术表达式运算的结果："},
+              {"type": "table",
+                "header": ["式", "算什么", "结果"],
+                "rows": [
+                  ["五行式（时间）", "时间侧表达式", "时间式结果"],
+                  ["五行式（空间）", "空间侧表达式", "空间式结果"]
+                ]
+              },
+              {"type": "para", "text": "一个五行式专门算时间侧，输出时间式结果；另一个五行式专门算空间侧，输出空间式结果。两个结果合起来才是七。"}
+            ]}
+          ]
+        },
+        {
+          "type": "section",
+          "title": "第八节 八卦·运算",
+          "children": [
+            {"type": "def-card", "name": "定义 8.0（八卦符号的编号规则）", "body": "八卦符号借传统八卦之名，但不是传统八卦的象征体系，是按传统八卦数字锁定次序的运算符库。", "content": [
+              {"type": "para", "text": "编号规则：每卦标传统八卦数字（先天八卦数：乾一、兑二、离三、震四、巽五、坎六、艮七、坤八）。次序按二进制权重锁定——阳爻记 1，阴爻记 0，从初爻（下爻）到上爻读，权重依次为 1、2、4。"},
+              {"type": "para", "text": "与传统八卦的区别：传统八卦的卦名、先天数字保留；但卦所对应的运算符是纪元定则另定的，不取传统卦义。"},
+              {"type": "para", "text": "完整对照表（含传统八卦数字）"},
+              {"type": "table",
+                "header": ["传统八卦数", "卦", "符号", "运算", "含义"],
+                "rows": [
+                  ["一", "乾 ☰", "+", "加和", "聚合、累积、开创"],
+                  ["二", "兑 ☱", "−", "减差", "分离、削减、惊变"],
+                  ["三", "离 ☲", "×", "乘积", "强化、倍增、彰显"],
+                  ["四", "震 ☳", "÷", "除商", "分配、解析、出击"],
+                  ["五", "巽 ☴", ">", "大于", "优势比较、潜入待机"],
+                  ["六", "坎 ☵", "<", "小于", "劣势评估、休养收藏"],
+                  ["七", "艮 ☶", "=", "等于", "平衡确认、生发获利"],
+                  ["八", "坤 ☷", "!", "非等", "否定排除、终结转化"]
+                ]
+              },
+              {"type": "para", "text": "读法：传统八卦数从一到八，对应先天八卦次序。运算符是纪元定则另定的，不取传统卦义。"}
+            ]},
+            {"type": "def-card", "name": "定义 8.1（八卦符号，路径一）", "body": "8 = 1 + 7", "content": [
+              {"type": "formula", "text": "8 = 1 + 7"},
+              {"type": "para", "text": "释义："},
+              {"type": "para", "text": "这里的一是全有/全无的绑定开关。一在场，则全一态与七全部绑定、同时成立；一缺席，则八卦符号整体不成立。"},
+              {"type": "para", "text": "表达式："},
+              {"type": "formula", "text": "八卦符号 = 全一态 + 七"}
+            ]},
+            {"type": "def-card", "name": "定义 8.2（八卦符号，路径二）", "body": "8 = 2 + 6", "content": [
+              {"type": "formula", "text": "8 = 2 + 6"},
+              {"type": "para", "text": "释义："},
+              {"type": "para", "text": "两仪（2 = 时空）与六爻（6 = 两个时空的间域）叠加。时空加六项数据位，合起来是运算符库的雏形。"},
+              {"type": "para", "text": "表达式："},
+              {"type": "formula", "text": "八卦符号 = 时空 + 六爻"}
+            ]},
+            {"type": "def-card", "name": "定义 8.3（八卦符号，路径三）", "body": "8 = 3 + 5", "content": [
+              {"type": "formula", "text": "8 = 3 + 5"},
+              {"type": "para", "text": "释义："},
+              {"type": "para", "text": "三才容器（3）与五行（5 = 算术表达式）叠加。容器给三项数据，表达式给五个结构位，合起来是八个运算符的展开。"},
+              {"type": "para", "text": "表达式："},
+              {"type": "formula", "text": "八卦符号 = 三才容器 + 五行"}
+            ]},
+            {"type": "def-card", "name": "定义 8.4（八卦符号，路径四）", "body": "8 = 4 + 4", "content": [
+              {"type": "formula", "text": "8 = 4 + 4"},
+              {"type": "para", "text": "释义："},
+              {"type": "para", "text": "两组四象叠加："},
+              {"type": "formula", "text": "8 =（时空 + 间域）+（时空 + 间域）"},
+              {"type": "para", "text": "第一组四象出四则运算，第二组四象出四则判断。"},
+              {"type": "para", "text": "表达式："},
+              {"type": "formula", "text": "八卦符号 =（+ − × ÷）+（> < = !）"},
+              {"type": "para", "text": "前四个 + − × ÷ 是四则运算，后四个 > < = ! 是四则判断，合起来是完整运算符库。"}
+            ]}
+          ]
+        },
+        {
+          "type": "section",
+          "title": "第九节 九归·终果",
+          "children": [
+            {"type": "def-card", "name": "定义 9.1（最终结果，路径一）", "body": "9 = 1 + 8", "content": [
+              {"type": "formula", "text": "9 = 1 + 8"},
+              {"type": "para", "text": "释义："},
+              {"type": "para", "text": "这里的一是全有/全无的绑定开关。一在场，则全一态与八卦符号全部绑定、同时成立；一缺席，则九整体不成立。"},
+              {"type": "para", "text": "表达式："},
+              {"type": "formula", "text": "九 = 全一态 + 八卦符号"}
+            ]},
+            {"type": "def-card", "name": "定义 9.2（最终结果，路径二）", "body": "9 = 2 + 7", "content": [
+              {"type": "formula", "text": "9 = 2 + 7"},
+              {"type": "para", "text": "释义："},
+              {"type": "para", "text": "两仪（2 = 时空）与七（7 = 时间式结果＋空间式结果）叠加。时空加两式结果，落到跨时空运算的结果。"},
+              {"type": "para", "text": "表达式："},
+              {"type": "formula", "text": "九 = 时空 + 两式结果"}
+            ]},
+            {"type": "def-card", "name": "定义 9.3（最终结果，路径三）", "body": "9 = 3 + 6", "content": [
+              {"type": "formula", "text": "9 = 3 + 6"},
+              {"type": "para", "text": "释义："},
+              {"type": "para", "text": "三才容器（3）与六爻（6 = 两个时空的间域）组合。三项数据加六项数据位，合成九项，落到最终结果。"},
+              {"type": "para", "text": "表达式："},
+              {"type": "formula", "text": "九 = 三才容器 + 六爻"}
+            ]},
+            {"type": "def-card", "name": "定义 9.4（最终结果，路径四）", "body": "9 = 4 + 5", "content": [
+              {"type": "formula", "text": "9 = 4 + 5"},
+              {"type": "para", "text": "释义："},
+              {"type": "para", "text": "四象（4 = 时空＋间域）与五行（5 = 算术表达式）叠加。时空加间域给框架，表达式给五个结构位，合起来落到最终结果。"},
+              {"type": "para", "text": "表达式："},
+              {"type": "formula", "text": "九 = 四象 + 五行"}
+            ]},
+            {"type": "def-card", "name": "定义 9.5（最终结果，路径五）", "body": "9 = 3 × 3", "content": [
+              {"type": "formula", "text": "9 = 3 × 3"},
+              {"type": "para", "text": "释义："},
+              {"type": "para", "text": "三才容器自相乘，容器结构自相似全息扩展为九宫。"},
+              {"type": "para", "text": "表达式："},
+              {"type": "formula", "text": "九 = 七 + 七"},
+              {"type": "para", "text": "九是两个七组合后得到的最终结果：第一个七是第一组时间式结果＋空间式结果，第二个七是第二组时间式结果＋空间式结果；两个七组合，落到最终结果。也可理解为三与六组合后落到最终结果。"},
+              {"type": "table",
+                "header": ["来源", "内容", "组合方式"],
+                "rows": [
+                  ["第一个七", "第一组时间式结果＋空间式结果", "七＋七"],
+                  ["第二个七", "第二组时间式结果＋空间式结果", "七＋七"],
+                  ["三与六", "三才容器＋六爻（两个时空的间域）", "3 + 6"],
+                  ["九", "最终结果", "两个七组合，或三与六组合"]
+                ]
+              }
+            ]}
+          ]
+        },
+        {
+          "type": "section",
+          "title": "第十节 总表·归位",
+          "children": [
+            {"type": "table",
+              "header": ["数", "名", "功能类", "合成结果"],
+              "rows": [
+                ["0", "无极", "起点", "全零绑定态，全部没有依赖"],
+                ["1", "太极", "法则类", "全一绑定态，全部有依赖"],
+                ["2", "两仪", "运算类", "时空（时间＋空间）"],
+                ["3", "三才", "结果类", "容器（频率＋能量＋范围）"],
+                ["4", "四象", "运算类", "时空＋间域"],
+                ["5", "五行", "法则类", "算术表达式五份"],
+                ["6", "六爻", "运算类", "两个时空的间域"],
+                ["7", "七合", "法则类", "时间式结果＋空间式结果"],
+                ["8", "八卦符号", "运算类", "+ − × ÷ > < = !"],
+                ["9", "九归", "结果类", "两个七组合，或三与六组合"]
+              ]
+            },
+            {"type": "para", "text": "关键替换规则"},
+            {"type": "list", "ordered": false, "items": [
+              "2 即时空（时间＋空间）。",
+              "4 即时空＋间域。",
+              "6 即两个时空的间域。",
+              "1 为全有/全无绑定开关：1 在场，全一态与后项一体成立；1 缺席，整体不成立。"
+            ]}
+          ]
+        }
+      ]
+    },
+    {
+      "type": "chapter",
+      "title": "第二章 数学法则",
+      "children": [
+        {
+          "type": "section",
+          "title": "第一节 基始本源",
+          "children": [
+            {"type": "para", "text": "数字体系以三个基数为根：1、2、3。其余所有数字，皆由这三个基数通过倍数关系展开。"},
+            {"type": "para", "text": "零代表纯粹的想法状态，是潜在性与未实现可能性的境域。它对应第一章的无极——全零态，要么全部同时存在，要么全部没有。"},
+            {"type": "para", "text": "一是从想法转化为现象或逻辑的第一个实体，是万数之始。它对应第一章的太极——全一态，全部有依赖。"},
+            {"type": "para", "text": "倍数关系是基数在序列中的展开形式，构成复杂性增长的基本模式。"}
+          ]
+        },
+        {
+          "type": "section",
+          "title": "第二节 数性界定",
+          "children": [
+            {"type": "para", "text": "数字按整除关系分为三类。"},
+            {"type": "para", "text": "素数：只能被 1 和自身整除的数，包含基数 1、2、3 本身。其性纯粹，为生成之基。"},
+            {"type": "para", "text": "质数：能被 2 整除的数，即偶数。其性动分，为变化之途。"},
+            {"type": "para", "text": "合数：能被 3 整除的数。其性容纳，为合成之果。"},
+            {"type": "para", "text": "三者关系可以概括为：素数为根，质数为变，合数为果。"}
+          ]
+        },
+        {
+          "type": "section",
+          "title": "第三节 衍生法则",
+          "children": [
+            {"type": "para", "text": "数字的生成遵循三条核心路径，分别从合数、质数、素数出发。"},
+            {"type": "para", "text": "合源衍生：合数由倍数乘以 3 生成。这是最直接的生成方式，以 3 为固定因子。"},
+            {"type": "formula", "text": "合数 = 倍数 × 3"},
+            {"type": "para", "text": "质源衍生：质数可由合数除以 3 再乘以 2 得到；也可由倍数直接乘以 2 得到。"},
+            {"type": "formula", "text": "质数 = 合数 ÷ 3 × 2\n质数 = 倍数 × 2"},
+            {"type": "para", "text": "素源衍生：素数可由合数减去 2 或减去 1 得到。减 2 还是减 1，取决于倍数之奇偶——倍数为单数时减 2，倍数为双数时减 1。"},
+            {"type": "formula", "text": "倍数为单数：素数 = 合数 − 2\n倍数为双数：素数 = 合数 − 1"},
+            {"type": "para", "text": "素数也可由倍数乘以 3 再减 2 或减 1 直接生成，同样受奇偶性支配。"},
+            {"type": "formula", "text": "倍数为单数：素数 =（倍数 × 3）− 2\n倍数为双数：素数 =（倍数 × 3）− 1"}
+          ]
+        },
+        {
+          "type": "section",
+          "title": "第四节 序列律则",
+          "children": [
+            {"type": "para", "text": "数字在生成序列中的排布，依倍数之奇偶而定。"},
+            {"type": "para", "text": "倍数为单数时，三个位置依次为：素数、质数、合数。素数居前位。"},
+            {"type": "formula", "text": "【素数】【质数】【合数】"},
+            {"type": "para", "text": "倍数为双数时，三个位置依次为：质数、素数、合数。素数居中位。"},
+            {"type": "formula", "text": "【质数】【素数】【合数】"},
+            {"type": "para", "text": "变化的是前两位，合数始终在第三位。"}
+          ]
+        },
+        {
+          "type": "section",
+          "title": "第五节 奇偶通变",
+          "children": [
+            {"type": "para", "text": "奇偶性是驱动序列位置变动的根本力量。"},
+            {"type": "para", "text": "单数倍时，素数用减 2 规则生成，居序列前位。"},
+            {"type": "para", "text": "双数倍时，素数用减 1 规则生成，居序列中位。"},
+            {"type": "para", "text": "奇偶性决定减 1 还是减 2，也决定素数在序列中的位置。"}
+          ]
+        },
+        {
+          "type": "section",
+          "title": "第六节 体系总纲",
+          "children": [
+            {"type": "para", "text": "整个数理体系可以概括为五条："},
+            {"type": "list", "ordered": true, "items": [
+              "以零为概念起点，一为实体开端。",
+              "通过基数 1、2、3 确立基本数性。",
+              "以合数生成为核心驱动。",
+              "借奇偶性实现位置的规律性交替。",
+              "最终形成素数、质数、合数三者间的动态平衡关系。"
+            ]},
+            {"type": "para", "text": "这五条揭示了数字的内在律则，也完整展现了从概念到实体的生成过程。"}
+          ]
+        },
+        {
+          "type": "section",
+          "title": "第七节 符号排布与矩阵",
+          "children": [
+            {"type": "subsection", "title": "7.1 符号系统", "children": [
+              {"type": "para", "text": "符号系统用下标表示实际数值，用上标表示行数或倍数层级。"},
+              {"type": "para", "text": "核心符号定义如下："},
+              {"type": "list", "ordered": false, "items": [
+                "☯ 代表素数（如 1、2、3、5、7……）；",
+                "⚋ 代表可被 2 整除的数，即 2 的倍数；",
+                "⚊ 代表可被 3 整除的数，即 3 的倍数；",
+                "⚏ 代表数字 4，即 2²；",
+                "⚌ 代表数字 6，即 2 × 3；",
+                "☷ 代表数字 8，即 2³；",
+                "☰ 代表数字 9，即 3²。"
+              ]},
+              {"type": "para", "text": "太极（☯）、阴爻（⚋）、阳爻（⚊）具有普遍性，可指向任何事物，是万物推导的元语言。"},
+              {"type": "para", "text": "行数即倍数，代表层级。层级从简单到复杂递进，每一层级都遵循特定的数学计算法则。"}
+            ]},
+            {"type": "subsection", "title": "7.2 矩阵释义", "children": [
+              {"type": "para", "text": "1×1矩阵：一个格子，展示从零（࿊，无极）到一（☯，太极）的宇宙演化过程，是宇宙生成的数学表达。"},
+              {"type": "para", "text": "2×2矩阵：一个 2×2 的九宫格，每个大格内部又是一个 3×3 的九宫格，共 4 个大格 × 9 个符号 = 36 个符号。上半部分展示基础数学法则的排布，下半部分体现九宫旋转法则，是静态法则与动态变化的统一。"},
+              {"type": "para", "text": "3×3矩阵：一个 3×3 的九宫格，每个大格内部又是一个 3×3 的九宫格，共 9 个大格 × 9 个符号 = 81 个符号。这是数学法则在更复杂维度下的自相似扩展，展现体系的自相似性结构。"},
+              {"type": "para", "text": "上标算法：每 3 个符号，上标加 1。即上标 = ⌊(下标 − 1) ÷ 3⌋ + 1。这正是衍生法则中“除以三、每三进一”的体现。"},
+              {"type": "para", "text": "符号序列：以 18 个为一周期——☯⚋⚊⚏☯⚌☯☷☰⚋☯⚊☯⚏⚌☷☯☰，按顺序循环取用。"}
+            ]},
+            {"type": "subsection", "title": "7.3 矩阵全图", "children": [
+              {"type": "matrix-1x1", "label": "1×1矩阵", "text": "࿊∞⁰↔☯₁₀₀∞", "note": "࿊ 为无极，☯ 为太极；从零到一，是宇宙生成的数学表达。"},
+              {"type": "matrix-grid", "size": 2, "label": "2×2矩阵", "note": "2×2 的九宫格，每格内部是 3×3 的九宫格，共 4 × 9 = 36 个符号。上半部分展示基础数学法则的排布，下半部分体现九宫旋转法则，是静态法则与动态变化的统一。"},
+              {"type": "matrix-grid", "size": 3, "label": "3×3矩阵", "note": "3×3 的九宫格，每格内部是 3×3 的九宫格，共 9 × 9 = 81 个符号。这是数学法则在更复杂维度下的自相似扩展，展现体系的自相似性结构。"}
+            ]}
+          ]
+        },
+        {
+          "type": "section",
+          "title": "第八节 数学法则结语",
+          "children": [
+            {"type": "para", "text": "此数理体系是纪元定则认知框架的基石与示范。它证明了从最抽象的哲学原理，可以衍生出具体、严谨的生成规则。第一章给出零至九的定性结构，本章给出其数理生成规则；二者互为表里，共同构成完整的《大道至简·纪元定则》。万物皆数，万理同源，于此可见一斑。"}
+          ]
+        }
+      ]
+    }
+  ]
+}
+</script>
+
+<script>
+(function(){
+  "use strict";
+  var SYMBOL_CYCLE = ["☯","⚋","⚊","⚏","☯","⚌","☯","☷","☰","⚋","☯","⚊","☯","⚏","⚌","☷","☯","☰"];
+  var SUP = ["⁰","¹","²","³","⁴","⁵","⁶","⁷","⁸","⁹"];
+  var SUB = ["₀","₁","₂","₃","₄","₅","₆","₇","₈","₉"];
+  function toSup(n){ return String(n).split("").map(function(d){ return SUP[parseInt(d,10)]; }).join(""); }
+  function toSub(n){ return String(n).split("").map(function(d){ return SUB[parseInt(d,10)]; }).join(""); }
+  function makeSymbol(index){
+    var sym = SYMBOL_CYCLE[(index - 1) % 18];
+    return sym + toSub(index) + toSup(Math.floor((index - 1) / 3) + 1);
+  }
+  function el(tag, cls, text){
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = text;
+    return n;
+  }
+  function wrapTable(t){ var w = el("div","table-wrap"); w.appendChild(t); return w; }
+  function buildTable(node, extra){
+    var t = el("table", extra || "compact");
+    var h = node.header || [];
+    if (h.length){
+      var thead = el("thead"), trh = el("tr");
+      h.forEach(function(x){ trh.appendChild(el("th", null, x)); });
+      thead.appendChild(trh); t.appendChild(thead);
+    }
+    var tb = el("tbody");
+    (node.rows || []).forEach(function(row){
+      var tr = el("tr");
+      row.forEach(function(c){ tr.appendChild(el("td", null, c)); });
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb);
+    return t;
+  }
+  function buildSmallMatrix(start){
+    var t = el("table","small-matrix"), tb = el("tbody");
+    for (var r=0;r<3;r++){
+      var tr = el("tr");
+      for (var c=0;c<3;c++) tr.appendChild(el("td",null,makeSymbol(start+r*3+c)));
+      tb.appendChild(tr);
+    }
+    t.appendChild(tb); return t;
+  }
+  function buildMatrixGrid(node){
+    var size = node.size || 2;
+    var block = el("div","matrix-block");
+    block.appendChild(el("div","matrix-title",node.label || (size+"×"+size+"矩阵")));
+    var body = el("div","matrix-body");
+    var grid = el("div","matrix-grid size-"+size);
+    for (var r=0;r<size;r++) for (var c=0;c<size;c++){
+      var cell = el("div","cell-block");
+      cell.appendChild(buildSmallMatrix((r*size+c)*9+1));
+      grid.appendChild(cell);
+    }
+    body.appendChild(grid); block.appendChild(body);
+    if (node.note) block.appendChild(el("div","matrix-note",node.note));
+    return block;
+  }
+  function buildMatrix1x1(node){
+    var block = el("div","matrix-block");
+    block.appendChild(el("div","matrix-title",node.label || "1×1矩阵"));
+    var body = el("div","matrix-body");
+    body.appendChild(el("div","matrix-1x1-cell",node.text || ""));
+    block.appendChild(body);
+    if (node.note) block.appendChild(el("div","matrix-note",node.note));
+    return block;
+  }
+  function render(node, path){
+    path = path || [];
+    if (!node || !node.type) return document.createDocumentFragment();
+    switch (node.type){
+      case "document": {
+        var frag = document.createDocumentFragment();
+        var tp = el("div","title-page"); tp.id = "title-page";
+        
+        var h1 = el("h1","book-title");
+        var titleStr = node.bookTitle || node.title || "";
+        if (titleStr.indexOf(" ") > -1) {
+            var parts = titleStr.split(" ");
+            parts.forEach(function(part) {
+                var wrap = el("div", "title-line-wrap");
+                wrap.appendChild(el("span", "title-line", part));
+                h1.appendChild(wrap);
+            });
+        } else {
+            var wrap = el("div", "title-line-wrap");
+            wrap.appendChild(el("span", "title-line", titleStr));
+            h1.appendChild(wrap);
+        }
+        tp.appendChild(h1);
+
+        if (node.series) {
+            var seriesWrap = el("div");
+            seriesWrap.appendChild(el("span", "series", node.series));
+            tp.appendChild(seriesWrap);
+        }
+        
+        var authorWrap = el("div");
+        authorWrap.appendChild(el("span", "author", node.author || ""));
+        tp.appendChild(authorWrap);
+
+        var dateWrap = el("div");
+        dateWrap.appendChild(el("span", "date", node.date || ""));
+        tp.appendChild(dateWrap);
+
+        frag.appendChild(tp);
+        if (node.preface && node.preface.length){
+          var pre = el("section","preface"); pre.id = "preface";
+          pre.appendChild(el("h2",null,node.prefaceTitle || "引言"));
+          node.preface.forEach(function(t){ pre.appendChild(el("p",null,t)); });
+          frag.appendChild(pre);
+        }
+        var i = 0;
+        (node.children || []).forEach(function(ch){ i++; frag.appendChild(render(ch,[i])); });
+        return frag;
+      }
+      case "chapter": {
+        var ch = el("section","chapter");
+        ch.id = 'chapter-'+path.join('-');
+        ch.appendChild(el("h2",null,node.title || ""));
+        var si = 0;
+        (node.children || []).forEach(function(sec){ si++; ch.appendChild(render(sec, path.concat(si))); });
+        return ch;
+      }
+      case "section": {
+        var sec = el("section","section");
+        sec.id = 'sec-'+path.join('-');
+        sec.appendChild(el("h3",null,node.title || ""));
+        (node.children || []).forEach(function(child){ sec.appendChild(render(child,path)); });
+        return sec;
+      }
+      case "subsection": {
+        var sub = el("div","subsection");
+        sub.appendChild(el("h4",null,node.title || ""));
+        (node.children || []).forEach(function(child){ sub.appendChild(render(child,path)); });
+        return sub;
+      }
+      case "def-card": {
+        var card = el("div","def-card");
+        var head = el("div","def-head");
+        head.appendChild(el("strong",null,node.name || ""));
+        if (node.body) head.appendChild(document.createTextNode(node.body));
+        card.appendChild(head);
+        var body = el("div","def-body");
+        (node.content || []).forEach(function(child){ body.appendChild(render(child,path)); });
+        card.appendChild(body);
+        return card;
+      }
+      case "thm-card": {
+        var tcard = el("div","thm-card");
+        tcard.appendChild(el("div","thm-head", node.name || ""));
+        var tbody = el("div","thm-body");
+        (node.content || []).forEach(function(child){ tbody.appendChild(render(child,path)); });
+        tcard.appendChild(tbody);
+        return tcard;
+      }
+      case "cor-card": {
+        var ccard = el("div","cor-card");
+        ccard.appendChild(el("div","cor-head", node.name || ""));
+        var cbody = el("div","cor-body");
+        (node.content || []).forEach(function(child){ cbody.appendChild(render(child,path)); });
+        ccard.appendChild(cbody);
+        return ccard;
+      }
+      case "formula": return el("pre","formula",node.text || "");
+      case "para": return el("p",null,node.text || "");
+      case "list": {
+        var l = el(node.ordered ? "ol" : "ul");
+        (node.items || []).forEach(function(x){ l.appendChild(el("li",null,x)); });
+        return l;
+      }
+      case "table": return wrapTable(buildTable(node));
+      case "matrix-1x1": return buildMatrix1x1(node);
+      case "matrix-grid": return buildMatrixGrid(node);
+      default: {
+        var fb = el("p");
+        fb.textContent = node.text || node.title || "";
+        return fb;
+      }
+    }
+  }
+  function buildToc(){
+    var app = document.getElementById('app');
+    var box = document.getElementById('tocBody');
+    box.innerHTML = '';
+    var ol = document.createElement('ol');
+    ol.appendChild(tocItem('title-page','扉页'));
+    if (document.getElementById('preface')) ol.appendChild(tocItem('preface','引言'));
+    app.querySelectorAll('section.chapter').forEach(function(ch){
+      var h2 = ch.querySelector('h2');
+      if (!h2) return;
+      var li = tocItem(ch.id, h2.textContent);
+      var sub = document.createElement('ol');
+      ch.querySelectorAll('section.section').forEach(function(sec){
+        var h3 = sec.querySelector('h3');
+        if (!h3) return;
+        sub.appendChild(tocItem(sec.id, h3.textContent));
+      });
+      if (sub.children.length) li.appendChild(sub);
+      ol.appendChild(li);
+    });
+    box.appendChild(ol);
+  }
+  function tocItem(id, text){
+    var li = document.createElement('li');
+    var a = document.createElement('a');
+    a.href = '#'+id; a.textContent = text;
+    a.addEventListener('click', function(e){
+      e.preventDefault();
+      var t = document.getElementById(id);
+      if (t) t.scrollIntoView({behavior:'smooth', block:'start'});
+      closePanel();
+    });
+    li.appendChild(a);
+    return li;
+  }
+
+  function buildPrintToc(){
+    var tp = document.getElementById('title-page');
+    if (!tp) return;
+    var nav = document.createElement('nav');
+    nav.className = 'print-toc';
+
+    var title = document.createElement('div');
+    title.className = 'print-toc-title';
+    title.textContent = '目录';
+    nav.appendChild(title);
+
+    var cols = document.createElement('div');
+    cols.className = 'print-toc-cols';
+    nav.appendChild(cols);
+
+    var ol = document.createElement('ol');
+
+    var liIntro = document.createElement('li');
+    liIntro.className = 'ptoc-ch';
+    liIntro.textContent = '引言';
+    ol.appendChild(liIntro);
+
+    var app = document.getElementById('app');
+    Array.prototype.forEach.call(app.querySelectorAll('section.chapter'), function(ch){
+      var h2 = ch.querySelector('h2');
+      if (!h2) return;
+      var li = document.createElement('li');
+      li.className = 'ptoc-ch';
+      li.textContent = h2.textContent;
+
+      var sub = document.createElement('ol');
+      Array.prototype.forEach.call(ch.querySelectorAll('section.section'), function(sec){
+        var h3 = sec.querySelector('h3');
+        if (!h3) return;
+        var sli = document.createElement('li');
+        sli.textContent = h3.textContent;
+        sub.appendChild(sli);
+      });
+      if (sub.children.length) li.appendChild(sub);
+      ol.appendChild(li);
+    });
+
+    cols.appendChild(ol);
+
+    var preface = document.getElementById('preface');
+    if (preface && preface.parentNode) {
+      preface.parentNode.insertBefore(nav, preface.nextSibling);
+    } else {
+      tp.parentNode.insertBefore(nav, tp.nextSibling);
+    }
+  }
+
+  function renderTextTable(node){
+    var lines = [];
+    var h = node.header || [], rows = node.rows || [];
+    var cols = h.length || (rows[0] ? rows[0].length : 0);
+    if (!cols) return lines;
+    if (h.length){
+      var hc = [];
+      for (var i=0;i<cols;i++) hc.push(h[i] !== undefined ? String(h[i]) : "");
+      lines.push(hc.join("\t"));
+    }
+    rows.forEach(function(row){
+      var rc = [];
+      for (var i=0;i<cols;i++) rc.push(row[i] !== undefined ? String(row[i]) : "");
+      lines.push(rc.join("\t"));
+    });
+    return lines;
+  }
+  function buildCharArt(node){
+    var size = node.size || 2, grid = [], maxLen = 0;
+    for (var r=0;r<size;r++){
+      grid[r] = [];
+      for (var c=0;c<size;c++){
+        var start = (r*size+c)*9+1, small = [];
+        for (var rr=0;rr<3;rr++){
+          var row = [];
+          for (var cc=0;cc<3;cc++){
+            var s = makeSymbol(start+rr*3+cc);
+            if (s.length > maxLen) maxLen = s.length;
+            row.push(s);
+          }
+          small.push(row);
+        }
+        grid[r][c] = small;
+      }
+    }
+    var W = maxLen+1, cellW = 3*W+4;
+    function rep(s,n){var o="";for(var i=0;i<n;i++)o+=s;return o;}
+    function pad(s,n){var o=s;while(o.length<n)o+=" ";return o;}
+    var lines = [], top = "┌";
+    for (var c=0;c<size;c++){ top += rep("─",cellW); top += (c<size-1)?"┬":"┐"; }
+    lines.push(top);
+    for (var r=0;r<size;r++){
+      for (var rr=0;rr<3;rr++){
+        var line = "│";
+        for (var c=0;c<size;c++){
+          line += " " + grid[r][c][rr].map(function(s){return pad(s,W);}).join(" ") + " │";
+        }
+        lines.push(line);
+      }
+      if (r < size-1){
+        var sep = "├";
+        for (var c=0;c<size;c++){ sep += rep("─",cellW); sep += (c<size-1)?"┼":"┤"; }
+        lines.push(sep);
+      }
+    }
+    var bot = "└";
+    for (var c=0;c<size;c++){ bot += rep("─",cellW); bot += (c<size-1)?"┴":"┘"; }
+    lines.push(bot);
+    return lines;
+  }
+  function renderTextMatrix1x1(node){
+    var text = node.text || "", n = text.length+2;
+    function rep(s,k){var o="";for(var i=0;i<k;i++)o+=s;return o;}
+    var lines = ["【"+(node.label || "1×1矩阵")+"】"];
+    lines.push("┌"+rep("─",n)+"┐");
+    lines.push("│ "+text+" │");
+    lines.push("└"+rep("─",n)+"┘");
+    if (node.note) lines.push("说明："+node.note);
+    lines.push("");
+    return lines;
+  }
+  function renderTextMatrixGrid(node){
+    var size = node.size || 2;
+    var lines = ["【"+(node.label || (size+"×"+size+"矩阵"))+"】"];
+    lines = lines.concat(buildCharArt(node));
+    if (node.note) lines.push("说明："+node.note);
+    lines.push("");
+    return lines;
+  }
+  function renderText(node){
+    var lines = [];
+    if (!node || !node.type) return lines;
+    switch (node.type){
+      case "document": {
+        lines.push(node.title || "");
+        if (node.author) lines.push(node.author);
+        if (node.date) lines.push(node.date);
+        lines.push("");
+        if (node.preface && node.preface.length){
+          lines.push(node.prefaceTitle || "引言"); lines.push("");
+          node.preface.forEach(function(t){ lines.push(t); lines.push(""); });
+        }
+        (node.children || []).forEach(function(c){ lines = lines.concat(renderText(c)); });
+        return lines;
+      }
+      case "chapter": {
+        lines.push(""); lines.push("【"+(node.title || "")+"】"); lines.push("");
+        (node.children || []).forEach(function(c){ lines = lines.concat(renderText(c)); });
+        return lines;
+      }
+      case "section": {
+        lines.push(""); lines.push(node.title || ""); lines.push("");
+        (node.children || []).forEach(function(c){ lines = lines.concat(renderText(c)); });
+        return lines;
+      }
+      case "subsection": {
+        lines.push(""); lines.push("  " + (node.title || "")); lines.push("");
+        (node.children || []).forEach(function(c){ lines = lines.concat(renderText(c)); });
+        return lines;
+      }
+      case "def-card": {
+        lines.push((node.name || "")+" "+(node.body || ""));
+        (node.content || []).forEach(function(c){ lines = lines.concat(renderText(c)); });
+        lines.push("");
+        return lines;
+      }
+      case "thm-card": {
+        lines.push(node.name || "");
+        (node.content || []).forEach(function(c){ lines = lines.concat(renderText(c)); });
+        lines.push("");
+        return lines;
+      }
+      case "cor-card": {
+        lines.push(node.name || "");
+        (node.content || []).forEach(function(c){ lines = lines.concat(renderText(c)); });
+        lines.push("");
+        return lines;
+      }
+      case "formula": lines.push(node.text || ""); lines.push(""); return lines;
+      case "para": lines.push(node.text || ""); lines.push(""); return lines;
+      case "list": {
+        (node.items || []).forEach(function(it, i){
+          lines.push(node.ordered ? ((i+1)+". "+it) : ("- "+it));
+        });
+        lines.push(""); return lines;
+      }
+      case "table": lines = lines.concat(renderTextTable(node)); lines.push(""); return lines;
+      case "matrix-1x1": return lines.concat(renderTextMatrix1x1(node));
+      case "matrix-grid": return lines.concat(renderTextMatrixGrid(node));
+      default:
+        if (node.text){ lines.push(node.text); lines.push(""); }
+        return lines;
+    }
+  }
+  function buildTextDocument(data){
+    var lines = renderText(data);
+    lines.push(""); lines.push("《大道至简·纪元定则》 · 完"); lines.push("");
+    return lines.join("\r\n");
+  }
+  function mdEsc(s){ return String(s).replace(/\|/g,"\\|"); }
+  function renderMdTable(node){
+    var lines = [], h = node.header || [], rows = node.rows || [];
+    if (!h.length && !rows.length) return lines;
+    var cols = h.length || rows[0].length;
+    if (h.length){
+      lines.push("| "+h.map(mdEsc).join(" | ")+" |");
+      var sep = []; for (var i=0;i<cols;i++) sep.push("---");
+      lines.push("| "+sep.join(" | ")+" |");
+    }
+    rows.forEach(function(row){
+      var cells = [];
+      for (var i=0;i<cols;i++) cells.push(mdEsc(row[i] !== undefined ? row[i] : ""));
+      lines.push("| "+cells.join(" | ")+" |");
+    });
+    lines.push("");
+    return lines;
+  }
+  function renderMdMatrix1x1(node){
+    var text = node.text || "", n = text.length+2;
+    function rep(s,k){var o="";for(var i=0;i<k;i++)o+=s;return o;}
+    var lines = ["", "### "+(node.label || "1×1矩阵"), "", "```"];
+    lines.push("┌"+rep("─",n)+"┐");
+    lines.push("│ "+text+" │");
+    lines.push("└"+rep("─",n)+"┘");
+    lines.push("```", "");
+    if (node.note){ lines.push("> "+node.note); lines.push(""); }
+    return lines;
+  }
+  function renderMdMatrixGrid(node){
+    var size = node.size || 2;
+    var lines = ["", "### "+(node.label || (size+"×"+size+"矩阵")), "", "```"];
+    lines = lines.concat(buildCharArt(node));
+    lines.push("```", "");
+    if (node.note){ lines.push("> "+node.note); lines.push(""); }
+    return lines;
+  }
+  function renderMarkdown(node, level){
+    level = level || 1;
+    var lines = [];
+    if (!node || !node.type) return lines;
+    switch (node.type){
+      case "document": {
+        lines.push("# "+(node.title || ""), "");
+        if (node.author){ lines.push(node.author, ""); }
+        if (node.date){ lines.push(node.date, ""); }
+        if (node.preface && node.preface.length){
+          lines.push("## "+(node.prefaceTitle || "引言"), "");
+          node.preface.forEach(function(t){ lines.push(t, ""); });
+        }
+        (node.children || []).forEach(function(c){ lines = lines.concat(renderMarkdown(c, 2)); });
+        return lines;
+      }
+      case "chapter": {
+        var hh = Math.min(level, 6);
+        lines.push("", new Array(hh+1).join("#")+" "+(node.title || ""), "");
+        (node.children || []).forEach(function(c){ lines = lines.concat(renderMarkdown(c, hh+1)); });
+        return lines;
+      }
+      case "section": {
+        var sh = Math.min(level, 6);
+        lines.push("", new Array(sh+1).join("#")+" "+(node.title || ""), "");
+        (node.children || []).forEach(function(c){ lines = lines.concat(renderMarkdown(c, sh+1)); });
+        return lines;
+      }
+      case "subsection": {
+        var sbh = Math.min(level, 6);
+        lines.push("", new Array(sbh+1).join("#")+" "+(node.title || ""), "");
+        (node.children || []).forEach(function(c){ lines = lines.concat(renderMarkdown(c, sbh+1)); });
+        return lines;
+      }
+      case "def-card": {
+        lines.push("", "> **"+(node.name || "")+"** "+(node.body || ""), "");
+        (node.content || []).forEach(function(c){ lines = lines.concat(renderMarkdown(c, level)); });
+        return lines;
+      }
+      case "thm-card": {
+        lines.push("", "**"+(node.name || "")+"**", "");
+        (node.content || []).forEach(function(c){ lines = lines.concat(renderMarkdown(c, level)); });
+        return lines;
+      }
+      case "cor-card": {
+        lines.push("", "**"+(node.name || "")+"**", "");
+        (node.content || []).forEach(function(c){ lines = lines.concat(renderMarkdown(c, level)); });
+        return lines;
+      }
+      case "formula": {
+        lines.push("```");
+        (node.text || "").split("\n").forEach(function(l){ lines.push(l); });
+        lines.push("```", ""); return lines;
+      }
+      case "para": lines.push(node.text || "", ""); return lines;
+      case "list": {
+        (node.items || []).forEach(function(it, i){
+          lines.push(node.ordered ? ((i+1)+". "+it) : ("- "+it));
+        });
+        lines.push(""); return lines;
+      }
+      case "table": return lines.concat(renderMdTable(node));
+      case "matrix-1x1": return lines.concat(renderMdMatrix1x1(node));
+      case "matrix-grid": return lines.concat(renderMdMatrixGrid(node));
+      default:
+        if (node.text){ lines.push(node.text, ""); }
+        return lines;
+    }
+  }
+  function buildMarkdownDocument(data){
+    var lines = renderMarkdown(data, 1);
+    lines.push("", "---", "", "**《大道至简·纪元定则》 · 完**", "");
+    return lines.join("\n");
+  }
+  function download(filename, text, mime){
+    var blob = new Blob(["\uFEFF"+text], {type: mime+";charset=utf-8"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+  }
+  function downloadTxt(){
+    var raw = document.getElementById("doc-data").textContent;
+    download("《大道至简·纪元定则》.txt", buildTextDocument(JSON.parse(raw)), "text/plain");
+  }
+  function downloadMd(){
+    var raw = document.getElementById("doc-data").textContent;
+    download("《大道至简·纪元定则》.md", buildMarkdownDocument(JSON.parse(raw)), "text/markdown");
+  }
+
+  var sideTrigger = document.getElementById('sideTrigger');
+  var sidePanel = document.getElementById('sidePanel');
+  var sideBackdrop = document.getElementById('sideBackdrop');
+  var sideHint = document.getElementById('sideHint');
+  var hintTimer = null;
+
+  function openPanel(){
+    sidePanel.classList.add('show');
+    sideBackdrop.classList.add('show');
+    sideTrigger.classList.add('open');
+    sideTrigger.setAttribute('aria-label','关闭菜单');
+  }
+  function closePanel(){
+    sidePanel.classList.remove('show');
+    sideBackdrop.classList.remove('show');
+    sideTrigger.classList.remove('open');
+    sideTrigger.setAttribute('aria-label','打开菜单');
+  }
+  function togglePanel(){
+    sidePanel.classList.contains('show') ? closePanel() : openPanel();
+  }
+  function showHint(text){
+    sideHint.textContent = text;
+    sideHint.classList.add('show');
+    if (hintTimer) clearTimeout(hintTimer);
+    hintTimer = setTimeout(function(){ sideHint.classList.remove('show'); }, 1200);
+  }
+
+  var pressTimer = null;
+  var longPressed = false;
+  function startPress(){
+    longPressed = false;
+    if (pressTimer) clearTimeout(pressTimer);
+    pressTimer = setTimeout(function(){
+      longPressed = true;
+      window.scrollTo({top:0, behavior:'smooth'});
+      showHint('已回到顶部');
+    }, 500);
+  }
+  function endPress(){
+    if (pressTimer){ clearTimeout(pressTimer); pressTimer = null; }
+    if (!longPressed) togglePanel();
+  }
+  function cancelPress(){
+    if (pressTimer){ clearTimeout(pressTimer); pressTimer = null; }
+  }
+  sideTrigger.addEventListener('mousedown', startPress);
+  sideTrigger.addEventListener('mouseup', endPress);
+  sideTrigger.addEventListener('mouseleave', cancelPress);
+  sideTrigger.addEventListener('touchstart', startPress, {passive:true});
+  sideTrigger.addEventListener('touchend', function(e){ e.preventDefault(); endPress(); }, {passive:false});
+  sideTrigger.addEventListener('touchcancel', cancelPress, {passive:true});
+  sideTrigger.addEventListener('touchmove', cancelPress, {passive:true});
+
+  sideBackdrop.addEventListener('click', closePanel);
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closePanel(); });
+
+  var shotMask = document.getElementById('shotMask');
+  function takeShot(){
+    closePanel();
+    var target = document.getElementById('app');
+    if (!target) return;
+    if (typeof html2canvas !== 'function'){
+      showHint('生成库未加载，已调起打印');
+      setTimeout(function(){ window.print(); }, 200);
+      return;
+    }
+    shotMask.classList.add('show');
+    var scrollY = window.scrollY;
+    setTimeout(function(){
+      html2canvas(target, {
+        scale: Math.min(window.devicePixelRatio || 1, 2),
+        useCORS: true,
+        backgroundColor: '#fffaf3',
+        scrollX: 0,
+        scrollY: -scrollY,
+        windowWidth: document.documentElement.scrollWidth,
+        windowHeight: document.documentElement.scrollHeight,
+        logging: false
+      }).then(function(canvas){
+        shotMask.classList.remove('show');
+        canvas.toBlob(function(blob){
+          if (!blob){ showHint('截图失败'); return; }
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = '《大道至简·纪元定则》.jpg';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function(){ URL.revokeObjectURL(url); }, 3000);
+          showHint('JPG 已生成');
+        }, 'image/jpeg', 0.92);
+      }).catch(function(){
+        shotMask.classList.remove('show');
+        showHint('截图失败，已调起打印');
+        setTimeout(function(){ window.print(); }, 300);
+      });
+    }, 60);
+  }
+
+  function hideLoader(){
+    var loader = document.getElementById('loader');
+    if (loader) {
+      loader.classList.add('hidden');
+      // 等待 CSS transition 结束后移出 DOM
+      setTimeout(function(){
+        loader.style.display = 'none';
+      }, 600);
+    }
+  }
+
+  function boot(){
+    // 使用 requestAnimationFrame 和 setTimeout 确保浏览器先渲染出遮罩层
+    requestAnimationFrame(function(){
+      setTimeout(function(){
+        var raw = document.getElementById("doc-data").textContent;
+        var data = JSON.parse(raw);
+        var app = document.getElementById("app");
+        app.appendChild(render(data));
+        app.appendChild(el("p","end-mark","《大道至简·纪元定则》 · 完"));
+        buildToc();
+        buildPrintToc();
+        document.getElementById("btnTxt").addEventListener("click", downloadTxt);
+        document.getElementById("btnMd").addEventListener("click", downloadMd);
+        document.getElementById("btnJpg").addEventListener("click", takeShot);
+        document.getElementById("btnPdf").addEventListener("click", function(){ closePanel(); setTimeout(function(){ window.print(); }, 120); });
+
+        // 等待字体加载完成后再隐藏 loader
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(hideLoader);
+        } else {
+          hideLoader();
+        }
+      }, 50);
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://superintelligence.local/schemas/effect-request.schema.json",
+  "title": "宿主效果请求",
+  "type": "object",
+  "required": ["effect_id", "effect_type", "task_id", "step_id", "status", "idempotency_key", "details"],
+  "properties": {
+    "schema_version": {"const": "1.0.0", "default": "1.0.0"},
+    "kind": {"const": "effect.request"},
+    "extensions": {"type": "object", "additionalProperties": true, "default": {}},
+    "effect_id": {"type": "string", "minLength": 1, "maxLength": 512},
+    "effect_type": {"type": "string", "minLength": 1, "maxLength": 128},
+    "task_id": {"type": "string", "minLength": 1, "maxLength": 512},
+    "step_id": {"type": "string", "minLength": 1, "maxLength": 512},
+    "status": {"enum": ["pending", "waiting", "running", "succeeded", "success", "completed", "failed", "failure", "unknown", "cancelled", "canceled", "timeout", "timed_out", "missing", "knowledge_missing", "supplemented", "knowledge_supplement", "clarification", "user_input"]},
+    "idempotency_key": {"type": "string", "minLength": 1, "maxLength": 512},
+    "details": {"type": "object", "additionalProperties": true},
+    "receipt_id": {"type": ["string", "null"], "maxLength": 512}
+  },
+  "additionalProperties": false
+}

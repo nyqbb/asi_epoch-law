@@ -1,0 +1,21 @@
+epoch-law / EL binary bundle
+
+el-cli.cmd --file request.json     Python zipapp CLI
+el-client.cmd                     HTML + dispatch + real protocol core at
+                                  http://127.0.0.1:11433/ (no separate core)
+el-client.cmd http                Use config/model.json + EL_MODEL_API_KEY;
+                                  starts the file responder with the web host.
+                                  Additional server options may follow, e.g.
+                                  el-client.cmd http --port 11440 --no-browser
+superintelligence-zig.exe         Native Zig CLI (JSON request file argument)
+
+The source-tree web/start-epoch-law.bat offers ONE of core/web/sanic; do not
+start all three. core is API-only; web and sanic each include the same real
+protocol core. The local deterministic service does not autostart Ollama or
+a public LLM. EL_PYTHON overrides the interpreter (Python 3.15 preferred).
+
+EL_HOME defaults to this folder. EL_STATE_ROOT can point to a writable state
+directory. EL_MODEL_CONFIG overrides config/model.json. The API key is read
+only from the environment variable named by api_key_env, never from the JSON.
+data/ contains only small rule/logic configuration; the 2.38GB dictionary is
+intentionally not copied. No API keys are included.

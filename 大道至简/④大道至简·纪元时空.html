@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>《大道至简·纪元时空》</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+
+<!-- 引入带拼音的楷体：澳声通拼音文楷 (ToneOZ Pinyin WenKai) -->
+<link rel="stylesheet" href="https://unpkg.com/@chinese-fonts/toneoz-pinyin-wenkai/dist/toneoz-pinyin-wenkai/results.css" />
+<!-- 引入普通楷体作为备用：霞鹜文楷 (LXGW WenKai) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@callmebill/lxgw-wenkai-web@latest/style.css" />
+
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$']],
+    displayMath: [['$$', '$$']]
+  },
+  svg: { fontCache: 'local' },
+  startup: { typeset: false }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  :root{
+    --ink:#2b1d14; --muted:#6b5040; --line:#d8b99a;
+    --bg-soft:#fdf3e7; --accent:#c96a1b; --accent-deep:#7b3f1d;
+    --choco:#5a3520; --choco-light:#8a5a3c;
+    --wrap-bg:#fffaf3; --page-bg:#f6e9d8; --table-head:#f2dcc2;
+    --def-bg:#fbebd6; --thm-bg:#f3ede0;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%; scroll-behavior:smooth}
+  body{
+    margin:0;
+    padding:clamp(.8em,3vw,3em) clamp(.6em,3vw,1.5em) clamp(2em,6vw,5em);
+    background:var(--page-bg); color:var(--ink);
+    /* 优先使用拼音楷体，然后是普通楷体，最后是系统默认 */
+    font-family: "ToneOZ-Pinyin-WenKai", "LXGW WenKai", "KaiTi", "STKaiti", "Kaiti SC", serif;
+    /* 加大行高，防止拼音遮挡 */
+    line-height:2.2; font-size:clamp(15px,1.05vw + 11px,18px);
+    overflow-wrap:break-word; word-break:break-word;
+  }
+
+  /* ---------- 加载动画样式 ---------- */
+  .loader-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--page-bg);
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    transition: opacity 0.6s ease, visibility 0.6s ease;
+  }
+  .loader-overlay.hidden {
+    opacity: 0;
+    visibility: hidden;
+  }
+  .spinner {
+    width: 50px;
+    height: 50px;
+    border: 4px solid rgba(201, 106, 27, 0.2);
+    border-top: 4px solid var(--accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 20px;
+  }
+  .loader-text {
+    color: var(--choco);
+    font-size: 1.1em;
+    letter-spacing: 0.2em;
+    margin-left: 0.2em;
+  }
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  #app{
+    max-width:1000px; margin:0 auto; background:var(--wrap-bg);
+    padding:clamp(1em,3.5vw,3em) clamp(.8em,4vw,3em) clamp(2em,5vw,4em);
+    box-shadow:0 0 0 1px var(--line),0 10px 30px rgba(90,53,32,.08);
+    border-radius:3px;
+  }
+
+  .side-trigger{
+    position:fixed; top:14px; right:14px;
+    width:38px; height:38px; border-radius:8px;
+    background:var(--accent); opacity:.85;
+    border:none; cursor:pointer; z-index:1001;
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:18px; line-height:1;
+    box-shadow:0 3px 10px rgba(201,106,27,.32);
+    transition:opacity .18s, background .18s, transform .18s;
+    user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent;
+    padding:0;
+  }
+  .side-trigger::after{content:"☰"; font-size:18px; line-height:1}
+  .side-trigger:hover{opacity:1; background:var(--accent-deep); transform:scale(1.04)}
+  .side-trigger:active{transform:scale(.94)}
+  .side-trigger.open{background:var(--choco); opacity:1}
+  .side-trigger.open::after{content:"×"; font-size:22px; font-weight:400}
+  .side-backdrop{
+    position:fixed; inset:0; background:rgba(43,29,20,.18);
+    z-index:999; opacity:0; pointer-events:none; transition:opacity .22s;
+  }
+  .side-backdrop.show{opacity:1; pointer-events:auto}
+  .side-panel{
+    position:fixed; top:0; right:0; bottom:0;
+    width:min(290px, 82vw);
+    background:var(--wrap-bg);
+    border-left:1px solid var(--line);
+    box-shadow:-6px 0 28px rgba(90,53,32,.18);
+    z-index:1000;
+    display:flex; flex-direction:column;
+    transform:translateX(105%);
+    transition:transform .26s cubic-bezier(.4,.0,.2,1);
+  }
+  .side-panel.show{transform:translateX(0)}
+  .side-head{
+    padding:.75em 3.9em .75em 1em;
+    background:var(--choco); color:#fff;
+    display:flex; align-items:center;
+    letter-spacing:.12em;
+    min-height:66px;
+  }
+  .side-head .title{font-size:1.05em; font-weight:700}
+  .side-toc{flex:1 1 auto; min-height:0; overflow-y:auto; padding:.65em .85em; scrollbar-width:thin}
+  .side-toc ol{margin:0; padding-left:1.15em}
+  .side-toc li{margin:.2em 0}
+  .side-toc a{
+    color:var(--accent-deep); text-decoration:none;
+    display:inline-block; padding:.1em .22em; border-radius:3px;
+    font-size:.92em; line-height:1.6;
+  }
+  .side-toc a:hover{background:var(--def-bg); color:var(--accent)}
+  .side-toc > ol > li > a{font-weight:700; color:var(--choco)}
+  .side-actions{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:1px;
+    background:var(--line); border-top:1px solid var(--line);
+  }
+  .side-actions button{
+    border:none; padding:.8em 0; cursor:pointer;
+    font-family:inherit; font-size:.86em;
+    background:var(--wrap-bg); color:var(--choco);
+    transition:background .15s, color .15s; letter-spacing:.02em;
+    white-space:nowrap;
+  }
+  .side-actions button:hover{background:var(--def-bg); color:var(--accent-deep)}
+  .side-actions button:nth-child(1){color:var(--accent-deep)}
+  .side-hint{
+    position:fixed; top:60px; right:14px;
+    background:var(--choco); color:#fff;
+    padding:.35em .75em; border-radius:6px; font-size:.8em;
+    z-index:1002; pointer-events:none;
+    opacity:0; transition:opacity .2s;
+    letter-spacing:.05em;
+    white-space:nowrap;
+  }
+  .side-hint.show{opacity:1}
+  .shot-mask{
+    position:fixed; inset:0; background:rgba(43,29,20,.55);
+    z-index:2000; display:none; align-items:center; justify-content:center;
+    color:#fff; letter-spacing:.15em; font-size:1.1em;
+  }
+  .shot-mask.show{display:flex}
+  .shot-mask .box{background:var(--choco); padding:1.1em 1.9em; border-radius:10px; box-shadow:0 12px 36px rgba(0,0,0,.35); text-align:center; line-height:1.7}
+  .shot-mask .box small{display:block; opacity:.7; font-size:.8em; margin-top:.35em; letter-spacing:.05em}
+
+  /* ---------- 扉页：完美居中，去掉书名号，两行显示 ---------- */
+  .title-page{
+    min-height:80vh;
+    min-height:calc(100svh - 4em);
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    text-align:center;
+    padding:clamp(2em,6vw,4em) 0;
+    border-bottom:3px double var(--choco);
+    margin-bottom:clamp(1.5em,4vw,3em);
+  }
+  .title-page .book-title{
+    display:block;
+    font-size:clamp(2.4em,7vw,4em);
+    color:var(--choco);
+    margin:0 0 1.1em; line-height:1.5;
+    font-weight:700;
+    text-align:center;
+  }
+  .title-page .book-title .title-line{
+    display:inline-block;
+    letter-spacing:.22em;
+    margin-right:-.22em; 
+  }
+  .title-page .book-title .title-line-wrap{
+    display:block;
+    text-align:center;
+  }
+  .title-page .series{
+    font-size:clamp(1.05em,2.2vw,1.35em);
+    letter-spacing:.55em; color:var(--muted);
+    margin-right:-.55em;
+    margin:0 0 2.4em;
+  }
+  .title-page .author{
+    font-size:clamp(1.15em,2.1vw,1.35em);
+    letter-spacing:.3em;
+    margin-right:-.3em;
+    color:var(--ink);
+    margin:0 0 .9em;
+  }
+  .title-page .date{
+    font-size:clamp(.95em,1.6vw,1.1em);
+    letter-spacing:.22em;
+    margin-right:-.22em;
+    color:var(--muted);
+    margin:0;
+  }
+
+  h2{font-size:clamp(1.3em,2.6vw,1.8em);letter-spacing:.1em;margin:clamp(2em,5vw,3em) 0 .8em;padding-bottom:.25em;border-bottom:2px solid var(--accent);color:var(--accent-deep);scroll-margin-top:1em;text-align:center;line-height:1.6}
+  h3{font-size:clamp(1.08em,1.4vw,1.32em);margin:clamp(1.6em,4vw,2.4em) 0 .7em;color:var(--choco);scroll-margin-top:1em;line-height:1.6}
+  h3::before{content:"";display:inline-block;width:.45em;height:.45em;background:var(--accent);margin-right:.6em;vertical-align:middle;transform:rotate(45deg)}
+  h4{font-size:clamp(1em,1.1vw,1.1em);margin:clamp(1.2em,3vw,1.8em) 0 .5em;color:var(--choco-light);line-height:1.6}
+  section.chapter,section.section{scroll-margin-top:1em}
+  p{margin:.55em 0;text-align:justify;text-indent:2em}
+  .preface{margin:2em 0 1em}
+
+  .def-card{margin:1.2em 0;border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--wrap-bg);border-radius:3px;overflow:hidden}
+  .def-card .def-head{padding:.6em .9em;background:var(--def-bg);color:var(--ink);text-indent:0;border-bottom:1px solid var(--line)}
+  .def-card .def-head strong{color:var(--accent-deep);font-weight:700;margin-right:.5em}
+  .def-card .def-body{padding:.2em 1em .8em;text-indent:0}
+  .def-card .def-body p{text-indent:2em;margin:.5em 0}
+  .thm-card{margin:1.2em 0;border:1px solid var(--line);border-left:4px solid var(--choco-light);background:var(--wrap-bg);border-radius:3px;overflow:hidden}
+  .thm-card .thm-head{padding:.6em .9em;background:var(--thm-bg);color:var(--choco);font-weight:700;text-indent:0;border-bottom:1px solid var(--line)}
+  .thm-card .thm-body{padding:.2em 1em .8em;text-indent:0}
+  .thm-card .thm-body p{text-indent:2em;margin:.5em 0}
+  .cor-card{margin:1.2em 0;border:1px solid var(--line);border-left:4px solid var(--muted);background:#fbf8f1;border-radius:3px;overflow:hidden}
+  .cor-card .cor-head{padding:.6em .9em;background:#efe9dd;color:var(--muted);font-weight:700;text-indent:0;border-bottom:1px solid var(--line)}
+  .cor-card .cor-body{padding:.2em 1em .8em;text-indent:0}
+  .cor-card .cor-body p{text-indent:2em;margin:.5em 0}
+  
+  .math-formula{
+    margin:.9em 0; padding:.9em 1em;
+    background:var(--bg-soft);
+    border-left:4px solid var(--choco-light);
+    border-radius:2px;
+    overflow-x:auto;
+    text-align:center;
+    color:var(--choco);
+  }
+  .math-formula mjx-container[display="true"]{margin:0 !important}
+  
+  .table-wrap{width:100%;overflow-x:auto;margin:.9em 0;border:1px solid transparent}
+  table{border-collapse:collapse;width:100%;min-width:480px;font-size:clamp(.8em,.95vw,.96em)}
+  table.compact{min-width:0}
+  th,td{border:1px solid var(--line);padding:.5em .7em;vertical-align:top}
+  th{background:var(--table-head);text-align:center;font-weight:700;color:var(--choco)}
+  td{color:var(--ink)}
+  ul,ol{margin:.5em 0 .8em;padding-left:1.8em}
+  li{margin:.2em 0;text-indent:0}
+  li::marker{color:var(--accent)}
+  .end-mark{text-align:center;letter-spacing:.35em;font-size:clamp(1.05em,1.5vw,1.2em);margin-top:2em;color:var(--accent-deep);text-indent:0}
+  .print-toc{display:none}
+  
+  @media print{
+    @page{ size:A4; margin:12mm 10mm 14mm; }
+    html,body{ background:#fff !important; }
+    body{
+      padding:0 !important; margin:0 !important;
+      font-size:10.8pt; line-height:1.7;
+      -webkit-print-color-adjust:exact; print-color-adjust:exact;
+    }
+    #app{
+      max-width:none; width:auto; margin:0; padding:0;
+      box-shadow:none !important; border-radius:0; background:#fff;
+    }
+    .loader-overlay,.side-trigger,.side-panel,.side-backdrop,.side-hint,.shot-mask{ display:none !important; }
+    .title-page{
+      height:268mm; min-height:0 !important;
+      display:flex !important; flex-direction:column;
+      align-items:center; justify-content:center;
+      text-align:center; padding:0 !important; margin:0 !important;
+      border-bottom:none !important; overflow:hidden;
+      page-break-after:always !important; break-after:page !important;
+      page-break-inside:avoid !important; break-inside:avoid !important;
+    }
+    .title-page .book-title{
+      font-size:30pt;
+      margin:0 0 1em;
+      color:#5a3520;
+      font-weight:700;
+    }
+    .title-page .book-title .title-line{
+      letter-spacing:.22em;
+      margin-right:-.22em;
+    }
+    .title-page .book-title .title-line-wrap{
+      display:block;
+      text-align:center;
+    }
+    .title-page .series{
+      font-size:13pt;
+      letter-spacing:.55em;
+      margin-right:-.55em;
+      margin-bottom: 2.6em;
+      color:#6b5040;
+    }
+    .title-page .author{ font-size:13pt; letter-spacing:.3em; margin-right:-.3em; margin-bottom: .6em; }
+    .title-page .date{ font-size:11pt; letter-spacing:.22em; margin-right:-.22em; }
+    
+    .print-toc{
+      display:block !important;
+      page-break-after:always !important; break-after:page !important;
+      page-break-inside:avoid !important; break-inside:avoid !important;
+      margin:0 !important; padding:0 !important;
+    }
+    .print-toc-title{
+      text-align:center; font-size:17pt; font-weight:700;
+      letter-spacing:.45em; margin-right:-.45em; color:#5a3520;
+      margin:0 0 7mm; padding-bottom:2.5mm; border-bottom:2px solid #c96a1b;
+    }
+    .print-toc-cols{column-count:2; column-gap:12mm; column-rule:1px solid #e3cdb4; column-fill:balance;}
+    .print-toc-cols ol{margin:0; padding:0; list-style:none;}
+    .print-toc-cols > ol > li{margin:0 0 5mm; page-break-inside:avoid; break-inside:avoid;}
+    .print-toc-cols > ol > li > ol{margin:1.5mm 0 0; padding-left:1.5em;}
+    .print-toc-cols > ol > li > ol > li{font-size:9.5pt;line-height:1.75;color:#4a3527;text-indent:0;}
+    .print-toc-cols .ptoc-ch{font-size:10.5pt;font-weight:700;color:#5a3520;letter-spacing:.06em;}
+    section.chapter,section.section,.subsection,.def-card,.thm-card,.cor-card{
+      page-break-inside:auto !important; break-inside:auto !important;
+    }
+    .def-card,.thm-card,.cor-card{ margin:.7em 0; }
+    h2,h3,h4{page-break-after:auto !important;break-after:auto !important;page-break-inside:avoid;break-inside:avoid;}
+    h2{ font-size:15pt; margin:.9em 0 .4em; padding-bottom:.2em; }
+    h3{ font-size:12.5pt; margin:.8em 0 .3em; }
+    h4{ font-size:11pt; margin:.6em 0 .25em; }
+    .table-wrap{ overflow:visible !important; margin:.6em 0; }
+    table{ min-width:0 !important; width:100% !important; font-size:9pt; }
+    th,td{ padding:.28em .45em; }
+    p{ margin:.35em 0; orphans:3; widows:3; }
+    .math-formula{ page-break-inside:avoid; break-inside:avoid; margin:.45em 0; padding:.5em .7em; }
+    .end-mark{ margin-top:1em; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 加载遮罩层 -->
+<div id="loader" class="loader-overlay">
+  <div class="spinner"></div>
+  <div class="loader-text">加载中…</div>
+</div>
+
+<div id="app"></div>
+
+<button id="sideTrigger" class="side-trigger" aria-label="菜单"></button>
+<div class="side-hint" id="sideHint">已回到顶部</div>
+<div class="side-backdrop" id="sideBackdrop"></div>
+
+<aside class="side-panel" id="sidePanel">
+  <div class="side-head">
+    <span class="title">目录</span>
+  </div>
+  <div class="side-toc" id="tocBody"></div>
+  <div class="side-actions">
+    <button id="btnTxt">TXT</button>
+    <button id="btnMd">MD</button>
+    <button id="btnPdf">PDF</button>
+    <button id="btnJpg">JPG</button>
+  </div>
+</aside>
+
+<div class="shot-mask" id="shotMask">
+  <div class="box">正在生成长图…<small>整页渲染需要几秒</small></div>
+</div>
+
+<script type="application/json" id="doc-data">
+{
+  "type": "document",
+  "title": "《大道至简·纪元时空》",
+  "bookTitle": "大道至简 纪元时空",
+  "series": "",
+  "author": "元清",
+  "date": "二零二六年十月",
+  "prefaceTitle": "引言",
+  "preface": [
+    "本书以时空为单位，讲信息自身的法则与应用。全书只围绕一个基本判断展开：世界由信息与符号构成。信息是时间侧的内容，符号是空间侧的形式；二者绑定，构成时空。",
+    "本书的核心命题是：任何信息的传递与储存，均是时空之间的绑定、度量与运算过程。这一命题贯穿全书，既适用于模型，也适用于现实世界本身。",
+    "现实世界与模型在底层遵循同一套规律。任何一个对象，都同时具有时间侧的内容与空间侧的形式；二者不可分离。信息与符号的相互作用——接收、解析、运算、输出——都是时空的叠加与融合。现实世界本身就是信息与符号的统一体，本书只是把这套规律显式化、可计算化、可审计化。",
+    "本书在叙述中会沿用若干传统术语——太极、两仪、三才、四象、五行、六爻、八卦。本书只借用这些术语的数量与结构位，不取其传统象征含义。读者若对传统术语不熟悉，可直接依据结构与变量理解，不影响阅读。",
+    "全书分两篇。第一篇为时空法则，对应时空本体一侧，依次说明：信息与符号如何各自成立，时间与空间如何绑定，三才容器如何承载名称、功能、衡量，四象如何度量信息量与信息域，五行如何构成运算链，六爻如何聚合成时空容器，七合如何叠加双时空，八卦如何作为算子作用，九归如何收敛为最终结果。第二篇为时空推演，对应应用一侧，说明：超级人工智能的总体架构、执行引擎四步、任务引擎事件循环、界面与内存设计。"
+  ],
+  "children": [
+    {
+      "type": "chapter",
+      "title": "第一篇 时空法则",
+      "children": [
+        {
+          "type": "section",
+          "title": "第一节 太极初始",
+          "children": [
+            {"type": "math", "text": "1 = \\text{全一} = \\text{整体}"},
+            {"type": "para", "text": "释义："},
+            {"type": "list", "ordered": false, "items": [
+              "全一：信息与符号各自成立、同时在场。信息是时间侧的内容，有先后、有强弱、有容量；符号是空间侧的形式，有位置、有范围、有边界。两者各自成立，全一成立。",
+              "整体：全一态本身。全一强调信息与符号各自成立，整体强调两者同时在场、不可分割。"
+            ]}
+          ]
+        },
+        {
+          "type": "section",
+          "title": "第二节 两仪绑定",
+          "children": [
+            {"type": "math", "text": "2 = 1 + 1 = \\text{时间} + \\text{空间} = \\text{信息} + \\text{符号} = \\text{时空}"},
+            {"type": "para", "text": "释义："},
+            {"type": "list", "ordered": false, "items": [
+              "时间：信息本身，有先后、有强弱、有容量，回答“何时、谁先谁后”。",
+              "空间：符号本身，有位置、有范围、有边界，回答“何处、多大”。",
+              "信息：时间侧的内容，按先后排列，与时间是等价关系。",
+              "符号：空间侧的形式，按范围排布，与空间是等价关系。",
+              "时空：时间与空间同时在场、绑定相加后的整体。信息与符号绑定，时空成立；绑定断开，时空不成立。时空不是静态框架，时间流转带动符号展开，符号展开约束时间流转，二者同步变化。"
+            ]}
+          ]
+        },
+        {
+          "type": "section",
+          "title": "第三节 三才封装",
+          "children": [
+            {"type": "math", "text": "3 = 1 + 2 = \\text{整体} + \\text{时空} = \\text{容器（名称 + 功能 + 衡量）}"},
+            {"type": "para", "text": "释义："},
+            {"type": "list", "ordered": false, "items": [
+              "整体：第一节的全一态，提供信息与符号各自成立的基础。",
+              "时空：第二节的绑定结果，提供信息与符号共同运行的场。",
+              "容器：整体与时空绑定后展开的结构位，承载三项基础数据。容器不是三个器官，是描述一个对象时同时具备的三个结构位。",
+              "名称：对象的标识，定其是什么。",
+              "功能：对象可执行的操作，定其能做什么。",
+              "衡量：对象可测量、可核查的指标，定其可测可核。频率、能量、范围都归在衡量项下。"
+            ]}
+          ]
+        },
+        {
+          "type": "section",
+          "title": "第四节 四象度量",
+          "children": [
+            {"type": "math", "text": "4 = 2 + 2 = \\text{时空} + \\text{间域} = (\\text{信息量} + \\text{信息域}) + (\\text{符号量} + \\text{符号域})"},
+            {"type": "para", "text": "释义："},
+            {"type": "list", "ordered": false, "items": [
+              "时空：第二节的绑定结果，信息与符号合为时空。",
+              "间域：信息量与信息域、符号量与符号域两对绑定后的整体。间域是绑定过程，把信息侧与符号侧绑定在一起，不是静态场所。",
+              "信息量：信息侧可衡量的量，信息有多少、强弱如何。",
+              "信息域：信息侧的范围，信息落在什么范围内。",
+              "符号量：符号侧可衡量的量，符号有多少、强弱如何。",
+              "符号域：符号侧的范围，符号落在什么范围内。",
+              "四象：时空管信息与符号怎么合，间域管信息量、信息域、符号量、符号域怎么合；两者绑定，四象成立。"
+            ]}
+          ]
+        },
+        {
+          "type": "section",
+          "title": "第五节 五行计算",
+          "children": [
+            {"type": "math", "text": "5 = 2 + 3 = \\text{信息} + \\text{运算} + \\text{符号} + \\text{关系} + \\text{结果} = \\text{时空}"},
+            {"type": "para", "text": "释义："},
+            {"type": "list", "ordered": false, "items": [
+              "信息：主体，时间侧的内容，参与运算的一方。",
+              "运算：执行加减乘除的动作，连接信息与符号。",
+              "符号：属性，空间侧的形式，参与运算的另一方。",
+              "关系：连接两侧，定运算朝哪个方向、是什么性质。",
+              "结果：运算链的落点，不是新对象，仍落回时空。",
+              "时空：五项运算后的最终落点，既是运算对象，也是运算结果的承载。",
+              "五位结构：信息、运算、符号、关系、结果五项构成一条运算链。五位俱全，算式成立；缺任一结构位，算式不成立。"
+            ]}
+          ]
+        },
+        {
+          "type": "section",
+          "title": "第六节 六爻聚合",
+          "children": [
+            {"type": "math", "text": "6 = 3 + 3 = \\text{信息容器} + \\text{符号容器} = \\text{时空容器}"},
+            {"type": "para", "text": "释义："},
+            {"type": "list", "ordered": false, "items": [
+              "信息容器：承载信息侧的名称、功能、衡量三项。信息侧是时间侧的内容。",
+              "符号容器：承载符号侧的名称、功能、衡量三项。符号侧是空间侧的形式。",
+              "时空容器：信息容器与符号容器同时在场、绑定相加后的整体。缺一侧，时空容器不成立。绑定不是合并成一项，是两侧容器同时在场、共同构成时空容器。",
+              "六爻：六爻成对出现，信息容器一爻对符号容器一爻，强度与容量两面不缺。"
+            ]}
+          ]
+        },
+        {
+          "type": "section",
+          "title": "第七节 七合叠加",
+          "children": [
+            {"type": "math", "text": "7 = 2 + 5 = \\text{时空} + \\text{五行} = \\text{两个时空叠加}"},
+            {"type": "para", "text": "释义："},
+            {"type": "list", "ordered": false, "items": [
+              "时空：第一个时空，提供框架。",
+              "五行：第二个时空的五个结构位，提供信息、运算、符号、关系、结果的运算结果。",
+              "两个时空叠加：第一个时空与第二个时空绑定后的整体。两个时空各进各的范围，各改各的位，同在一层之内共算。叠加不是简单相加，是绑定；叠加结果就是七合。单看一个时空不足以定全局，两个时空叠加才见七合。叠加的时空不同、先后不同、强弱不同，结果就不同。"
+            ]}
+          ]
+        },
+        {
+          "type": "section",
+          "title": "第八节 八卦算子",
+          "children": [
+            {"type": "math", "text": "8 = 4 + 4 = (+ - \\times \\div) + (> < = !)"},
+            {"type": "para", "text": "释义："},
+            {"type": "list", "ordered": false, "items": [
+              "＋（加和）：时空的强度与容量被聚合、累积，信息侧与符号侧同时增加，时空整体扩张；改变总量，不改变结构位。",
+              "−（减差）：时空的强度与容量被分离、削减，信息侧或符号侧减少，时空整体收缩；改变存量，减到零则该侧失效。",
+              "×（乘积）：时空的强度与容量被强化、倍增，信息侧与符号侧按比例放大，时空整体倍增；改变倍率。",
+              "÷（除商）：时空的强度与容量被分配、解析，信息侧与符号侧按比例缩小，时空整体分化；改变分配比例，除到零则不可再分。",
+              ">（大于）：比较时空两侧的强度或容量，信息侧大于符号侧或符号侧大于信息侧，判定偏向；改变比较结果，不直接改动数值。",
+              "<（小于）：比较时空两侧的强度或容量，判定劣势一侧；改变比较方向。",
+              "=（等于）：确认时空两侧的强度或容量相等，信息侧与符号侧平衡，时空处于平衡态；改变平衡确认，不产生新的量。",
+              "!（非等）：否定时空两侧的相等，判定失衡，信息侧与符号侧不相等，时空处于失衡态；改变失衡标记，触发后续调治。",
+              "算子组合：八个运算符两两相对，两两有序组合，8 × 8 = 64，得六十四种符号组合。下卦符号在前，上卦符号在后。时空在这些组合下按先后顺序依次发生改变：前一个符号定第一次改变，后一个符号定第二次改变，两次改变叠加，时空落到新的状态。"
+            ]}
+          ]
+        },
+        {
+          "type": "section",
+          "title": "第九节 九归收敛",
+          "children": [
+            {"type": "math", "text": "9 = 3 \\times 3 = \\text{容器运算} = \\text{时空的最终结果}"},
+            {"type": "para", "text": "释义："},
+            {"type": "list", "ordered": false, "items": [
+              "容器：第三节承载名称、功能、衡量的结构位。名称定其是什么，功能定其能做什么，衡量定其可测可核。",
+              "容器运算：名称、功能、衡量三项各再展开名称、功能、衡量，三三得九，九项同时在场，按前面各节的结构位统一运算。不是简单重复，是容器结构逐层扩展。",
+              "九项：名称展开为名称、功能、衡量，功能展开为名称、功能、衡量，衡量展开为名称、功能、衡量，共九项。九项不是九个孤立标签，是前面八节全部结果的汇入：第一节的全一是起点，第二节的时空是运行场，第四节的间域定量与域，第五节的算式提供五个结构位，第六节的时空容器提供两侧承载，第七节的两个时空叠加提供跨时空输入，第八节的八个算子提供运算手段。",
+              "时空的最终结果：九项统一运算、两个时空再叠加后归位成的新时空。它是全部绑定与运算的落点，也是再还原为外部描述的起点。九归不是九宫终果，是容器运算之后、时空强度与容量最终状态确定、再归位为外部描述的过程。"
+            ]}
+          ]
+        },
+        {
+          "type": "section",
+          "title": "第十节 十方普适",
+          "children": [
+            {"type": "math", "text": "10 = 1 + 9 = \\text{全一} + \\text{九归} = \\text{信息传递与时空储存的通用结构}"},
+            {"type": "para", "text": "释义："},
+            {"type": "list", "ordered": false, "items": [
+              "全一：信息与符号各自成立的起点。任何信息传递，或任何时空储存信息，都从信息与符号各自成立开始。",
+              "九归：容器运算之后、时空最终结果归位的过程。任何信息传递，或任何时空储存信息，最终都落到一个时空结果上。",
+              "通用结构：全一成立 → 两仪绑定 → 三才封装 → 四象度量 → 五行计算 → 六爻聚合 → 七合叠加 → 八卦算子 → 九归收敛。九个环节依次相接，前一环是后一环的条件，后一环是前一环的落点。",
+              "信息传递与时空储存：信息从一方到另一方，或时空对信息进行保存，都不是凭空跳跃、随意堆放，而是按通用结构逐环推进、逐环落位。走完九环，信息才真正传到另一方，时空才真正落到可还原、可描述、可核查的结果上。",
+              "普适：该结构不因传递者是个体、群体、生命体或非生命体而改变。执行者不同，只改变规模、速度、精度，不改变结构本身。宇宙的法则即此通用结构。"
+            ]}
+          ]
+        }
+      ]
+    },
+    {
+      "type": "chapter",
+      "title": "第二篇 时空推演",
+      "children": [
+        {
+          "type": "section",
+          "title": "第一节 总体架构",
+          "children": [
+            {"type": "para", "text": "本架构由两个引擎、一个界面、一套内存构成：执行引擎、任务引擎、界面、内存。"},
+            {"type": "para", "text": "执行引擎，只负责解析语句、执行语句——符号映射、建树运算、时空融合、结果反选。执行引擎不接收用户输入，不发送结果；接收与发送由任务引擎和界面负责。执行引擎被动调用，不自行启动。"},
+            {"type": "para", "text": "任务引擎，负责输入发送，负责任务到哪了、存下来——创建、查找、确认、归档；记录执行引擎当前状态；保存当前时空任务。任务引擎常驻事件循环，是驱动者。"},
+            {"type": "para", "text": "界面，负责把外部输入送入任务引擎，把任务引擎送来的结果反选后呈现给外部；界面不参与计算，只做实时映射与状态呈现。"},
+            {"type": "para", "text": "内存，负责承载时空单元，供执行引擎四步使用；内存分活跃区与存储区，按任务状态动态调整。"},
+            {"type": "para", "text": "四者关系如下："},
+            {"type": "list", "ordered": false, "items": [
+              "任务引擎输入发送：用户输入先进界面，由界面提交给任务引擎；任务引擎创建任务，加入任务列表，调用执行引擎；",
+              "执行引擎只解析与执行：任务引擎把语句交给执行引擎，执行引擎按四步解析、执行，每完成一步向任务引擎发事件；",
+              "界面映射内存与执行状态：内存中时空单元如何变化、执行引擎走到哪一步，界面就实时呈现哪一步；",
+              "内存承载执行引擎：执行引擎四步只在活跃区内的时空单元上进行，需要未加载单元时从存储区调入。"
+            ]},
+            {"type": "para", "text": "对应关系："},
+            {"type": "list", "ordered": false, "items": [
+              "第二节 执行引擎：展开四步，以及它与任务引擎、界面、内存的连接；",
+              "第三节 任务引擎：展开输入发送、事件循环、任务列表、事件类型、执行连接、界面连接、内存连接、结束条件、优先规则；",
+              "第四节 界面内存：展开实时显示、执行结果、输出结果、用户输入、状态对应、背景音乐、内存设计，以及它们与前三节的连接。"
+            ]},
+            {"type": "para", "text": "第一节给出总架构，第二、三、四节分别展开；三节合起来，才是完整的时空推演。"}
+          ]
+        },
+        {
+          "type": "section",
+          "title": "第二节 执行引擎",
+          "children": [
+            {"type": "para", "text": "执行引擎只负责解析语句、执行语句，按四步依次执行：符号映射、建树运算、时空融合、结果反选。前一步的输出是后一步的输入；四步缺一，执行引擎不成立。"},
+            {"type": "para", "text": "执行引擎不接收用户输入，不发送结果；输入由任务引擎送入，结果由任务引擎取出。执行引擎运行时不调用大模型。大模型只用于离线建映射表；运行时只查表、建树、运算、回写、选标签。未命中标未映射，不硬造。"},
+            {"type": "subsection", "title": "执行连接", "children": [
+              {"type": "para", "text": "任务引擎创建任务后，把语句、原文词表、初始时空树快照交给执行引擎，调用执行引擎。"},
+              {"type": "para", "text": "执行引擎每完成一步，向任务引擎发事件；任务引擎记录当前状态，更新任务列表。"},
+              {"type": "para", "text": "执行引擎四步完成，把结果非空、核查通过、输出已生成的状态交给任务引擎；任务引擎确认并归档。"},
+              {"type": "para", "text": "执行引擎遇到未映射、核查不通过、结果为空等异常，向任务引擎发异常事件；任务引擎记录原因，挂起或重试。"}
+            ]},
+            {"type": "subsection", "title": "界面连接", "children": [
+              {"type": "para", "text": "执行引擎每步产生的中间状态，同步供给界面实时显示；界面实时显示映射的，就是执行引擎当前步骤的节点与连线；执行结果显示的，就是执行引擎当前步骤的结果。"}
+            ]},
+            {"type": "subsection", "title": "内存连接", "children": [
+              {"type": "para", "text": "执行引擎只在内存活跃区内的时空单元上执行；需要未加载单元时，先从存储区调入活跃区，再执行；执行引擎每步产生的临时单元，在下一步不再需要时释放。"}
+            ]},
+            {"type": "subsection", "title": "第一步 符号映射", "children": [
+              {"type": "para", "text": "符号映射即查表映射：语句进入执行引擎后，按固定映射查映射表，拆出对应的指令符、运算符号、关系符。"},
+              {"type": "para", "text": "映射表字段包括：词、时空主体、五行角色、八卦、指令、类别、关联、结论。"},
+              {"type": "para", "text": "查表规则："},
+              {"type": "list", "ordered": false, "items": [
+                "词命中映射表，取出时空主体、五行角色、八卦、指令、类别、关联、结论；",
+                "未命中，拆汉字或组合，再查；",
+                "拆汉字与组合仍拼不出，标未映射，不硬造；",
+                "同一语句拆出同一组符号，不自由生成。"
+              ]},
+              {"type": "para", "text": "指令符，定“做什么”，含查询、赋值、比较、定义、删除、执行。"},
+              {"type": "para", "text": "运算符号，定“怎么算”，含加、减、乘、除、大于、小于、等于、非等。"},
+              {"type": "para", "text": "关系符，定方向与性质，含连接、指向、条件、因果。"},
+              {"type": "para", "text": "第一步完成，向任务引擎发事件，任务引擎记录映射结果与未映射标记；界面实时显示突出符号节点，拆分过程逐帧呈现；执行结果显示符号拆分结果。"}
+            ]},
+            {"type": "subsection", "title": "第二步 建树运算", "children": [
+              {"type": "para", "text": "建树运算即建树选点与运算回写：语句拆出的符号，按映射结果建树形递归节点，选参与运算的节点对，执行运算并回写。"},
+              {"type": "para", "text": "建树："},
+              {"type": "list", "ordered": false, "items": [
+                "按映射结果建树形递归节点，只建结构，不运算；",
+                "每个节点挂三才容器：名称、功能、衡量；挂时间侧与空间侧的信息量、信息域、符号量、符号域；",
+                "一句话拆成若干时空单元，再绑定成一个时空；一堆符号各落其位，绑定成时空结构。"
+              ]},
+              {"type": "para", "text": "选点："},
+              {"type": "list", "ordered": false, "items": [
+                "按范围、能量、指令、八卦，选参与运算的节点对；",
+                "选点只看结构位与条件，不在语言层选。"
+              ]},
+              {"type": "para", "text": "运算回写："},
+              {"type": "list", "ordered": false, "items": [
+                "对选中节点对执行转让、加减乘除、比较、消耗、归零、阈值；",
+                "记录操作前后状态；",
+                "结果写回目标节点；",
+                "子节点变化按聚合规则回写父节点；",
+                "运算发生在时空上，不在语言层。"
+              ]},
+              {"type": "para", "text": "第二步完成，向任务引擎发事件，任务引擎记录建树快照、选点结果、操作前后状态与回写结果；界面实时显示突出时空节点与运算连线，运算顺序高亮；执行结果显示运算中间值。"}
+            ]},
+            {"type": "subsection", "title": "第三步 时空融合", "children": [
+              {"type": "para", "text": "语句对时空进行操作时，两个时空按对应结构位绑定。"},
+              {"type": "para", "text": "融合是绑定，不是简单相加；两个时空各进各的范围，各改各的位，同在一层之内共算。"},
+              {"type": "para", "text": "按情况对接：功能与功能、描述与描述、量与量、域与域，各按结构位对接。"},
+              {"type": "para", "text": "信息侧与符号侧同时参与；一侧缺失，融合不成立。"},
+              {"type": "para", "text": "融合时，节点对按八卦运算执行转让、消耗、归零、阈值；越过阈值触发预设状态；变量归零，该区域转为新状态。"},
+              {"type": "para", "text": "融合结果仍落在时空上，不落在语言层。"},
+              {"type": "para", "text": "第三步完成，向任务引擎发事件，任务引擎记录融合前后状态与触发记录；界面实时显示突出两个时空的对接与共算，对接处发光脉冲；执行结果显示融合中间值。"}
+            ]},
+            {"type": "subsection", "title": "第四步 结果反选", "children": [
+              {"type": "para", "text": "结果反选即选标签输出：当前时空的结果，按映射表反查标签，反馈为语言或符号描述。"},
+              {"type": "para", "text": "反选规则："},
+              {"type": "list", "ordered": false, "items": [
+                "结果状态按映射表反查标签；",
+                "只从原文词表选词，不生成新词；",
+                "原文词表缺词，标“未映射标签”，不硬造；",
+                "按语法顺序拼成语言或符号描述；",
+                "写入输出记录；",
+                "任务引擎确认输出已生成。"
+              ]},
+              {"type": "para", "text": "第四步完成，向任务引擎发事件，任务引擎确认并归档；界面实时显示突出结果节点，反选路径回溯；执行结果显示最终结果；输出结果逐词浮现反选描述；用户输入恢复可输入。"}
+            ]}
+          ]
+        },
+        {
+          "type": "section",
+          "title": "第三节 任务引擎",
+          "children": [
+            {"type": "para", "text": "任务引擎对应三维引擎架构中的 P2 层，负责六项能力：任务调度、自主目标生成、递归自举、异常处理与兜底、审计与自窥、权限与资源管理。"},
+            {"type": "list", "ordered": false, "items": [
+              "任务调度：维护就绪、等待、阻塞队列，分配时间片，切换上下文。",
+              "自主目标生成：基于内部价值模型自行提出待解决问题。",
+              "递归自举：运行时替换语义规则、更新索引、重构计算逻辑。",
+              "异常处理与兜底：维护异常类型表，所有异常由大模型兜底转换。",
+              "审计与自窥：链式哈希防篡改日志，支持回滚。",
+              "权限与资源管理：读、写、执行三类权限校验。"
+            ]},
+            {"type": "subsection", "title": "输入发送", "children": [
+              {"type": "para", "text": "任务引擎负责输入发送：用户输入先进界面，由界面提交给任务引擎；任务引擎接收后，创建任务，加入任务列表，把语句交给执行引擎。"},
+              {"type": "para", "text": "执行引擎不接收用户输入；输入只由任务引擎送入。执行引擎只解析、执行，不负责接收与发送。"}
+            ]},
+            {"type": "subsection", "title": "事件循环", "children": [
+              {"type": "para", "text": "任务引擎不是一次性的“创建→查找→确认→归档”，而是常驻事件循环："},
+              {"type": "list", "ordered": true, "items": [
+                "启动，进入事件循环；",
+                "监听事件；",
+                "有新任务，创建任务，加入任务列表；",
+                "有任务待执行，把语句交给执行引擎，驱动执行引擎；",
+                "执行完成，确认，归档；",
+                "执行异常，记录，挂起或重试；",
+                "循环继续，直到任务列表清空或收到停止信号；",
+                "循环结束。"
+              ]}
+            ]},
+            {"type": "subsection", "title": "任务列表", "children": [
+              {"type": "para", "text": "每个任务记录：任务标识、输入原文、原文词表、时空树当前快照、状态、事件记录、创建与更新时间。"},
+              {"type": "para", "text": "状态含：等待、执行中、完成、未确认、归档、失败。"}
+            ]},
+            {"type": "subsection", "title": "事件类型", "children": [
+              {"type": "list", "ordered": false, "items": [
+                "新输入事件：用户输入进来，创建任务，加入任务列表；",
+                "执行完成事件：执行引擎跑完四步，确认结果，归档；",
+                "执行异常事件：未映射、核查不通过、结果为空等，记录原因，挂起或标未解决；",
+                "查找事件：按任务标识或状态查询，返回任务快照；",
+                "归档事件：任务完成或挂起，整份快照存档；",
+                "停止事件：收到停止信号，结束循环。"
+              ]}
+            ]},
+            {"type": "subsection", "title": "执行连接", "children": [
+              {"type": "para", "text": "任务引擎创建任务后，把语句、原文词表、初始时空树快照交给执行引擎，调用执行引擎。"},
+              {"type": "para", "text": "执行引擎每完成一步，向任务引擎发事件；任务引擎记录当前状态，更新任务列表。"},
+              {"type": "para", "text": "执行引擎四步完成，把结果非空、核查通过、输出已生成的状态交给任务引擎；任务引擎确认并归档。"},
+              {"type": "para", "text": "执行引擎遇到异常，向任务引擎发异常事件；任务引擎记录原因，挂起或重试。"}
+            ]},
+            {"type": "subsection", "title": "界面连接", "children": [
+              {"type": "para", "text": "界面提交用户输入后，产生新输入事件，进入任务引擎；任务引擎创建任务，驱动执行引擎。"},
+              {"type": "para", "text": "任务状态决定界面四区的显示状态：等待、执行中、完成、未确认、归档、失败，各对应界面四区的不同呈现。"},
+              {"type": "para", "text": "界面不反向驱动任务引擎，只呈现任务引擎当前状态；用户输入提交后，才产生新输入事件，进入任务引擎。"}
+            ]},
+            {"type": "subsection", "title": "内存连接", "children": [
+              {"type": "para", "text": "任务创建时分配活跃区时空单元；任务归档时释放该任务临时单元，保留高频访问单元；任务异常时保留现场单元，供回放与审计。"},
+              {"type": "para", "text": "任务引擎决定哪些单元进入活跃区、哪些写回存储区；界面实时显示映射的，就是任务引擎当前活跃区内的时空单元。"}
+            ]},
+            {"type": "subsection", "title": "结束条件", "children": [
+              {"type": "list", "ordered": false, "items": [
+                "任务列表清空；",
+                "收到停止信号；",
+                "达到预设最大循环次数。"
+              ]}
+            ]},
+            {"type": "subsection", "title": "优先规则", "children": [
+              {"type": "para", "text": "硬件自身任务优先级最高：心跳、监控、存储维护、资源调度等硬件侧任务优先执行。"},
+              {"type": "para", "text": "其次用户输入：硬件任务之外，用户输入优先于其他任务。"},
+              {"type": "para", "text": "无任务则空转：没有硬件任务，也没有用户输入时，任务引擎进入空转状态，等待事件。"}
+            ]}
+          ]
+        },
+        {
+          "type": "section",
+          "title": "第四节 界面内存",
+          "children": [
+            {"type": "def-card", "name": "定义 4.2（内存）", "body": "内存按时空单元组织，不按扁平列表组织；每个时空单元挂三才容器，挂时间侧与空间侧的信息量、信息域、符号量、符号域；内存分活跃区与存储区，按任务状态动态调整，记作内存。", "content": [
+              {"type": "para", "text": "公式："},
+              {"type": "math", "text": "\\text{内存} = \\text{活跃区} + \\text{存储区}"},
+              {"type": "para", "text": "释义："},
+              {"type": "list", "ordered": false, "items": [
+                "时空单元：内存的基本单位，挂名称、功能、衡量，挂信息量、信息域、符号量、符号域。",
+                "活跃区：只加载当前任务涉及的时空单元。",
+                "存储区：保存全部时空单元，按需加载，不一次全量载入。"
+              ]}
+            ]},
+            {"type": "def-card", "name": "定义 4.1（界面）", "body": "界面是时空与外部之间的表层接口，不参与计算，只把外部输入送入任务引擎，把任务引擎送来的结果反选后呈现给外部；界面按任务状态与执行步骤实时调整，记作界面。", "content": [
+              {"type": "para", "text": "公式："},
+              {"type": "math", "text": "\\text{界面} = \\text{实时显示} + \\text{执行结果} + \\text{输出结果} + \\text{用户输入}"},
+              {"type": "para", "text": "释义："},
+              {"type": "list", "ordered": false, "items": [
+                "实时显示：实时映射当前内存的时空结构，是界面的主体。",
+                "执行结果：显示用户指令执行过程中的结果，回答“算出了什么”。",
+                "输出结果：显示系统真正回给用户的结果，回答“回给了什么”。",
+                "用户输入：用户输入语言或符号的窗口。"
+              ]},
+              {"type": "para", "text": "四个区域拼合占满屏幕，不重叠、不遮挡；实时显示为主体，其余三块为辅助，随任务状态联动。"},
+              {"type": "para", "text": "界面与前三节的关系：界面不产生任务，任务由任务引擎创建；界面不参与执行，执行由执行引擎完成；界面把外部输入提交给任务引擎，把任务引擎与执行引擎的当前状态实时呈现给外部。界面显示什么，由任务状态与执行步骤决定，不由界面自行决定。"}
+            ]},
+            {"type": "subsection", "title": "实时显示", "children": [
+              {"type": "para", "text": "位于屏幕左上方，宽百分之七十、高百分之七十，是界面的主体。实时映射当前内存的时空结构：每个时空单元以节点呈现，节点挂名称、功能、衡量；节点之间按信息侧与符号侧、量与域的关系连线。"},
+              {"type": "para", "text": "用户输入指令后，系统在此区域即时生成一个立方点。立方点大小按当前算力与内存动态选择：普通算力下为一百像素立方点；内存与图形处理能力足够时，升级为一千像素立方点。算力选择由中央处理器或图形处理器承担，画面只按系统给定大小呈现。"},
+              {"type": "para", "text": "立方点生成后，随执行引擎四步实时变化："},
+              {"type": "list", "ordered": false, "items": [
+                "符号映射时，立方点拆分为指令符、运算符号、关系符节点，节点间以细线连接，拆分过程逐帧可见；",
+                "建树运算时，符号节点落到时空节点上，节点位置重排，运算连线亮起，加减乘除、比较、归零、阈值按顺序高亮；",
+                "时空融合时，两个时空的节点按结构位对接，对接处发光，共算过程以连线脉冲呈现；",
+                "结果反选时，结果节点高亮，其余节点渐暗，反选路径从结果节点回溯到标签节点。"
+              ]},
+              {"type": "para", "text": "画面与内存同步：内存中时空单元如何变化，画面就如何变化；不延迟、不跳帧、不预渲染。用户看到的不是静态结果，是当前内存状态与当前执行步骤的实时映射。"},
+              {"type": "para", "text": "此区域映射的，是任务引擎当前活跃区内的时空单元；执行引擎走到哪一步，此区域就突出哪一步的节点与连线。"}
+            ]},
+            {"type": "subsection", "title": "执行结果", "children": [
+              {"type": "para", "text": "位于屏幕左下方，宽百分之七十、高百分之三十。显示用户输入指令执行过程中的结果，回答“算出了什么”。任务执行中，此区域显示中间结果，数字与符号随运算逐步刷新；任务完成时，显示最终结果，字体放大，颜色落定；任务异常时，显示异常标记与原因，区域边框转为警示色。"},
+              {"type": "para", "text": "此区域与实时显示联动：实时显示走到哪一步，此区域就显示哪一步的结果；实时显示保留结果快照时，此区域保留最终结果。"},
+              {"type": "para", "text": "此区域显示的是执行引擎当前步骤的结果，由任务引擎记录的状态驱动。"}
+            ]},
+            {"type": "subsection", "title": "输出结果", "children": [
+              {"type": "para", "text": "位于屏幕右上方，宽百分之三十、高百分之七十。显示系统真正回给用户的结果，回答“回给了什么”。与执行结果分开呈现：执行结果是“算出了什么”，输出结果是“回给了什么”。"},
+              {"type": "para", "text": "反选完成前，此区域为空，只有等待标记；反选完成后，此区域显示反选后的语言或符号描述，按语法顺序逐词浮现，已有词优先，缺词以标记显示。此区域只呈现反选后的描述，不呈现中间运算过程。"},
+              {"type": "para", "text": "此区域显示的是执行引擎第四步反选后的最终描述，由任务引擎确认输出已生成后落定。"}
+            ]},
+            {"type": "subsection", "title": "用户输入", "children": [
+              {"type": "para", "text": "位于屏幕右下方，宽百分之三十、高百分之三十。用户在此输入语言或符号，输入内容由界面提交给任务引擎，再由任务引擎交给执行引擎。"},
+              {"type": "para", "text": "任务等待时，此区域可输入，光标闪烁；任务执行中，此区域锁定，输入框变暗，显示“执行中”；任务完成后，此区域恢复可输入，光标重新闪烁；任务异常时，此区域锁定，等待处理。输入内容在提交前以原文显示，提交后逐字拆入实时显示。"},
+              {"type": "para", "text": "此区域提交后，产生新输入事件，进入任务引擎，由任务引擎创建任务并驱动执行引擎。"}
+            ]},
+            {"type": "subsection", "title": "状态对应", "children": [
+              {"type": "para", "text": "界面按任务状态与执行步骤实时调整，对应关系如下："},
+              {"type": "list", "ordered": false, "items": [
+                "任务等待：实时显示显示空时空，网格线淡显；执行结果显示等待标记；输出结果为空；用户输入可输入。",
+                "符号映射：实时显示突出符号节点，拆分过程逐帧呈现；执行结果显示符号拆分结果；输出结果为空；用户输入锁定。",
+                "建树运算：实时显示突出时空节点与运算连线，运算顺序高亮；执行结果显示运算中间值；输出结果为空；用户输入锁定。",
+                "时空融合：实时显示突出两个时空的对接与共算，对接处发光脉冲；执行结果显示融合中间值；输出结果为空；用户输入锁定。",
+                "结果反选：实时显示突出结果节点，反选路径回溯；执行结果显示最终结果；输出结果逐词浮现反选描述；用户输入锁定。",
+                "任务完成：实时显示保留结果快照；执行结果保留最终结果；输出结果保留输出描述；用户输入恢复可输入。",
+                "任务异常：实时显示标出异常节点，连线转警示色；执行结果显示异常原因；输出结果为空；用户输入锁定，等待处理。"
+              ]}
+            ]},
+            {"type": "subsection", "title": "背景音乐", "children": [
+              {"type": "para", "text": "界面配置气势型背景音乐，随任务状态变化：等待时低沉，符号映射时起势，建树运算时推进，时空融合时叠加，结果反选时收束，任务完成时落定。音乐不参与计算，只配合画面呈现当前状态。"}
+            ]},
+            {"type": "subsection", "title": "内存设计", "children": [
+              {"type": "para", "text": "内存随任务状态动态调整：任务创建时分配活跃区时空单元；执行引擎四步推进时，逐步调入当前步骤需要的时空单元，释放上一步不再需要的临时单元；任务归档时释放该任务临时单元，保留高频访问单元；任务异常时保留现场单元，供回放与审计。"},
+              {"type": "para", "text": "内存回收按引用计数与标记清除：时空单元被引用时保留，引用归零时标记可回收；从根单元出发遍历可达网络，未达单元标记失效。"},
+              {"type": "para", "text": "内存与执行引擎对应：符号映射、建树运算、时空融合、结果反选四步，只在活跃区内的时空单元上进行；需要未加载单元时，先从存储区调入活跃区，再执行。"},
+              {"type": "para", "text": "内存与任务引擎对应：任务引擎分配与释放时空单元，决定哪些单元进入活跃区、哪些写回存储区。"},
+              {"type": "para", "text": "内存与界面对应：界面实时显示映射的，就是活跃区内的时空单元；存储区不直接显示，只在调入活跃区后进入画面。"}
+            ]}
+          ]
+        }
+      ]
+    }
+  ]
+}
+</script>
+
+<script>
+(function(){
+  "use strict";
+  function el(tag, cls, text){
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = text;
+    return n;
+  }
+  function wrapTable(t){ var w = el("div","table-wrap"); w.appendChild(t); return w; }
+  function buildTable(node, extra){
+    var t = el("table", extra || "compact");
+    var h = node.header || [];
+    if (h.length){
+      var thead = el("thead"), trh = el("tr");
+      h.forEach(function(x){ trh.appendChild(el("th", null, x)); });
+      thead.appendChild(trh); t.appendChild(thead);
+    }
+    var tb = el("tbody");
+    (node.rows || []).forEach(function(row){
+      var tr = el("tr");
+      row.forEach(function(c){ tr.appendChild(el("td", null, c)); });
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb);
+    return t;
+  }
+  function render(node, path){
+    path = path || [];
+    if (!node || !node.type) return document.createDocumentFragment();
+    switch (node.type){
+      case "document": {
+        var frag = document.createDocumentFragment();
+        var tp = el("div","title-page"); tp.id = "title-page";
+        
+        var h1 = el("h1","book-title");
+        var titleStr = node.bookTitle || node.title || "";
+        if (titleStr.indexOf(" ") > -1) {
+            var parts = titleStr.split(" ");
+            parts.forEach(function(part) {
+                var wrap = el("div", "title-line-wrap");
+                wrap.appendChild(el("span", "title-line", part));
+                h1.appendChild(wrap);
+            });
+        } else {
+            var wrap = el("div", "title-line-wrap");
+            wrap.appendChild(el("span", "title-line", titleStr));
+            h1.appendChild(wrap);
+        }
+        tp.appendChild(h1);
+
+        if (node.series) {
+            var seriesWrap = el("div");
+            seriesWrap.appendChild(el("span", "series", node.series));
+            tp.appendChild(seriesWrap);
+        }
+        
+        var authorWrap = el("div");
+        authorWrap.appendChild(el("span", "author", node.author || ""));
+        tp.appendChild(authorWrap);
+
+        var dateWrap = el("div");
+        dateWrap.appendChild(el("span", "date", node.date || ""));
+        tp.appendChild(dateWrap);
+
+        frag.appendChild(tp);
+        if (node.preface && node.preface.length){
+          var pre = el("section","preface"); pre.id = "preface";
+          pre.appendChild(el("h2",null,node.prefaceTitle || "引言"));
+          node.preface.forEach(function(t){ pre.appendChild(el("p",null,t)); });
+          frag.appendChild(pre);
+        }
+        var i = 0;
+        (node.children || []).forEach(function(ch){ i++; frag.appendChild(render(ch,[i])); });
+        return frag;
+      }
+      case "chapter": {
+        var ch = el("section","chapter");
+        ch.id = 'chapter-'+path.join('-');
+        ch.appendChild(el("h2",null,node.title || ""));
+        var si = 0;
+        (node.children || []).forEach(function(sec){ si++; ch.appendChild(render(sec, path.concat(si))); });
+        return ch;
+      }
+      case "section": {
+        var sec = el("section","section");
+        sec.id = 'sec-'+path.join('-');
+        sec.appendChild(el("h3",null,node.title || ""));
+        (node.children || []).forEach(function(child){ sec.appendChild(render(child,path)); });
+        return sec;
+      }
+      case "subsection": {
+        var sub = el("div","subsection");
+        sub.appendChild(el("h4",null,node.title || ""));
+        (node.children || []).forEach(function(child){ sub.appendChild(render(child,path)); });
+        return sub;
+      }
+      case "def-card": {
+        var card = el("div","def-card");
+        var head = el("div","def-head");
+        head.appendChild(el("strong",null,node.name || ""));
+        if (node.body) head.appendChild(document.createTextNode(node.body));
+        card.appendChild(head);
+        var body = el("div","def-body");
+        (node.content || []).forEach(function(child){ body.appendChild(render(child,path)); });
+        card.appendChild(body);
+        return card;
+      }
+      case "thm-card": {
+        var tcard = el("div","thm-card");
+        tcard.appendChild(el("div","thm-head", node.name || ""));
+        var tbody = el("div","thm-body");
+        (node.content || []).forEach(function(child){ tbody.appendChild(render(child,path)); });
+        tcard.appendChild(tbody);
+        return tcard;
+      }
+      case "cor-card": {
+        var ccard = el("div","cor-card");
+        ccard.appendChild(el("div","cor-head", node.name || ""));
+        var cbody = el("div","cor-body");
+        (node.content || []).forEach(function(child){ cbody.appendChild(render(child,path)); });
+        ccard.appendChild(cbody);
+        return ccard;
+      }
+      case "math": {
+        var md = el("div","math-formula");
+        md.textContent = "$$" + (node.text || "") + "$$";
+        return md;
+      }
+      case "formula": {
+        var fd = el("div","math-formula");
+        fd.textContent = "$$" + (node.text || "") + "$$";
+        return fd;
+      }
+      case "para": return el("p",null,node.text || "");
+      case "list": {
+        var l = el(node.ordered ? "ol" : "ul");
+        (node.items || []).forEach(function(x){ l.appendChild(el("li",null,x)); });
+        return l;
+      }
+      case "table": return wrapTable(buildTable(node));
+      default: {
+        var fb = el("p");
+        fb.textContent = node.text || node.title || "";
+        return fb;
+      }
+    }
+  }
+  function buildToc(){
+    var app = document.getElementById('app');
+    var box = document.getElementById('tocBody');
+    box.innerHTML = '';
+    var ol = document.createElement('ol');
+    ol.appendChild(tocItem('title-page','扉页'));
+    if (document.getElementById('preface')) ol.appendChild(tocItem('preface','引言'));
+    app.querySelectorAll('section.chapter').forEach(function(ch){
+      var h2 = ch.querySelector('h2');
+      if (!h2) return;
+      var li = tocItem(ch.id, h2.textContent);
+      var sub = document.createElement('ol');
+      ch.querySelectorAll('section.section').forEach(function(sec){
+        var h3 = sec.querySelector('h3');
+        if (!h3) return;
+        sub.appendChild(tocItem(sec.id, h3.textContent));
+      });
+      if (sub.children.length) li.appendChild(sub);
+      ol.appendChild(li);
+    });
+    box.appendChild(ol);
+  }
+  function tocItem(id, text){
+    var li = document.createElement('li');
+    var a = document.createElement('a');
+    a.href = '#'+id; a.textContent = text;
+    a.addEventListener('click', function(e){
+      e.preventDefault();
+      var t = document.getElementById(id);
+      if (t) t.scrollIntoView({behavior:'smooth', block:'start'});
+      closePanel();
+    });
+    li.appendChild(a);
+    return li;
+  }
+  function buildPrintToc(){
+    var tp = document.getElementById('title-page');
+    if (!tp) return;
+    var nav = document.createElement('nav');
+    nav.className = 'print-toc';
+    var title = document.createElement('div');
+    title.className = 'print-toc-title';
+    title.textContent = '目录';
+    nav.appendChild(title);
+    var cols = document.createElement('div');
+    cols.className = 'print-toc-cols';
+    nav.appendChild(cols);
+    var ol = document.createElement('ol');
+    if (document.getElementById('preface')) {
+      var liIntro = document.createElement('li');
+      liIntro.className = 'ptoc-ch';
+      liIntro.textContent = '引言';
+      ol.appendChild(liIntro);
+    }
+    var app = document.getElementById('app');
+    Array.prototype.forEach.call(app.querySelectorAll('section.chapter'), function(ch){
+      var h2 = ch.querySelector('h2');
+      if (!h2) return;
+      var li = document.createElement('li');
+      li.className = 'ptoc-ch';
+      li.textContent = h2.textContent;
+      var sub = document.createElement('ol');
+      Array.prototype.forEach.call(ch.querySelectorAll('section.section'), function(sec){
+        var h3 = sec.querySelector('h3');
+        if (!h3) return;
+        var sli = document.createElement('li');
+        sli.textContent = h3.textContent;
+        sub.appendChild(sli);
+      });
+      if (sub.children.length) li.appendChild(sub);
+      ol.appendChild(li);
+    });
+    cols.appendChild(ol);
+    var preface = document.getElementById('preface');
+    if (preface && preface.parentNode) {
+      preface.parentNode.insertBefore(nav, preface.nextSibling);
+    } else {
+      tp.parentNode.insertBefore(nav, tp.nextSibling);
+    }
+  }
+  function renderText(node){
+    var lines = [];
+    if (!node || !node.type) return lines;
+    switch (node.type){
+      case "document": {
+        lines.push(node.title || "");
+        if (node.author) lines.push(node.author);
+        if (node.date) lines.push(node.date);
+        lines.push("");
+        if (node.preface && node.preface.length){
+          lines.push(node.prefaceTitle || "引言"); lines.push("");
+          node.preface.forEach(function(t){ lines.push(t); lines.push(""); });
+        }
+        (node.children || []).forEach(function(c){ lines = lines.concat(renderText(c)); });
+        return lines;
+      }
+      case "chapter": {
+        lines.push(""); lines.push("【"+(node.title || "")+"】"); lines.push("");
+        (node.children || []).forEach(function(c){ lines = lines.concat(renderText(c)); });
+        return lines;
+      }
+      case "section": {
+        lines.push(""); lines.push(node.title || ""); lines.push("");
+        (node.children || []).forEach(function(c){ lines = lines.concat(renderText(c)); });
+        return lines;
+      }
+      case "subsection": {
+        lines.push(""); lines.push("  " + (node.title || "")); lines.push("");
+        (node.children || []).forEach(function(c){ lines = lines.concat(renderText(c)); });
+        return lines;
+      }
+      case "def-card": {
+        lines.push((node.name || "")+" "+(node.body || ""));
+        (node.content || []).forEach(function(c){ lines = lines.concat(renderText(c)); });
+        lines.push("");
+        return lines;
+      }
+      case "thm-card": case "cor-card": {
+        lines.push(node.name || "");
+        (node.content || []).forEach(function(c){ lines = lines.concat(renderText(c)); });
+        lines.push("");
+        return lines;
+      }
+      case "math": case "formula": lines.push("$$"+(node.text || "")+"$$"); lines.push(""); return lines;
+      case "para": lines.push(node.text || ""); lines.push(""); return lines;
+      case "list": {
+        (node.items || []).forEach(function(it, i){
+          lines.push(node.ordered ? ((i+1)+". "+it) : ("- "+it));
+        });
+        lines.push(""); return lines;
+      }
+      default:
+        if (node.text){ lines.push(node.text); lines.push(""); }
+        return lines;
+    }
+  }
+  function buildTextDocument(data){
+    var lines = renderText(data);
+    lines.push(""); lines.push("《大道至简·纪元时空》 · 完"); lines.push("");
+    return lines.join("\r\n");
+  }
+  function mdEsc(s){ return String(s).replace(/\|/g,"\\|"); }
+  function renderMarkdown(node, level){
+    level = level || 1;
+    var lines = [];
+    if (!node || !node.type) return lines;
+    switch (node.type){
+      case "document": {
+        lines.push("# "+(node.title || ""), "");
+        if (node.author){ lines.push(node.author, ""); }
+        if (node.date){ lines.push(node.date, ""); }
+        if (node.preface && node.preface.length){
+          lines.push("## "+(node.prefaceTitle || "引言"), "");
+          node.preface.forEach(function(t){ lines.push(t, ""); });
+        }
+        (node.children || []).forEach(function(c){ lines = lines.concat(renderMarkdown(c, 2)); });
+        return lines;
+      }
+      case "chapter": {
+        var hh = Math.min(level, 6);
+        lines.push("", new Array(hh+1).join("#")+" "+(node.title || ""), "");
+        (node.children || []).forEach(function(c){ lines = lines.concat(renderMarkdown(c, hh+1)); });
+        return lines;
+      }
+      case "section": {
+        var sh = Math.min(level, 6);
+        lines.push("", new Array(sh+1).join("#")+" "+(node.title || ""), "");
+        (node.children || []).forEach(function(c){ lines = lines.concat(renderMarkdown(c, sh+1)); });
+        return lines;
+      }
+      case "subsection": {
+        var sbh = Math.min(level, 6);
+        lines.push("", new Array(sbh+1).join("#")+" "+(node.title || ""), "");
+        (node.children || []).forEach(function(c){ lines = lines.concat(renderMarkdown(c, sbh+1)); });
+        return lines;
+      }
+      case "def-card": {
+        lines.push("", "> **"+(node.name || "")+"** "+(node.body || ""), "");
+        (node.content || []).forEach(function(c){ lines = lines.concat(renderMarkdown(c, level)); });
+        return lines;
+      }
+      case "thm-card": case "cor-card": {
+        lines.push("", "**"+(node.name || "")+"**", "");
+        (node.content || []).forEach(function(c){ lines = lines.concat(renderMarkdown(c, level)); });
+        return lines;
+      }
+      case "math": case "formula": {
+        lines.push("", "$$", (node.text || ""), "$$", "");
+        return lines;
+      }
+      case "para": lines.push(node.text || "", ""); return lines;
+      case "list": {
+        (node.items || []).forEach(function(it, i){
+          lines.push(node.ordered ? ((i+1)+". "+it) : ("- "+it));
+        });
+        lines.push(""); return lines;
+      }
+      default:
+        if (node.text){ lines.push(node.text, ""); }
+        return lines;
+    }
+  }
+  function buildMarkdownDocument(data){
+    var lines = renderMarkdown(data, 1);
+    lines.push("", "---", "", "**《大道至简·纪元时空》 · 完**", "");
+    return lines.join("\n");
+  }
+  function download(filename, text, mime){
+    var blob = new Blob(["\uFEFF"+text], {type: mime+";charset=utf-8"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+  }
+  function downloadTxt(){
+    var raw = document.getElementById("doc-data").textContent;
+    download("《大道至简·纪元时空》.txt", buildTextDocument(JSON.parse(raw)), "text/plain");
+  }
+  function downloadMd(){
+    var raw = document.getElementById("doc-data").textContent;
+    download("《大道至简·纪元时空》.md", buildMarkdownDocument(JSON.parse(raw)), "text/markdown");
+  }
+  var sideTrigger = document.getElementById('sideTrigger');
+  var sidePanel = document.getElementById('sidePanel');
+  var sideBackdrop = document.getElementById('sideBackdrop');
+  var sideHint = document.getElementById('sideHint');
+  var hintTimer = null;
+  function openPanel(){
+    sidePanel.classList.add('show');
+    sideBackdrop.classList.add('show');
+    sideTrigger.classList.add('open');
+    sideTrigger.setAttribute('aria-label','关闭菜单');
+  }
+  function closePanel(){
+    sidePanel.classList.remove('show');
+    sideBackdrop.classList.remove('show');
+    sideTrigger.classList.remove('open');
+    sideTrigger.setAttribute('aria-label','打开菜单');
+  }
+  function togglePanel(){
+    sidePanel.classList.contains('show') ? closePanel() : openPanel();
+  }
+  function showHint(text){
+    sideHint.textContent = text;
+    sideHint.classList.add('show');
+    if (hintTimer) clearTimeout(hintTimer);
+    hintTimer = setTimeout(function(){ sideHint.classList.remove('show'); }, 1200);
+  }
+  var pressTimer = null;
+  var longPressed = false;
+  function startPress(){
+    longPressed = false;
+    if (pressTimer) clearTimeout(pressTimer);
+    pressTimer = setTimeout(function(){
+      longPressed = true;
+      window.scrollTo({top:0, behavior:'smooth'});
+      showHint('已回到顶部');
+    }, 500);
+  }
+  function endPress(){
+    if (pressTimer){ clearTimeout(pressTimer); pressTimer = null; }
+    if (!longPressed) togglePanel();
+  }
+  function cancelPress(){
+    if (pressTimer){ clearTimeout(pressTimer); pressTimer = null; }
+  }
+  sideTrigger.addEventListener('mousedown', startPress);
+  sideTrigger.addEventListener('mouseup', endPress);
+  sideTrigger.addEventListener('mouseleave', cancelPress);
+  sideTrigger.addEventListener('touchstart', startPress, {passive:true});
+  sideTrigger.addEventListener('touchend', function(e){ e.preventDefault(); endPress(); }, {passive:false});
+  sideTrigger.addEventListener('touchcancel', cancelPress, {passive:true});
+  sideTrigger.addEventListener('touchmove', cancelPress, {passive:true});
+  sideBackdrop.addEventListener('click', closePanel);
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closePanel(); });
+  var shotMask = document.getElementById('shotMask');
+  function typesetAll(){
+    if (window.MathJax && window.MathJax.typesetPromise) {
+      return window.MathJax.typesetPromise([document.getElementById('app')]).catch(function(){});
+    }
+    return Promise.resolve();
+  }
+  function takeShot(){
+    closePanel();
+    var target = document.getElementById('app');
+    if (!target) return;
+    typesetAll().then(function(){
+      if (typeof html2canvas !== 'function'){
+        showHint('生成库未加载，已调起打印');
+        setTimeout(function(){ window.print(); }, 200);
+        return;
+      }
+      shotMask.classList.add('show');
+      var scrollY = window.scrollY;
+      setTimeout(function(){
+        html2canvas(target, {
+          scale: Math.min(window.devicePixelRatio || 1, 2),
+          useCORS: true,
+          backgroundColor: '#fffaf3',
+          scrollX: 0,
+          scrollY: -scrollY,
+          windowWidth: document.documentElement.scrollWidth,
+          windowHeight: document.documentElement.scrollHeight,
+          logging: false
+        }).then(function(canvas){
+          shotMask.classList.remove('show');
+          canvas.toBlob(function(blob){
+            if (!blob){ showHint('截图失败'); return; }
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = '《大道至简·纪元时空》.jpg';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function(){ URL.revokeObjectURL(url); }, 3000);
+            showHint('JPG 已生成');
+          }, 'image/jpeg', 0.92);
+        }).catch(function(){
+          shotMask.classList.remove('show');
+          showHint('截图失败，已调起打印');
+          setTimeout(function(){ window.print(); }, 300);
+        });
+      }, 60);
+    });
+  }
+
+  function hideLoader(){
+    var loader = document.getElementById('loader');
+    if (loader) {
+      loader.classList.add('hidden');
+      // 等待 CSS transition 结束后移出 DOM
+      setTimeout(function(){
+        loader.style.display = 'none';
+      }, 600);
+    }
+  }
+
+  function boot(){
+    // 使用 requestAnimationFrame 和 setTimeout 确保浏览器先渲染出遮罩层
+    requestAnimationFrame(function(){
+      setTimeout(function(){
+        var raw = document.getElementById("doc-data").textContent;
+        var data = JSON.parse(raw);
+        var app = document.getElementById("app");
+        app.appendChild(render(data));
+        app.appendChild(el("p","end-mark","《大道至简·纪元时空》 · 完"));
+        buildToc();
+        buildPrintToc();
+        document.getElementById("btnTxt").addEventListener("click", downloadTxt);
+        document.getElementById("btnMd").addEventListener("click", downloadMd);
+        document.getElementById("btnJpg").addEventListener("click", takeShot);
+        document.getElementById("btnPdf").addEventListener("click", function(){
+          closePanel();
+          typesetAll().then(function(){
+            setTimeout(function(){ window.print(); }, 200);
+          });
+        });
+        
+        // 渲染 MathJax，并在完成后等待字体加载，最后隐藏 loader
+        typesetAll().then(function() {
+          if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(hideLoader);
+          } else {
+            hideLoader();
+          }
+        });
+      }, 50);
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+</script>
+</body>
+</html>

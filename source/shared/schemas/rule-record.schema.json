@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://superintelligence.local/schemas/rule-record.schema.json",
+  "title": "规则集记录 rule.record v1",
+  "type": "object",
+  "required": ["schema_version", "kind", "id", "record_version", "source", "status", "payload", "extensions"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "kind": {"const": "rule.record"},
+    "id": {"type": "string", "minLength": 1, "maxLength": 512},
+    "record_id": {"type": "string", "minLength": 1, "maxLength": 512},
+    "record_version": {
+      "oneOf": [
+        {"type": "string", "minLength": 1, "maxLength": 128},
+        {"type": "integer", "minimum": 1}
+      ]
+    },
+    "logical_key": {"type": ["string", "null"], "maxLength": 1024},
+    "key": {"type": "string", "minLength": 1, "maxLength": 1024},
+    "source": {"type": "string", "minLength": 1, "maxLength": 512},
+    "status": {"enum": ["pending", "pending_validation", "valid", "active", "quarantined", "rejected"]},
+    "validation_status": {"enum": ["pending", "pending_validation", "valid", "active", "quarantined", "rejected"]},
+    "enabled": {"type": "boolean"},
+    "payload": {
+      "type": "object",
+      "required": ["rule_set_id", "rules"],
+      "properties": {
+        "rule_set_id": {"type": "string", "minLength": 1, "maxLength": 256},
+        "profile_version": {"type": "string", "minLength": 1, "maxLength": 64},
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10000,
+          "items": {
+            "type": "object",
+            "required": ["rule_id", "priority", "match", "action"],
+            "properties": {
+              "rule_id": {"type": "string", "minLength": 1, "maxLength": 256},
+              "layer": {"type": "integer", "minimum": 1, "maximum": 3},
+              "priority": {"type": "integer", "minimum": -1000000, "maximum": 1000000},
+              "stop_on_match": {"type": "boolean", "default": false},
+              "match": {"type": "object", "additionalProperties": true},
+              "action": {"type": "object", "additionalProperties": true}
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "content_hash": {"type": "string", "minLength": 64, "maxLength": 64},
+    "received_seq": {"type": "integer", "minimum": 1},
+    "original_record": {},
+    "extensions": {"type": "object", "additionalProperties": true, "default": {}}
+  },
+  "additionalProperties": false
+}

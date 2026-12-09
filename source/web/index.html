@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>纪元智能 · EL 控制台</title>
+<style>
+:root{
+  --bg:#070a12;--bg2:#0b1020;--panel:rgba(17,24,42,.82);--panel2:rgba(11,17,31,.92);
+  --line:rgba(148,163,184,.16);--line2:rgba(129,140,248,.32);--text:#eef2ff;--muted:#94a3b8;
+  --cyan:#22d3ee;--violet:#8b5cf6;--green:#34d399;--red:#fb7185;--amber:#fbbf24;
+  --rainbow:linear-gradient(100deg,#ff5f6d,#ffb347,#f7ef8a,#4ade80,#22d3ee,#6366f1,#c084fc,#ff5f6d);
+  --mono:"Cascadia Code","Cascadia Mono",Consolas,"Microsoft YaHei UI",monospace;
+}
+*{box-sizing:border-box}html{min-height:100%}body{margin:0;min-height:100vh;background:
+  radial-gradient(1100px 500px at 8% -10%,rgba(99,102,241,.22),transparent 62%),
+  radial-gradient(900px 520px at 100% 0%,rgba(34,211,238,.12),transparent 58%),
+  linear-gradient(160deg,var(--bg),var(--bg2) 55%,#080b14);
+  color:var(--text);font:14px/1.6 system-ui,"Microsoft YaHei UI","Microsoft YaHei",sans-serif}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.22;
+  background-image:linear-gradient(rgba(148,163,184,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.05) 1px,transparent 1px);
+  background-size:42px 42px;mask-image:linear-gradient(to bottom,#000,transparent 78%)}
+button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;padding:14px clamp(16px,3vw,34px);border-bottom:1px solid var(--line);background:rgba(7,10,18,.78);backdrop-filter:blur(18px);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}.sigil{width:36px;height:36px;border-radius:11px;background:var(--rainbow);background-size:300% 100%;animation:rainbow 9s linear infinite;box-shadow:0 0 26px rgba(99,102,241,.38);position:relative;flex:none}
+.sigil::after{content:"EL";position:absolute;inset:3px;display:grid;place-items:center;border-radius:8px;background:#0c1222;color:#fff;font:700 12px var(--mono)}
+header h1{font-size:17px;margin:0;letter-spacing:.06em;white-space:nowrap}.sub{color:var(--muted);font-size:12px}.brand .sub{display:block;letter-spacing:.02em}
+#runtime{color:#a5b4fc;font:12px var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:52vw}
+#health{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);padding:6px 11px;border:1px solid var(--line);border-radius:999px;background:rgba(15,23,42,.6);white-space:nowrap}
+#health::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px currentColor}#health.ok{color:var(--green)}#health.ok::before{background:var(--green)}#health.bad{color:var(--red)}#health.bad::before{background:var(--red)}
+.api-bar{display:flex;align-items:center;gap:8px;padding:8px clamp(16px,3vw,34px);border-bottom:1px solid var(--line);background:rgba(15,23,42,.45);font-size:12px;color:var(--muted);flex-wrap:wrap}
+.api-bar input{max-width:430px;flex:1;min-width:220px;padding:5px 9px;font:11px var(--mono)}.api-bar button{padding:4px 10px;font-size:12px}
+nav{display:flex;gap:6px;padding:12px clamp(16px,3vw,34px) 0;overflow-x:auto;scrollbar-width:thin}
+nav button{position:relative;flex:none;border:1px solid transparent;border-bottom:0;border-radius:10px 10px 0 0;background:transparent;color:var(--muted);padding:10px 16px;transition:.18s ease}
+nav button:hover{color:var(--text);background:rgba(99,102,241,.08)}nav button.active{color:var(--text);background:var(--panel);border-color:var(--line)}nav button.active::after{content:"";position:absolute;left:14px;right:14px;top:0;height:2px;border-radius:2px;background:var(--rainbow);background-size:300% 100%;animation:rainbow 7s linear infinite}
+main{padding:20px clamp(16px,3vw,34px) 34px;max-width:1600px;margin:0 auto}.tab{display:none;animation:enter .25s ease}.tab.active{display:block}
+@keyframes enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}@keyframes rainbow{to{background-position:300% 0}}@keyframes flow{to{background-position:200% 0}}@keyframes pulse{50%{opacity:.55}}
+.grid{display:grid;grid-template-columns:minmax(380px,1.08fr) minmax(360px,.92fr);gap:18px}.grid.equal{grid-template-columns:1fr 1fr}@media(max-width:1000px){.grid,.grid.equal{grid-template-columns:1fr}#runtime{max-width:100%}}
+.card{position:relative;background:linear-gradient(150deg,rgba(20,28,49,.88),rgba(11,17,31,.88));border:1px solid var(--line);border-radius:16px;padding:17px;min-width:0;box-shadow:0 18px 50px rgba(0,0,0,.18)}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(130deg,rgba(99,102,241,.22),transparent 35%,rgba(34,211,238,.1));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.card h2{display:flex;align-items:center;gap:8px;font:600 11px/1.4 var(--mono);margin:0 0 13px;color:#a5b4fc;letter-spacing:.13em;text-transform:uppercase}.card h2::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--cyan);box-shadow:0 0 9px var(--cyan)}
+button.primary,button.action{border-radius:9px;padding:9px 17px;border:1px solid transparent;color:#fff;transition:transform .15s,filter .15s,opacity .15s;white-space:nowrap}
+button.primary{background:linear-gradient(110deg,#4f46e5,#7c3aed 55%,#0891b2);box-shadow:0 7px 22px rgba(79,70,229,.28);font-weight:600}button.action{background:rgba(30,41,59,.82);border-color:var(--line2);color:#dbeafe}button:hover:not(:disabled){filter:brightness(1.14);transform:translateY(-1px)}button:disabled{opacity:.5;cursor:wait}
+input,select,textarea{width:100%;background:rgba(5,9,20,.78);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px 11px;transition:border-color .15s}input:hover,select:hover,textarea:hover{border-color:rgba(129,140,248,.35)}
+textarea{font:12px/1.65 var(--mono);resize:vertical;tab-size:2}label{display:block;color:var(--muted);font-size:12px;margin:9px 0 5px}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{width:auto}.row select{min-width:220px;max-width:100%}.row input[type=checkbox]{width:auto;accent-color:#8b5cf6}
+.hint{color:var(--muted);font-size:12px;margin:8px 0}.ok-text{color:var(--green)}.bad-text{color:var(--red)}.mono{font-family:var(--mono)}
+#messages{height:min(48vh,480px);min-height:300px;overflow:auto;border:1px solid rgba(148,163,184,.12);border-radius:13px;padding:16px;background:rgba(4,8,18,.58);margin-bottom:12px;scroll-behavior:smooth}
+.msg{margin:0 0 16px;max-width:94%;animation:enter .25s ease}.msg.user{margin-left:auto}.who{color:var(--muted);font:10px var(--mono);letter-spacing:.12em;margin:0 0 5px 3px;text-transform:uppercase}.msg.user .who{text-align:right}
+.msg .text{position:relative;white-space:pre-wrap;word-break:break-word;padding:11px 14px;border-radius:13px;line-height:1.72;border:1px solid var(--line)}
+.msg.user .text{background:linear-gradient(135deg,rgba(30,64,175,.45),rgba(14,116,144,.28));border-color:rgba(96,165,250,.25);border-bottom-right-radius:4px;color:#dbeafe}
+.msg.assistant{max-width:98%}.msg.assistant .text{color:#f8fafc;border:1px solid transparent;background:
+  linear-gradient(#10182b,#10182b) padding-box,var(--rainbow) border-box;background-size:auto,200% 100%;border:1px solid transparent;border-bottom-left-radius:4px;animation:flow 12s linear infinite;box-shadow:0 0 22px rgba(99,102,241,.09)}
+.msg.assistant .text::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--rainbow);background-size:200% 100%;animation:flow 6s linear infinite}
+.msg.error .text{background:rgba(127,29,29,.35);border-color:rgba(251,113,133,.35);color:#fecdd3}.msg.pending .text::after{content:"▋";color:var(--cyan);animation:pulse 1s infinite}
+pre{background:rgba(4,8,18,.76);border:1px solid var(--line);border-radius:12px;padding:13px;overflow:auto;max-height:580px;font:11.5px/1.65 var(--mono);white-space:pre-wrap;word-break:break-word;margin:0;color:#cbd5e1}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:11px;margin-bottom:17px}.metric{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}.metric .k{color:var(--muted);font-size:11px}.metric .v{font:600 15px var(--mono);margin-top:4px;word-break:break-all}.metric .v.small{font-size:11px;font-weight:400;color:#a5b4fc}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font:11px var(--mono);letter-spacing:.06em}td:last-child{color:#cbd5e1;word-break:break-word}.pass{color:var(--green);font-weight:700}.fail{color:var(--red);font-weight:700}.skip{color:var(--amber)}
+#selftest-summary{font:600 13px var(--mono)}.footer{margin-top:18px;color:#64748b;font-size:11px;text-align:center;letter-spacing:.03em}
+@media(max-width:640px){header{gap:9px;padding:12px 14px}.brand h1{font-size:15px}.brand .sub{display:none}#health{margin-left:0}main{padding:14px 12px 26px}.card{padding:13px;border-radius:13px}.grid{gap:13px}.msg{max-width:98%}nav{padding-left:12px;padding-right:12px}.row select{min-width:0;width:100%}.row button{flex:1}th:nth-child(3),td:nth-child(3){display:none}#messages{padding:11px;min-height:260px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="sigil" aria-hidden="true"></div><div><h1>纪元智能 <span class="sub">epoch-law / EL</span></h1><span class="sub">确定性语义内核 · 本地控制台 · 默认端口 11433</span></div></div>
+  <span class="sub" id="runtime">正在读取运行时…</span>
+  <span id="health" data-testid="health">连接中</span>
+</header>
+<div class="api-bar">
+  <span>API</span><input id="api-base" aria-label="API 地址" spellcheck="false">
+  <button class="action" id="apply-api">应用</button><span id="api-mode">相对当前访问地址</span>
+</div>
+<nav>
+  <button class="active" data-tab="chat">对话 / Chat</button>
+  <button data-tab="commands">命令台 / Dispatch</button>
+  <button data-tab="data">数据与提示词</button>
+  <button data-tab="selftest">真实链路自测</button>
+</nav>
+<main>
+  <section id="tab-chat" class="tab active">
+    <div class="grid">
+      <div class="card">
+        <h2>OpenAI / Ollama Compatible Chat</h2>
+        <div id="messages" data-testid="messages" aria-live="polite"><div class="msg assistant"><div class="who">epoch-law · system ready</div><div class="text">本地控制台已就绪。试试“查询天气。苹果”。默认使用确定性本地应答；只有在 config/model.json（发布包为 bin/config/model.json）启用并以 http 模式启动后，才经独立回复器调用 OpenAI 兼容上游。密钥只从环境变量读取，普通聊天不会自动注入 PR-01～16 提示词。</div></div></div>
+        <label for="chat-input">输入消息</label>
+        <textarea id="chat-input" rows="3" data-testid="chat-input">查询天气。苹果</textarea>
+        <div class="row" style="margin-top:10px">
+          <select id="model" data-testid="model" aria-label="模型">
+            <option value="EL">EL（默认 Python）</option>
+            <option value="epoch-law(python)">epoch-law(python)</option>
+            <option value="epoch-law(zig)">epoch-law(zig)（未运行时返回 503）</option>
+          </select>
+          <label style="margin:0"><input type="checkbox" id="stream" style="width:auto"> SSE 流式</label>
+          <button class="primary" id="send-chat" data-testid="send-chat">发送消息</button>
+        </div>
+        <div class="hint" id="chat-meta">请求通过当前 API 地址发送，不经过外部 CDN。默认监听 127.0.0.1:11433；上游 API 配置见根目录《目录说明.md》第三章，提示词见 shared/prompts/registry.json。</div>
+      </div>
+      <div class="card">
+        <h2>原始响应 / Correlation</h2>
+        <pre id="chat-raw" data-testid="chat-raw">尚未发送请求。</pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-commands" class="tab">
+    <div class="grid">
+      <div class="card">
+        <h2>命令分发器 / Handle Request</h2>
+        <div class="row">
+          <select id="command-examples" data-testid="command-examples" aria-label="命令示例">
+            <option value="">选择示例…</option>
+            <option value="segment">segment · 分词</option>
+            <option value="text.offsets">text.offsets · Unicode 偏移</option>
+            <option value="storage.query-logic">storage.query · 读取逻辑文件</option>
+            <option value="storage.query-rule">storage.query · 读取规则文件</option>
+            <option value="prompt.registry">prompt.registry · 16 份提示词</option>
+            <option value="spacetime.guard">spacetime.guard · 跨维错误</option>
+            <option value="task.view">task.view · 任务投影示例</option>
+          </select>
+          <input id="command" list="command-list" placeholder="command，例如 ping" value="ping" style="max-width:260px" data-testid="command" aria-label="命令">
+          <datalist id="command-list"></datalist>
+        </div>
+        <label for="payload">payload（JSON 对象）</label>
+        <textarea id="payload" rows="18" data-testid="payload">{}</textarea>
+        <div class="row" style="margin-top:9px"><button class="primary" id="run-command" data-testid="run-command">执行命令</button><span class="hint" id="command-meta"></span></div>
+      </div>
+      <div class="card"><h2>响应信封</h2><pre id="command-output" data-testid="command-output">尚未执行。</pre></div>
+    </div>
+  </section>
+
+  <section id="tab-data" class="tab">
+    <div class="metrics" id="metrics"></div>
+    <div class="grid">
+      <div class="card">
+        <h2>业务数据 / Read Only</h2>
+        <div class="row">
+          <button class="action" id="load-logic">读取逻辑记录</button>
+          <button class="action" id="load-rules">读取规则</button>
+          <button class="action" id="load-prompts">提示词注册表</button>
+        </div>
+        <p class="hint">业务词条默认均为 pending_validation；权威 data/ 不因网页查询、任务测试或模型回复而改写，运行状态写入 state/（可用 EL_STATE_ROOT 迁移）。数据.json 约 2.38 GB，因此这里只提供有界的规则、逻辑和提示词读取。PR 正文位于 shared/prompts/PR-01～16/1.0.0.json，修改正式版本须同步注册表与规范镜像；普通聊天请在 system 消息中设置自己的规则。</p>
+      </div>
+      <div class="card"><h2>查询结果</h2><pre id="data-output">点击上方按钮读取。</pre></div>
+    </div>
+  </section>
+
+  <section id="tab-selftest" class="tab">
+    <div class="card">
+      <h2>真实 HTTP + 浏览器 JavaScript 链路自测</h2>
+      <p class="hint">检查健康、模型列表、非流式对话、SSE、幂等冲突、命令分发、逻辑/提示词读取与稳定错误。全部请求经过真实本机服务，不使用 mock。此页面只验证上述链路，不代表公网模型质量、全部 154 个父任务或历史 implemented_unverified 项已验收。</p>
+      <div class="row"><button class="primary" id="run-selftest" data-testid="run-selftest">开始全部自测</button><span id="selftest-summary" class="hint"></span></div>
+      <table style="margin-top:14px"><thead><tr><th>检查</th><th>结果</th><th>耗时</th><th>证据</th></tr></thead><tbody id="selftest-rows"></tbody></table>
+    </div>
+  </section>
+  <div class="footer">epoch-law · 本地优先 · 默认 11433 · 可追溯状态 · 七色消息仅为界面效果，不代表模型调用 · 当前配置与目录以根目录《目录说明.md》为准</div>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let requestSeq=0;
+const FILE_FALLBACK="http://127.0.0.1:11433";
+function normalizeBase(value){
+  // HTTP(S) hosting is deliberately same-origin.  A saved/custom remote
+  // origin must never redirect browser requests or the Authorization header.
+  if(location.protocol!=="file:")return location.origin;
+  const raw=(value||"").trim().replace(/\/+$/,"");
+  if(!raw)return FILE_FALLBACK;
+  const url=new URL(raw);
+  if(!["http:","https:"].includes(url.protocol))throw new Error("仅允许 http/https API 地址");
+  if(!["127.0.0.1","localhost","[::1]"].includes(url.hostname))throw new Error("直接打开 HTML 时只允许本机 API");
+  return url.origin;
+}
+function initialBase(){
+  if(location.protocol!=="file:")return "";
+  try{const saved=localStorage.getItem("el-api-base");if(saved)return normalizeBase(saved);}catch(e){}
+  return FILE_FALLBACK;
+}
+let apiBase=initialBase();
+function refreshApiBar(){
+  $("api-base").value=apiBase||location.origin;
+  $("api-base").readOnly=location.protocol!=="file:";
+  $("apply-api").disabled=location.protocol!=="file:";
+  $("api-mode").textContent=location.protocol==="file:"?"file:// 模式 · 仅允许本机回退":"HTTP 模式 · 已锁定当前 origin";
+}
+$("apply-api").addEventListener("click",()=>{
+  try{apiBase=normalizeBase($("api-base").value);if(location.protocol==="file:"){try{localStorage.setItem("el-api-base",apiBase);}catch(e){}}refreshApiBar();checkHealth();loadCatalog();}
+  catch(e){$("api-mode").textContent=e.message;$("api-mode").className="bad-text";}
+});
+function apiUrl(path){return apiBase+path;}
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function pretty(value){try{return JSON.stringify(value,null,2);}catch(e){return String(value);}}
+function addMessage(role,text,cls){const box=$("messages"),node=document.createElement("div");node.className="msg "+(cls||role);node.innerHTML='<div class="who">'+escapeHtml(role)+'</div><div class="text"></div>';node.querySelector(".text").textContent=text;box.appendChild(node);box.scrollTop=box.scrollHeight;return node;}
+function switchTab(name){document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.id==="tab-"+name));if(name==="data")loadCatalog();}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
+async function api(path,options){const started=performance.now();const response=await fetch(apiUrl(path),options);const text=await response.text();let body;try{body=JSON.parse(text);}catch(e){body=text;}return {status:response.status,body,ms:Math.round(performance.now()-started),headers:response.headers};}
+async function checkHealth(){try{const r=await api("/health");if(r.status===200&&r.body.service==="epoch-law"){$("health").textContent="服务正常";$("health").className="ok";return true;}throw new Error("bad health");}catch(e){$("health").textContent="服务不可用";$("health").className="bad";return false;}}
+
+$("send-chat").addEventListener("click",async()=>{
+  const text=$("chat-input").value.trim();if(!text)return;
+  const button=$("send-chat");button.disabled=true;addMessage("user",text);$("chat-meta").textContent="请求中…";
+  const requestId="client-"+Date.now()+"-"+(++requestSeq);
+  const payload={model:$("model").value,messages:[{role:"user",content:text}],request_id:requestId,stream:$("stream").checked};
+  try{
+    if(payload.stream){
+      const started=performance.now(),response=await fetch(apiUrl("/v1/chat/completions"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+      if(!response.ok){const err=await response.json();throw new Error(err.error?.code||response.status);}
+      const reader=response.body.getReader(),decoder=new TextDecoder();let buffer="",content="",frames=0,last=null;
+      const pending=addMessage("assistant","", "pending");
+      while(true){const {done,value}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});
+        let index;while((index=buffer.indexOf("\n\n"))>=0){const block=buffer.slice(0,index);buffer=buffer.slice(index+2);
+          for(const line of block.split("\n")){if(!line.startsWith("data: "))continue;const data=line.slice(6).trim();if(data==="[DONE]")continue;
+            try{const frame=JSON.parse(data);frames++;last=frame;const delta=frame.choices?.[0]?.delta?.content||"";if(delta){content+=delta;pending.querySelector(".text").textContent=content;$("messages").scrollTop=$("messages").scrollHeight;}}catch(e){}}
+        }
+      }
+      pending.classList.remove("pending");pending.querySelector(".text").textContent=content||"（空流）";
+      addMessage("assistant",content||"（空流）");pending.remove();
+      $("chat-raw").textContent=pretty({stream:true,frames,last});$("chat-meta").textContent=`SSE · ${frames} 帧 · ${Math.round(performance.now()-started)} ms · ${requestId}`;
+    }else{
+      const r=await api("/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});$("chat-raw").textContent=pretty(r.body);
+      if(r.status!==200){addMessage("error",r.body.error?.code+"："+(r.body.error?.message||""),"error");}
+      else{const content=r.body.choices?.[0]?.message?.content||"";addMessage("assistant",content);$("chat-meta").textContent=`${r.ms} ms · task=${r.body.epoch?.task_id||"-"} · model_called=${r.body.epoch?.model_called}`;}
+    }
+  }catch(e){addMessage("error",String(e.message||e),"error");$("chat-meta").textContent="请求失败；请确认 API 地址与本机服务。";}
+  finally{button.disabled=false;checkHealth();}
+});
+
+const examples={
+  "segment":{command:"segment",payload:{text:"查询天气。苹果"}},
+  "text.offsets":{command:"text.offsets",payload:{text:"A汉😀",start:1,end:3}},
+  "storage.query-logic":{command:"storage.query",payload:{category:"logic",view:"all",limit:20}},
+  "storage.query-rule":{command:"storage.query",payload:{category:"rule",view:"all",limit:5}},
+  "prompt.registry":{command:"prompt.registry",payload:{}},
+  "spacetime.guard":{command:"spacetime.guard",payload:{a:{time:{dimension:1},space:{dimension:1}},b:{time:{dimension:2},space:{dimension:1}}}},
+  "task.view":{command:"task.view",payload:{task:{"task_id":"demo-task","status":"succeeded","steps":[]}}}
+};
+$("command-examples").addEventListener("change",()=>{const ex=examples[$("command-examples").value];if(!ex)return;$("command").value=ex.command;$("payload").value=pretty(ex.payload);});
+$("run-command").addEventListener("click",async()=>{
+  let payload;try{payload=JSON.parse($("payload").value||"{}");}catch(e){$("command-output").textContent="payload JSON 无效："+e.message;return;}
+  const request={schema_version:"1.0.0",id:"client-cmd-"+Date.now(),command:$("command").value.trim(),payload};$("command-meta").textContent="执行中…";
+  try{const r=await api("/api/dispatch",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({request})});$("command-output").textContent=pretty(r.body);$("command-meta").textContent=`HTTP ${r.status} · ${r.ms} ms · kind=${r.body.kind||"-"}`;}
+  catch(e){$("command-output").textContent=String(e);$("command-meta").textContent="请求失败";}
+});
+
+let catalog=null;
+async function loadCatalog(){try{const r=await api("/api/catalog");if(r.status!==200)return;catalog=r.body;$("runtime").textContent=`Python ${catalog.python_version} · 提示词 ${catalog.prompt_count} · ${catalog.backend||"http"}`;
+  $("command-list").innerHTML=catalog.commands.map(c=>`<option value="${escapeHtml(c)}">`).join("");
+  $("metrics").innerHTML=Object.entries(catalog.data_files).map(([name,info])=>`<div class="metric"><div class="k">${escapeHtml(name)}</div><div class="v">${info.exists?(info.bytes/1024/1024).toFixed(name==="数据.json"?0:1)+" MB":"缺失"}</div></div>`).join("")+`<div class="metric"><div class="k">运行时状态</div><div class="v small">${escapeHtml(catalog.state_root)}</div></div>`;
+}catch(e){$("runtime").textContent="目录读取失败";}}
+async function dataCommand(command,payload,target){try{const r=await api("/api/dispatch",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({request:{schema_version:"1.0.0",id:"client-data-"+Date.now(),command,payload}})});$(target).textContent=pretty(r.body);}catch(e){$(target).textContent=String(e);}}
+$("load-logic").addEventListener("click",()=>dataCommand("storage.query",{category:"logic",view:"all",limit:20},"data-output"));
+$("load-rules").addEventListener("click",()=>dataCommand("storage.query",{category:"rule",view:"all",limit:5},"data-output"));
+$("load-prompts").addEventListener("click",()=>dataCommand("prompt.registry",{},"data-output"));
+
+async function runSelftest(){
+  const body=$("selftest-rows");body.innerHTML="";$("run-selftest").disabled=true;const results=[];
+  async function record(name,fn){const started=performance.now();let ok=false,evidence="";try{evidence=await fn();ok=true;}catch(e){evidence=String(e.message||e);}const ms=Math.round(performance.now()-started);results.push({name,ok,ms,evidence});
+    const tr=document.createElement("tr");tr.innerHTML=`<td>${escapeHtml(name)}</td><td class="${ok?"pass":"fail"}">${ok?"PASS":"FAIL"}</td><td>${ms} ms</td><td></td>`;tr.lastChild.textContent=evidence;body.appendChild(tr);}
+  await record("GET /health",async()=>{const r=await api("/health");if(r.status!==200||r.body.service!=="epoch-law")throw new Error(pretty(r.body));return "service=epoch-law";});
+  await record("GET /v1/models",async()=>{const r=await api("/v1/models");if(r.status!==200||r.body.data.length!==2)throw new Error(pretty(r.body));return r.body.data.map(m=>m.id).join(", ");});
+  const rid="selftest-"+Date.now();const chatBody={model:"EL",messages:[{role:"user",content:"查询天气。苹果"}],request_id:rid};
+  await record("POST /v1/chat/completions",async()=>{const r=await api("/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(chatBody)});if(r.status!==200||!r.body.epoch?.task_id)throw new Error(pretty(r.body));return `task=${r.body.epoch.task_id}, model_called=${r.body.epoch.model_called}`;});
+  await record("幂等重放 + 冲突 409",async()=>{const again=await api("/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(chatBody)});if(again.status!==200)throw new Error("replay "+again.status);const conflictBody={...chatBody,messages:[{role:"user",content:"不同内容"}]};const conflict=await api("/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(conflictBody)});if(conflict.status!==409||conflict.body.error?.code!=="IDEMPOTENCY_CONFLICT")throw new Error("conflict "+conflict.status);return "same task; conflict=IDEMPOTENCY_CONFLICT";});
+  await record("SSE 流式 [DONE]",async()=>{const response=await fetch(apiUrl("/v1/chat/completions"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"EL",stream:true,messages:[{role:"user",content:"苹果"}],request_id:rid+"-stream"})});if(!response.ok||!response.headers.get("Content-Type").startsWith("text/event-stream"))throw new Error("status "+response.status);const text=await response.text();if(!text.includes("data: [DONE]")||!text.includes("chat.completion.chunk"))throw new Error("missing SSE frames");return `${text.length} chars, terminal DONE`;});
+  await record("segment 真实分词",async()=>{const r=await api("/api/dispatch",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({request:{schema_version:"1.0.0",id:rid+"-seg",command:"segment",payload:{text:"查询天气。苹果"}}})});if(r.body.kind==="error")throw new Error(pretty(r.body.error));return `kind=${r.body.kind}`;});
+  await record("storage.query logic（data/）",async()=>{const r=await api("/api/dispatch",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({request:{schema_version:"1.0.0",id:rid+"-logic",command:"storage.query",payload:{category:"logic",view:"all",limit:20}}})});if(r.body.kind==="error")throw new Error(pretty(r.body.error));const result=r.body.result||r.body.payload||{};return `records=${result.records?.length??result.items?.length??"ok"}`;});
+  await record("prompt.registry 16 份",async()=>{const r=await api("/api/dispatch",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({request:{schema_version:"1.0.0",id:rid+"-pr",command:"prompt.registry",payload:{}}})});const result=r.body.result||r.body.payload||{};const count=result.count??result.prompts?.length;if(count!==16)throw new Error("count="+count);return "count=16";});
+  await record("稳定错误 MODEL_NOT_SUPPORTED",async()=>{const r=await api("/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"gpt-4o",messages:[{role:"user",content:"hi"}]})});if(r.status!==404||r.body.error?.code!=="MODEL_NOT_SUPPORTED")throw new Error(pretty(r.body));return "404 MODEL_NOT_SUPPORTED";});
+  const passed=results.filter(r=>r.ok).length;$("selftest-summary").textContent=`${passed}/${results.length} PASS`;$("selftest-summary").className=passed===results.length?"ok-text":"bad-text";$("run-selftest").disabled=false;
+}
+$("run-selftest").addEventListener("click",runSelftest);
+refreshApiBar();checkHealth();loadCatalog();setInterval(checkHealth,15000);
+</script>
+</body>
+</html>

@@ -1,0 +1,2243 @@
+{
+  "schema_version": "1.0.0",
+  "format": "10-10-language-neutral-core-vectors-v1",
+  "id": "core-v1",
+  "description": "Inline deterministic core vectors. compare_paths are pointers into the normalized observation; ignored_fields explicitly list non-core/runtime differences.",
+  "normalization": {
+    "success_kind": "all successful command envelopes normalize kind to success",
+    "text_offsets_v1": "compare text_length, utf8_length, span and canonical offsets (Python offsets / Zig utf8_offsets)",
+    "frequency_add_v1": "compare updated_frequency and sorted unique warning codes; decimal strings remain exact",
+    "segment_tokens_v1": "columnar token arrays selected by token_fields; spans are half-open code-point [start,end], utf8_spans are byte intervals; warning codes sorted unique; new-word identities and implementation metadata excluded",
+    "six_validate_v1": "compare valid, fixed six English names, unit presence/missing/order and formula status; localized Chinese names are extra and excluded",
+    "spacetime_guard_v1": "compare allowed/same/result dimensions/mismatch sides and per-side dimensions/compatibility/result dimension; decimal dimension strings canonicalized to integers",
+    "errors": "compare kind=error and payload.error.code only; diagnostic message/path/details are explicitly ignored",
+    "guard_formula_status": "guard_only and not_applied_00_06_required both normalize to not_applied; no formula result is asserted"
+  },
+  "vectors": [
+    {
+      "id": "text-empty",
+      "category": "core",
+      "input": {
+        "command": "text.offsets",
+        "payload": {
+          "text": ""
+        }
+      },
+      "context": {
+        "request_id": "text-empty",
+        "state": "inline",
+        "effects": [],
+        "pre_state": {}
+      },
+      "normalize": "text_offsets_v1",
+      "expect": {
+        "kind": "success",
+        "result": {
+          "text_length": 0,
+          "utf8_length": 0,
+          "offsets": [
+            0
+          ],
+          "span": {
+            "text": "",
+            "start": 0,
+            "end": 0,
+            "length": 0,
+            "utf8_start": 0,
+            "utf8_end": 0
+          }
+        }
+      },
+      "compare_paths": [
+        "/kind",
+        "/result/text_length",
+        "/result/utf8_length",
+        "/result/offsets",
+        "/result/span"
+      ],
+      "ignored_fields": [
+        "envelope.schema_version/id/extensions: transport metadata, not command result",
+        "error.message/path/retryable/missing/details: diagnostic prose and implementation-specific prefixes; /error/code is compared",
+        "text start/end/length/text/codepoints and other alias fields: span and offset table are authoritative"
+      ],
+      "tolerance": "exact"
+    },
+    {
+      "id": "text-unicode-combining",
+      "category": "core",
+      "input": {
+        "command": "text.offsets",
+        "payload": {
+          "text": "A汉😀é",
+          "start": 1,
+          "end": 5
+        }
+      },
+      "context": {
+        "request_id": "text-unicode-combining",
+        "state": "inline",
+        "effects": [],
+        "pre_state": {}
+      },
+      "normalize": "text_offsets_v1",
+      "expect": {
+        "kind": "success",
+        "result": {
+          "text_length": 5,
+          "utf8_length": 11,
+          "offsets": [
+            0,
+            1,
+            4,
+            8,
+            9,
+            11
+          ],
+          "span": {
+            "text": "汉😀é",
+            "start": 1,
+            "end": 5,
+            "length": 4,
+            "utf8_start": 1,
+            "utf8_end": 11
+          }
+        }
+      },
+      "compare_paths": [
+        "/kind",
+        "/result/text_length",
+        "/result/utf8_length",
+        "/result/offsets",
+        "/result/span"
+      ],
+      "ignored_fields": [
+        "envelope.schema_version/id/extensions: transport metadata, not command result",
+        "error.message/path/retryable/missing/details: diagnostic prose and implementation-specific prefixes; /error/code is compared",
+        "text start/end/length/text/codepoints and other alias fields: span and offset table are authoritative"
+      ],
+      "tolerance": "exact"
+    },
+    {
+      "id": "text-emoji-span",
+      "category": "core",
+      "input": {
+        "command": "text.offsets",
+        "payload": {
+          "text": "A汉😀",
+          "start": 2,
+          "end": 3
+        }
+      },
+      "context": {
+        "request_id": "text-emoji-span",
+        "state": "inline",
+        "effects": [],
+        "pre_state": {}
+      },
+      "normalize": "text_offsets_v1",
+      "expect": {
+        "kind": "success",
+        "result": {
+          "text_length": 3,
+          "utf8_length": 8,
+          "offsets": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "span": {
+            "text": "😀",
+            "start": 2,
+            "end": 3,
+            "length": 1,
+            "utf8_start": 4,
+            "utf8_end": 8
+          }
+        }
+      },
+      "compare_paths": [
+        "/kind",
+        "/result/text_length",
+        "/result/utf8_length",
+        "/result/offsets",
+        "/result/span"
+      ],
+      "ignored_fields": [
+        "envelope.schema_version/id/extensions: transport metadata, not command result",
+        "error.message/path/retryable/missing/details: diagnostic prose and implementation-specific prefixes; /error/code is compared",
+        "text start/end/length/text/codepoints and other alias fields: span and offset table are authoritative"
+      ],
+      "tolerance": "exact"
+    },
+    {
+      "id": "text-reversed-span-error",
+      "category": "error",
+      "input": {
+        "command": "text.offsets",
+        "payload": {
+          "text": "苹果",
+          "start": 2,
+          "end": 1
+        }
+      },
+      "context": {
+        "request_id": "text-reversed-span-error",
+        "state": "inline",
+        "effects": [],
+        "pre_state": {}
+      },
+      "normalize": {
+        "name": "identity"
+      },
+      "expect": {
+        "kind": "error",
+        "error": {
+          "code": "SPAN_INVALID"
+        }
+      },
+      "compare_paths": [
+        "/kind",
+        "/error/code"
+      ],
+      "ignored_fields": [
+        "envelope.schema_version/id/extensions: transport metadata, not command result",
+        "error.message/path/retryable/missing/details: diagnostic prose and implementation-specific prefixes; /error/code is compared"
+      ],
+      "tolerance": "exact"
+    },
+    {
+      "id": "text-negative-start-error",
+      "category": "error",
+      "input": {
+        "command": "text.offsets",
+        "payload": {
+          "text": "苹果",
+          "start": -1
+        }
+      },
+      "context": {
+        "request_id": "text-negative-start-error",
+        "state": "inline",
+        "effects": [],
+        "pre_state": {}
+      },
+      "normalize": {
+        "name": "identity"
+      },
+      "expect": {
+        "kind": "error",
+        "error": {
+          "code": "NUMBER_OUT_OF_RANGE"
+        }
+      },
+      "compare_paths": [
+        "/kind",
+        "/error/code"
+      ],
+      "ignored_fields": [
+        "envelope.schema_version/id/extensions: transport metadata, not command result",
+        "error.message/path/retryable/missing/details: diagnostic prose and implementation-specific prefixes; /error/code is compared"
+      ],
+      "tolerance": "exact"
+    },
+    {
+      "id": "frequency-basic-add",
+      "category": "core",
+      "input": {
+        "command": "frequency.add",
+        "payload": {
+          "current": 10,
+          "increment": 5
+        }
+      },
+      "context": {
+        "request_id": "frequency-basic-add",
+        "state": "inline",
+        "effects": [],
+        "pre_state": {}
+      },
+      "normalize": "frequency_add_v1",
+      "expect": {
+        "kind": "success",
+        "result": {
+          "updated_frequency": 15,
+          "warning_codes": []
+        }
+      },
+      "compare_paths": [
+        "/kind",
+        "/result/updated_frequency",
+        "/result/warning_codes"
+      ],
+      "ignored_fields": [
+        "envelope.schema_version/id/extensions: transport metadata, not command result",
+        "error.message/path/retryable/missing/details: diagnostic prose and implementation-specific prefixes; /error/code is compared",
+        "current/increment/frequency/status/policy/exact echo fields: updated_frequency and warnings are authoritative"
+      ],
+      "tolerance": "exact"
+    },
+    {
+      "id": "frequency-large-decimal-string",
+      "category": "core",
+      "input": {
+        "command": "frequency.add",
+        "payload": {
+          "current": "9007199254740993",
+          "increment": 2
+        }
+      },
+      "context": {
+        "request_id": "frequency-large-decimal-string",
+        "state": "inline",
+        "effects": [],
+        "pre_state": {}
+      },
+      "normalize": "frequency_add_v1",
+      "expect": {
+        "kind": "success",
+        "result": {
+          "updated_frequency": "9007199254740995",
+          "warning_codes": []
+        }
+      },
+      "compare_paths": [
+        "/kind",
+        "/result/updated_frequency",
+        "/result/warning_codes"
+      ],
+      "ignored_fields": [
+        "envelope.schema_version/id/extensions: transport metadata, not command result",
+        "error.message/path/retryable/missing/details: diagnostic prose and implementation-specific prefixes; /error/code is compared",
+        "current/increment/frequency/status/policy/exact echo fields: updated_frequency and warnings are authoritative"
+      ],
+      "tolerance": "exact"
+    },
+    {
+      "id": "frequency-inclusive-maximum",
+      "category": "core",
+      "input": {
+        "command": "frequency.add",
+        "payload": {
+          "current": 8,
+          "increment": 2,
+          "maximum": 10
+        }
+      },
+      "context": {
+        "request_id": "frequency-inclusive-maximum",
+        "state": "inline",
+        "effects": [],
+        "pre_state": {}
+      },
+      "normalize": "frequency_add_v1",
+      "expect": {
+        "kind": "success",
+        "result": {
+          "updated_frequency": 10,
+          "warning_codes": []
+        }
+      },
+      "compare_paths": [
+        "/kind",
+        "/result/updated_frequency",
+        "/result/warning_codes"
+      ],
+      "ignored_fields": [
+        "envelope.schema_version/id/extensions: transport metadata, not command result",
+        "error.message/path/retryable/missing/details: diagnostic prose and implementation-specific prefixes; /error/code is compared",
+        "current/increment/frequency/status/policy/exact echo fields: updated_frequency and warnings are authoritative"
+      ],
+      "tolerance": "exact"
+    },
+    {
+      "id": "frequency-overflow-error",
+      "category": "error",
+      "input": {
+        "command": "frequency.add",
+        "payload": {
+          "current": 18446744073709551615,
+          "increment": 1
+        }
+      },
+      "context": {
+        "request_id": "frequency-overflow-error",
+        "state": "inline",
+        "effects": [],
+        "pre_state": {}
+      },
+      "normalize": {
+        "name": "identity"
+      },
+      "expect": {
+        "kind": "error",
+        "error": {
+          "code": "FREQUENCY_ADD_OVERFLOW"
+        }
+      },
+      "compare_paths": [
+        "/kind",
+        "/error/code"
+      ],
+      "ignored_fields": [
+        "envelope.schema_version/id/extensions: transport metadata, not command result",
+        "error.message/path/retryable/missing/details: diagnostic prose and implementation-specific prefixes; /error/code is compared"
+      ],
+      "tolerance": "exact"
+    },
+    {
+      "id": "frequency-negative-error",
+      "category": "error",
+      "input": {
+        "command": "frequency.add",
+        "payload": {
+          "current": -1,
+          "increment": 1
+        }
+      },
+      "context": {
+        "request_id": "frequency-negative-error",
+        "state": "inline",
+        "effects": [],
+        "pre_state": {}
+      },
+      "normalize": {
+        "name": "identity"
+      },
+      "expect": {
+        "kind": "error",
+        "error": {
+          "code": "NUMBER_OUT_OF_RANGE"
+        }
+      },
+      "compare_paths": [
+        "/kind",
+        "/error/code"
+      ],
+      "ignored_fields": [
+        "envelope.schema_version/id/extensions: transport metadata, not command result",
+        "error.message/path/retryable/missing/details: diagnostic prose and implementation-specific prefixes; /error/code is compared"
+      ],
+      "tolerance": "exact"
+    },
+    {
+      "id": "frequency-on-overflow-saturate",
+      "category": "frequency-policy",
+      "input": {
+        "command": "frequency.add",
+        "payload": {
+          "current": 18446744073709551615,
+          "increment": 1,
+          "maximum": 18446744073709551615,
+          "on_overflow": "saturate"
+        }
+      },
+      "context": {
+        "request_id": "frequency-on-overflow-saturate",
+        "state": "inline",
+        "effects": [],
+        "notes": "Uses the documented on_overflow key; Python currently reads policy instead. Failure is retained as implementation divergence.",
+        "pre_state": {},
+        "observed_divergence": "Zig reads on_overflow=saturate and succeeds; Python reads policy only, leaves error and raises FREQUENCY_ADD_OVERFLOW."
+      },
+      "normalize": "frequency_add_v1",
+      "expect": {
+        "kind": "success",
+        "result": {
+          "updated_frequency": "18446744073709551615",
+          "warning_codes": [
+            "FREQUENCY_SATURATED"
+          ]
+        }
+      },
+      "compare_paths": [
+        "/kind",
+        "/result/updated_frequency",
+        "/result/warning_codes"
+      ],
+      "ignored_fields": [
+        "envelope.schema_version/id/extensions: transport metadata, not command result",
+        "error.message/path/retryable/missing/details: diagnostic prose and implementation-specific prefixes; /error/code is compared",
+        "current/increment/frequency/status/policy/exact echo fields: updated_frequency and warnings are authoritative"
+      ],
+      "tolerance": "exact"
+    },
+    {
+      "id": "segment-empty",
+      "category": "core",
+      "input": {
+        "command": "segment",
+        "payload": {
+          "text": ""
+        }
+      },
+      "context": {
+        "request_id": "segment-empty",
+        "state": "inline",
+        "effects": [],
+        "pre_state": {}
+      },
+      "normalize": {
+        "name": "segment_tokens_v1",
+        "token_fields": [
+          "texts",
+          "spans",
+          "utf8_spans",
+          "origins",
+          "unknown",
+          "symbols",
+          "cuts"
+        ]
+      },
+      "expect": {
+        "kind": "success",
+        "result": {
+          "text_length": 0,
+          "tokens": {
+            "texts": [],
+            "spans": [],
+            "utf8_spans": [],
+            "origins": [],
+            "unknown": [],
+            "symbols": [],
+            "cuts": []
+          },
+          "new_words": [],
+          "warning_codes": [],
+          "statistics": {
+            "token_count": 0,
+            "known_count": 0,
+            "unknown_count": 0,
+            "backtrack_count": 0
+          }
+        }
+      },
+      "compare_paths": [
+        "/kind",
+        "/result/text_length",
+        "/result/tokens",
+        "/result/new_words",
+        "/result/warning_codes",
+        "/result/statistics"
+      ],
+      "ignored_fields": [
+        "envelope.schema_version/id/extensions: transport metadata, not command result",
+        "error.message/path/retryable/missing/details: diagnostic prose and implementation-specific prefixes; /error/code is compared",
+        "segment token pos/language/word_type/corpus/record metadata and unselected frequency fields: not asserted by this vector",
+        "segment profile/data_versions/trace/rule_hits/sentences/links and new-word IDs/offsets: ancillary or implementation-specific",
+        "statistics candidate/query/step/rule/document-frequency fields: not deterministic across search implementations"
+      ],
+      "tolerance": "exact"
+    },
+    {
+      "id": "segment-punctuation-each-char",
+      "category": "core",
+      "input": {
+        "command": "segment",
+        "payload": {
+          "text": "？？！"
+        }
+      },
+      "context": {
+        "request_id": "segment-punctuation-each-char",
+        "state": "inline",
+        "effects": [],
+        "pre_state": {}
+      },
+      "normalize": {
+        "name": "segment_tokens_v1",
+        "token_fields": [
+          "texts",
+          "spans",
+          "utf8_spans",
+          "origins",
+          "unknown",
+          "symbols",
+          "cuts"
+        ]
+      },
+      "expect": {
+        "kind": "success",
+        "result": {
+          "text_length": 3,
+          "tokens": {
+            "texts": [
+              "？",
+              "？",
+              "！"
+            ],
+            "spans": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ],
+            "utf8_spans": [
+              [
+                0,
+                3
+              ],
+              [
+                3,
+                6
+              ],
+              [
+                6,
+                9
+              ]
+            ],
+            "origins": [
+              "symbol",
+              "symbol",
+              "symbol"
+            ],
+            "unknown": [
+              false,
+              false,
+              false
+            ],
+            "symbols": [
+              true,
+              true,
+              true
+            ],
+            "cuts": [
+              true,
+              true,
+              true
+            ]
+          },
+          "new_words": [],
+          "warning_codes": [],
+          "statistics": {
+            "token_count": 3,
+            "known_count": 3,
+            "unknown_count": 0,
+            "backtrack_count": 0
+          }
+        }
+      },
+      "compare_paths": [
+        "/kind",
+        "/result/text_length",
+        "/result/tokens",
+        "/result/new_words",
+        "/result/warning_codes",
+        "/result/statistics"
+      ],
+      "ignored_fields": [
+        "envelope.schema_version/id/extensions: transport metadata, not command result",
+        "error.message/path/retryable/missing/details: diagnostic prose and implementation-specific prefixes; /error/code is compared",
+        "segment token pos/language/word_type/corpus/record metadata and unselected frequency fields: not asserted by this vector",
+        "segment profile/data_versions/trace/rule_hits/sentences/links and new-word IDs/offsets: ancillary or implementation-specific",
+        "statistics candidate/query/step/rule/document-frequency fields: not deterministic across search implementations"
+      ],
+      "tolerance": "exact"
+    },
+    {
+      "id": "segment-basic-chinese",
+      "category": "core",
+      "input": {
+        "command": "segment",
+        "payload": {
+          "text": "小明吃苹果。",
+          "dictionary": [
+            {
+              "key": "苹果",
+              "frequency": 120,
+              "language": "zh",
+              "word_type": "word",
+              "corpus_id": "core",
+              "pos": "名词"
+            }
+          ]
+        }
+      },
+      "context": {
+        "request_id": "segment-basic-chinese",
+        "state": "inline",
+        "effects": [],
+        "pre_state": {},
+        "optional_ignored": "new-word aggregation across char-mode single_char tokens is a P1 discovery enhancement; compared in unknown-run/repeat vectors",
+        "observed_divergence": "Python aggregates three adjacent unknown single_char tokens into one pending new-word candidate; Zig returns no candidate for the same request."
+      },
+      "normalize": {
+        "name": "segment_tokens_v1",
+        "token_fields": [
+          "texts",
+          "spans",
+          "utf8_spans",
+          "origins",
+          "unknown",
+          "symbols",
+          "cuts"
+        ]
+      },
+      "expect": {
+        "kind": "success",
+        "result": {
+          "text_length": 6,
+          "tokens": {
+            "texts": [
+              "小",
+              "明",
+              "吃",
+              "苹果",
+              "。"
+            ],
+            "spans": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                5,
+                6
+              ]
+            ],
+            "utf8_spans": [
+              [
+                0,
+                3
+              ],
+              [
+                3,
+                6
+              ],
+              [
+                6,
+                9
+              ],
+              [
+                9,
+                15
+              ],
+              [
+                15,
+                18
+              ]
+            ],
+            "origins": [
+              "single_char",
+              "single_char",
+              "single_char",
+              "dictionary",
+              "symbol"
+            ],
+            "unknown": [
+              true,
+              true,
+              true,
+              false,
+              false
+            ],
+            "symbols": [
+              false,
+              false,
+              false,
+              false,
+              true
+            ],
+            "cuts": [
+              false,
+              false,
+              false,
+              false,
+              true
+            ]
+          },
+          "warning_codes": [
+            "UNKNOWN_CHARACTER"
+          ],
+          "statistics": {
+            "token_count": 5,
+            "known_count": 2,
+            "unknown_count": 3,
+            "backtrack_count": 0
+          },
+          "new_words": [
+            {
+              "text": "小明吃",
+              "count": 1,
+              "status": "pending_review",
+              "automatically_activated": false
+            }
+          ]
+        }
+      },
+      "compare_paths": [
+        "/kind",
+        "/result/text_length",
+        "/result/tokens",
+        "/result/new_words",
+        "/result/warning_codes",
+        "/result/statistics"
+      ],
+      "ignored_fields": [
+        "envelope.schema_version/id/extensions: transport metadata, not command result",
+        "error.message/path/retryable/missing/details: diagnostic prose and implementation-specific prefixes; /error/code is compared",
+        "segment token pos/language/word_type/corpus/record metadata and unselected frequency fields: not asserted by this vector",
+        "segment profile/data_versions/trace/rule_hits/sentences/links and new-word IDs/offsets: ancillary or implementation-specific",
+        "statistics candidate/query/step/rule/document-frequency fields: not deterministic across search implementations"
+      ],
+      "tolerance": "exact"
+    },
+    {
+      "id": "segment-frequency-beats-longer-key",
+      "category": "core",
+      "input": {
+        "command": "segment",
+        "payload": {
+          "text": "苹果园",
+          "dictionary": [
+            {
+              "key": "苹果",
+              "frequency": 120,
+              "language": "zh",
+              "word_type": "word",
+              "corpus_id": "core",
+              "pos": "名词"
+            },
+            {
+              "key": "苹果园",
+              "frequency": 1,
+              "language": "zh",
+              "word_type": "word",
+              "corpus_id": "core",
+              "pos": "名词"
+            }
+          ]
+        }
+      },
+      "context": {
+        "request_id": "segment-frequency-beats-longer-key",
+        "state": "inline",
+        "effects": [],
+        "pre_state": {}
+      },
+      "normalize": {
+        "name": "segment_tokens_v1",
+        "token_fields": [
+          "texts",
+          "spans",
+          "utf8_spans",
+          "origins",
+          "unknown",
+          "symbols",
+          "cuts",
+          "frequencies",
+          "rank_frequencies",
+          "frequency_sources",
+          "frequency_statuses"
+        ]
+      },
+      "expect": {
+        "kind": "success",
+        "result": {
+          "text_length": 3,
+          "tokens": {
+            "texts": [
+              "苹果",
+              "园"
+            ],
+            "spans": [
+              [
+                0,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ],
+            "utf8_spans": [
+              [
+                0,
+                6
+              ],
+              [
+                6,
+                9
+              ]
+            ],
+            "origins": [
+              "dictionary",
+              "single_char"
+            ],
+            "unknown": [
+              false,
+              true
+            ],
+            "symbols": [
+              false,
+              false
+            ],
+            "cuts": [
+              false,
+              false
+            ],
+            "frequencies": [
+              120,
+              null
+            ],
+            "rank_frequencies": [
+              120,
+              null
+            ],
+            "frequency_sources": [
+              "dictionary",
+              "not_available"
+            ],
+            "frequency_statuses": [
+              "ok",
+              "missing"
+            ]
+          },
+          "new_words": [],
+          "warning_codes": [
+            "UNKNOWN_CHARACTER"
+          ],
+          "statistics": {
+            "token_count": 2,
+            "known_count": 1,
+            "unknown_count": 1,
+            "backtrack_count": 0
+          }
+        }
+      },
+      "compare_paths": [
+        "/kind",
+        "/result/text_length",
+        "/result/tokens",
+        "/result/new_words",
+        "/result/warning_codes",
+        "/result/statistics"
+      ],
+      "ignored_fields": [
+        "envelope.schema_version/id/extensions: transport metadata, not command result",
+        "error.message/path/retryable/missing/details: diagnostic prose and implementation-specific prefixes; /error/code is compared",
+        "segment token pos/language/word_type/corpus/record metadata and unselected frequency fields: not asserted by this vector",
+        "segment profile/data_versions/trace/rule_hits/sentences/links and new-word IDs/offsets: ancillary or implementation-specific",
+        "statistics candidate/query/step/rule/document-frequency fields: not deterministic across search implementations"
+      ],
+      "tolerance": "exact"
+    },
+    {
+      "id": "segment-unknown-character",
+      "category": "core",
+      "input": {
+        "command": "segment",
+        "payload": {
+          "text": "甲"
+        }
+      },
+      "context": {
+        "request_id": "segment-unknown-character",
+        "state": "inline",
+        "effects": [],
+        "pre_state": {}
+      },
+      "normalize": {
+        "name": "segment_tokens_v1",
+        "token_fields": [
+          "texts",
+          "spans",
+          "utf8_spans",
+          "origins",
+          "unknown",
+          "symbols",
+          "cuts"
+        ]
+      },
+      "expect": {
+        "kind": "success",
+        "result": {
+          "text_length": 1,
+          "tokens": {
+            "texts": [
+              "甲"
+            ],
+            "spans": [
+              [
+                0,
+                1
+              ]
+            ],
+            "utf8_spans": [
+              [
+                0,
+                3
+              ]
+            ],
+            "origins": [
+              "single_char"
+            ],
+            "unknown": [
+              true
+            ],
+            "symbols": [
+              false
+            ],
+            "cuts": [
+              false
+            ]
+          },
+          "new_words": [],
+          "warning_codes": [
+            "UNKNOWN_CHARACTER"
+          ],
+          "statistics": {
+            "token_count": 1,
+            "known_count": 0,
+            "unknown_count": 1,
+            "backtrack_count": 0
+          }
+        }
+      },
+      "compare_paths": [
+        "/kind",
+        "/result/text_length",
+        "/result/tokens",
+        "/result/new_words",
+        "/result/warning_codes",
+        "/result/statistics"
+      ],
+      "ignored_fields": [
+        "envelope.schema_version/id/extensions: transport metadata, not command result",
+        "error.message/path/retryable/missing/details: diagnostic prose and implementation-specific prefixes; /error/code is compared",
+        "segment token pos/language/word_type/corpus/record metadata and unselected frequency fields: not asserted by this vector",
+        "segment profile/data_versions/trace/rule_hits/sentences/links and new-word IDs/offsets: ancillary or implementation-specific",
+        "statistics candidate/query/step/rule/document-frequency fields: not deterministic across search implementations"
+      ],
+      "tolerance": "exact"
+    },
+    {
+      "id": "segment-unknown-run-and-new-word",
+      "category": "core",
+      "input": {
+        "command": "segment",
+        "payload": {
+          "text": "甲乙、丙丁",
+          "profile": {
+            "unknown_mode": "run"
+          }
+        }
+      },
+      "context": {
+        "request_id": "segment-unknown-run-and-new-word",
+        "state": "inline",
+        "effects": [],
+        "pre_state": {}
+      },
+      "normalize": {
+        "name": "segment_tokens_v1",
+        "token_fields": [
+          "texts",
+          "spans",
+          "utf8_spans",
+          "origins",
+          "unknown",
+          "symbols",
+          "cuts"
+        ]
+      },
+      "expect": {
+        "kind": "success",
+        "result": {
+          "text_length": 5,
+          "tokens": {
+            "texts": [
+              "甲乙",
+              "、",
+              "丙丁"
+            ],
+            "spans": [
+              [
+                0,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                5
+              ]
+            ],
+            "utf8_spans": [
+              [
+                0,
+                6
+              ],
+              [
+                6,
+                9
+              ],
+              [
+                9,
+                15
+              ]
+            ],
+            "origins": [
+              "unknown_run",
+              "symbol",
+              "unknown_run"
+            ],
+            "unknown": [
+              true,
+              false,
+              true
+            ],
+            "symbols": [
+              false,
+              true,
+              false
+            ],
+            "cuts": [
+              false,
+              true,
+              false
+            ]
+          },
+          "new_words": [
+            {
+              "text": "丙丁",
+              "count": 1,
+              "status": "pending_review",
+              "automatically_activated": false
+            },
+            {
+              "text": "甲乙",
+              "count": 1,
+              "status": "pending_review",
+              "automatically_activated": false
+            }
+          ],
+          "warning_codes": [
+            "UNKNOWN_RUN"
+          ],
+          "statistics": {
+            "token_count": 3,
+            "known_count": 1,
+            "unknown_count": 2,
+            "backtrack_count": 0
+          }
+        }
+      },
+      "compare_paths": [
+        "/kind",
+        "/result/text_length",
+        "/result/tokens",
+        "/result/new_words",
+        "/result/warning_codes",
+        "/result/statistics"
+      ],
+      "ignored_fields": [
+        "envelope.schema_version/id/extensions: transport metadata, not command result",
+        "error.message/path/retryable/missing/details: diagnostic prose and implementation-specific prefixes; /error/code is compared",
+        "segment token pos/language/word_type/corpus/record metadata and unselected frequency fields: not asserted by this vector",
+        "segment profile/data_versions/trace/rule_hits/sentences/links and new-word IDs/offsets: ancillary or implementation-specific",
+        "statistics candidate/query/step/rule/document-frequency fields: not deterministic across search implementations"
+      ],
+      "tolerance": "exact"
+    },
+    {
+      "id": "segment-repeated-new-word-count",
+      "category": "core",
+      "input": {
+        "command": "segment",
+        "payload": {
+          "text": "甲乙，甲乙",
+          "profile": {
+            "unknown_mode": "run"
+          }
+        }
+      },
+      "context": {
+        "request_id": "segment-repeated-new-word-count",
+        "state": "inline",
+        "effects": [],
+        "pre_state": {}
+      },
+      "normalize": {
+        "name": "segment_tokens_v1",
+        "token_fields": [
+          "texts",
+          "spans",
+          "utf8_spans",
+          "origins",
+          "unknown",
+          "symbols",
+          "cuts"
+        ]
+      },
+      "expect": {
+        "kind": "success",
+        "result": {
+          "text_length": 5,
+          "tokens": {
+            "texts": [
+              "甲乙",
+              "，",
+              "甲乙"
+            ],
+            "spans": [
+              [
+                0,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                5
+              ]
+            ],
+            "utf8_spans": [
+              [
+                0,
+                6
+              ],
+              [
+                6,
+                9
+              ],
+              [
+                9,
+                15
+              ]
+            ],
+            "origins": [
+              "unknown_run",
+              "symbol",
+              "unknown_run"
+            ],
+            "unknown": [
+              true,
+              false,
+              true
+            ],
+            "symbols": [
+              false,
+              true,
+              false
+            ],
+            "cuts": [
+              false,
+              true,
+              false
+            ]
+          },
+          "new_words": [
+            {
+              "text": "甲乙",
+              "count": 2,
+              "status": "pending_review",
+              "automatically_activated": false
+            }
+          ],
+          "warning_codes": [
+            "UNKNOWN_RUN"
+          ],
+          "statistics": {
+            "token_count": 3,
+            "known_count": 1,
+            "unknown_count": 2,
+            "backtrack_count": 0
+          }
+        }
+      },
+      "compare_paths": [
+        "/kind",
+        "/result/text_length",
+        "/result/tokens",
+        "/result/new_words",
+        "/result/warning_codes",
+        "/result/statistics"
+      ],
+      "ignored_fields": [
+        "envelope.schema_version/id/extensions: transport metadata, not command result",
+        "error.message/path/retryable/missing/details: diagnostic prose and implementation-specific prefixes; /error/code is compared",
+        "segment token pos/language/word_type/corpus/record metadata and unselected frequency fields: not asserted by this vector",
+        "segment profile/data_versions/trace/rule_hits/sentences/links and new-word IDs/offsets: ancillary or implementation-specific",
+        "statistics candidate/query/step/rule/document-frequency fields: not deterministic across search implementations"
+      ],
+      "tolerance": "exact"
+    },
+    {
+      "id": "segment-strict-backtrack-complete-path",
+      "category": "core",
+      "input": {
+        "command": "segment",
+        "payload": {
+          "text": "abc",
+          "dictionary": [
+            {
+              "key": "ab",
+              "frequency": 100,
+              "language": "en",
+              "word_type": "word",
+              "corpus_id": "core",
+              "pos": "名词"
+            },
+            {
+              "key": "a",
+              "frequency": 1,
+              "language": "en",
+              "word_type": "word",
+              "corpus_id": "core",
+              "pos": "名词"
+            },
+            {
+              "key": "bc",
+              "frequency": 1,
+              "language": "en",
+              "word_type": "word",
+              "corpus_id": "core",
+              "pos": "名词"
+            }
+          ],
+          "profile": {
+            "path_failure_policy": "strict"
+          }
+        }
+      },
+      "context": {
+        "request_id": "segment-strict-backtrack-complete-path",
+        "state": "inline",
+        "effects": [],
+        "pre_state": {}
+      },
+      "normalize": {
+        "name": "segment_tokens_v1",
+        "token_fields": [
+          "texts",
+          "spans",
+          "utf8_spans",
+          "origins",
+          "unknown",
+          "symbols",
+          "cuts"
+        ]
+      },
+      "expect": {
+        "kind": "success",
+        "result": {
+          "text_length": 3,
+          "tokens": {
+            "texts": [
+              "a",
+              "bc"
+            ],
+            "spans": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                3
+              ]
+            ],
+            "utf8_spans": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                3
+              ]
+            ],
+            "origins": [
+              "dictionary",
+              "dictionary"
+            ],
+            "unknown": [
+              false,
+              false
+            ],
+            "symbols": [
+              false,
+              false
+            ],
+            "cuts": [
+              false,
+              false
+            ]
+          },
+          "new_words": [],
+          "warning_codes": [],
+          "statistics": {
+            "token_count": 2,
+            "known_count": 2,
+            "unknown_count": 0,
+            "backtrack_count": 1
+          }
+        }
+      },
+      "compare_paths": [
+        "/kind",
+        "/result/text_length",
+        "/result/tokens",
+        "/result/new_words",
+        "/result/warning_codes",
+        "/result/statistics"
+      ],
+      "ignored_fields": [
+        "envelope.schema_version/id/extensions: transport metadata, not command result",
+        "error.message/path/retryable/missing/details: diagnostic prose and implementation-specific prefixes; /error/code is compared",
+        "segment token pos/language/word_type/corpus/record metadata and unselected frequency fields: not asserted by this vector",
+        "segment profile/data_versions/trace/rule_hits/sentences/links and new-word IDs/offsets: ancillary or implementation-specific",
+        "statistics candidate/query/step/rule/document-frequency fields: not deterministic across search implementations"
+      ],
+      "tolerance": "exact"
+    },
+    {
+      "id": "segment-missing-frequency-default-zero",
+      "category": "core",
+      "input": {
+        "command": "segment",
+        "payload": {
+          "text": "苹果",
+          "dictionary": [
+            {
+              "key": "苹果",
+              "frequency": null,
+              "language": "zh",
+              "word_type": "word",
+              "corpus_id": "core",
+              "pos": "名词"
+            }
+          ]
+        }
+      },
+      "context": {
+        "request_id": "segment-missing-frequency-default-zero",
+        "state": "inline",
+        "effects": [],
+        "pre_state": {}
+      },
+      "normalize": {
+        "name": "segment_tokens_v1",
+        "token_fields": [
+          "texts",
+          "spans",
+          "utf8_spans",
+          "origins",
+          "unknown",
+          "symbols",
+          "cuts",
+          "frequencies",
+          "rank_frequencies",
+          "frequency_sources",
+          "frequency_statuses"
+        ]
+      },
+      "expect": {
+        "kind": "success",
+        "result": {
+          "text_length": 2,
+          "tokens": {
+            "texts": [
+              "苹果"
+            ],
+            "spans": [
+              [
+                0,
+                2
+              ]
+            ],
+            "utf8_spans": [
+              [
+                0,
+                6
+              ]
+            ],
+            "origins": [
+              "dictionary"
+            ],
+            "unknown": [
+              false
+            ],
+            "symbols": [
+              false
+            ],
+            "cuts": [
+              false
+            ],
+            "frequencies": [
+              null
+            ],
+            "rank_frequencies": [
+              0
+            ],
+            "frequency_sources": [
+              "default_zero"
+            ],
+            "frequency_statuses": [
+              "defaulted"
+            ]
+          },
+          "new_words": [],
+          "warning_codes": [
+            "FREQUENCY_MISSING_USE_DEFAULT"
+          ],
+          "statistics": {
+            "token_count": 1,
+            "known_count": 1,
+            "unknown_count": 0,
+            "backtrack_count": 0
+          }
+        }
+      },
+      "compare_paths": [
+        "/kind",
+        "/result/text_length",
+        "/result/tokens",
+        "/result/new_words",
+        "/result/warning_codes",
+        "/result/statistics"
+      ],
+      "ignored_fields": [
+        "envelope.schema_version/id/extensions: transport metadata, not command result",
+        "error.message/path/retryable/missing/details: diagnostic prose and implementation-specific prefixes; /error/code is compared",
+        "segment token pos/language/word_type/corpus/record metadata and unselected frequency fields: not asserted by this vector",
+        "segment profile/data_versions/trace/rule_hits/sentences/links and new-word IDs/offsets: ancillary or implementation-specific",
+        "statistics candidate/query/step/rule/document-frequency fields: not deterministic across search implementations"
+      ],
+      "tolerance": "exact"
+    },
+    {
+      "id": "segment-backtrack-exhausted-error",
+      "category": "error",
+      "input": {
+        "command": "segment",
+        "payload": {
+          "text": "abc",
+          "dictionary": [
+            {
+              "key": "ab",
+              "frequency": 1,
+              "language": "en",
+              "word_type": "word",
+              "corpus_id": "core",
+              "pos": "名词"
+            }
+          ],
+          "profile": {
+            "path_failure_policy": "strict"
+          }
+        }
+      },
+      "context": {
+        "request_id": "segment-backtrack-exhausted-error",
+        "state": "inline",
+        "effects": [],
+        "pre_state": {}
+      },
+      "normalize": {
+        "name": "identity"
+      },
+      "expect": {
+        "kind": "error",
+        "error": {
+          "code": "BACKTRACK_EXHAUSTED"
+        }
+      },
+      "compare_paths": [
+        "/kind",
+        "/error/code"
+      ],
+      "ignored_fields": [
+        "envelope.schema_version/id/extensions: transport metadata, not command result",
+        "error.message/path/retryable/missing/details: diagnostic prose and implementation-specific prefixes; /error/code is compared"
+      ],
+      "tolerance": "exact"
+    },
+    {
+      "id": "segment-path-score-unsupported-error",
+      "category": "error",
+      "input": {
+        "command": "segment",
+        "payload": {
+          "text": "甲",
+          "profile": {
+            "ambiguity_mode": "path_score"
+          }
+        }
+      },
+      "context": {
+        "request_id": "segment-path-score-unsupported-error",
+        "state": "inline",
+        "effects": [],
+        "pre_state": {}
+      },
+      "normalize": {
+        "name": "identity"
+      },
+      "expect": {
+        "kind": "error",
+        "error": {
+          "code": "SPEC_REQUIRED"
+        }
+      },
+      "compare_paths": [
+        "/kind",
+        "/error/code"
+      ],
+      "ignored_fields": [
+        "envelope.schema_version/id/extensions: transport metadata, not command result",
+        "error.message/path/retryable/missing/details: diagnostic prose and implementation-specific prefixes; /error/code is compared"
+      ],
+      "tolerance": "exact"
+    },
+    {
+      "id": "segment-invalid-dictionary-entry-error",
+      "category": "error",
+      "input": {
+        "command": "segment",
+        "payload": {
+          "text": "甲",
+          "dictionary": [
+            {
+              "frequency": 1
+            }
+          ]
+        }
+      },
+      "context": {
+        "request_id": "segment-invalid-dictionary-entry-error",
+        "state": "inline",
+        "effects": [],
+        "pre_state": {}
+      },
+      "normalize": {
+        "name": "identity"
+      },
+      "expect": {
+        "kind": "error",
+        "error": {
+          "code": "DICTIONARY_ENTRY_INVALID"
+        }
+      },
+      "compare_paths": [
+        "/kind",
+        "/error/code"
+      ],
+      "ignored_fields": [
+        "envelope.schema_version/id/extensions: transport metadata, not command result",
+        "error.message/path/retryable/missing/details: diagnostic prose and implementation-specific prefixes; /error/code is compared"
+      ],
+      "tolerance": "exact"
+    },
+    {
+      "id": "segment-strict-requires-knowledge-error",
+      "category": "error",
+      "input": {
+        "command": "segment",
+        "payload": {
+          "text": "甲",
+          "mode": "strict"
+        }
+      },
+      "context": {
+        "request_id": "segment-strict-requires-knowledge-error",
+        "state": "inline",
+        "effects": [],
+        "pre_state": {}
+      },
+      "normalize": {
+        "name": "identity"
+      },
+      "expect": {
+        "kind": "error",
+        "error": {
+          "code": "KNOWLEDGE_REQUIRED"
+        }
+      },
+      "compare_paths": [
+        "/kind",
+        "/error/code"
+      ],
+      "ignored_fields": [
+        "envelope.schema_version/id/extensions: transport metadata, not command result",
+        "error.message/path/retryable/missing/details: diagnostic prose and implementation-specific prefixes; /error/code is compared"
+      ],
+      "tolerance": "exact"
+    },
+    {
+      "id": "segment-text-limit-error",
+      "category": "error",
+      "input": {
+        "command": "segment",
+        "payload": {
+          "text": "甲乙",
+          "profile": {
+            "max_text_chars": 1
+          }
+        }
+      },
+      "context": {
+        "request_id": "segment-text-limit-error",
+        "state": "inline",
+        "effects": [],
+        "pre_state": {}
+      },
+      "normalize": {
+        "name": "identity"
+      },
+      "expect": {
+        "kind": "error",
+        "error": {
+          "code": "LIMIT_EXCEEDED"
+        }
+      },
+      "compare_paths": [
+        "/kind",
+        "/error/code"
+      ],
+      "ignored_fields": [
+        "envelope.schema_version/id/extensions: transport metadata, not command result",
+        "error.message/path/retryable/missing/details: diagnostic prose and implementation-specific prefixes; /error/code is compared"
+      ],
+      "tolerance": "exact"
+    },
+    {
+      "id": "six-partial-slots",
+      "category": "core",
+      "input": {
+        "command": "six.validate",
+        "payload": {
+          "unit": {
+            "time_base": 1
+          }
+        }
+      },
+      "context": {
+        "request_id": "six-partial-slots",
+        "state": "inline",
+        "effects": [],
+        "pre_state": {}
+      },
+      "normalize": {
+        "name": "six_validate_v1",
+        "include_chinese": false
+      },
+      "expect": {
+        "kind": "success",
+        "result": {
+          "valid": true,
+          "element_count": 6,
+          "fixed_elements": [
+            "time_base",
+            "time_coefficient",
+            "time_range",
+            "space_base",
+            "space_coefficient",
+            "space_range"
+          ],
+          "units": [
+            {
+              "element_count": 6,
+              "present": [
+                "time_base"
+              ],
+              "missing_slots": [
+                "time_coefficient",
+                "time_range",
+                "space_base",
+                "space_coefficient",
+                "space_range"
+              ],
+              "status": "partial"
+            }
+          ],
+          "formula_status": "SPEC_REQUIRED"
+        }
+      },
+      "compare_paths": [
+        "/kind",
+        "/result/valid",
+        "/result/element_count",
+        "/result/fixed_elements",
+        "/result/units",
+        "/result/formula_status"
+      ],
+      "ignored_fields": [
+        "envelope.schema_version/id/extensions: transport metadata, not command result",
+        "error.message/path/retryable/missing/details: diagnostic prose and implementation-specific prefixes; /error/code is compared"
+      ],
+      "tolerance": "exact"
+    },
+    {
+      "id": "six-complete-order",
+      "category": "core",
+      "input": {
+        "command": "six.validate",
+        "payload": {
+          "unit": {
+            "time_base": 1,
+            "time_coefficient": 1,
+            "time_range": 1,
+            "space_base": 1,
+            "space_coefficient": 1,
+            "space_range": 1
+          }
+        }
+      },
+      "context": {
+        "request_id": "six-complete-order",
+        "state": "inline",
+        "effects": [],
+        "pre_state": {}
+      },
+      "normalize": {
+        "name": "six_validate_v1",
+        "include_chinese": false
+      },
+      "expect": {
+        "kind": "success",
+        "result": {
+          "valid": true,
+          "element_count": 6,
+          "fixed_elements": [
+            "time_base",
+            "time_coefficient",
+            "time_range",
+            "space_base",
+            "space_coefficient",
+            "space_range"
+          ],
+          "units": [
+            {
+              "element_count": 6,
+              "present": [
+                "time_base",
+                "time_coefficient",
+                "time_range",
+                "space_base",
+                "space_coefficient",
+                "space_range"
+              ],
+              "missing_slots": [],
+              "status": "complete"
+            }
+          ],
+          "formula_status": "SPEC_REQUIRED"
+        }
+      },
+      "compare_paths": [
+        "/kind",
+        "/result/valid",
+        "/result/element_count",
+        "/result/fixed_elements",
+        "/result/units",
+        "/result/formula_status"
+      ],
+      "ignored_fields": [
+        "envelope.schema_version/id/extensions: transport metadata, not command result",
+        "error.message/path/retryable/missing/details: diagnostic prose and implementation-specific prefixes; /error/code is compared"
+      ],
+      "tolerance": "exact"
+    },
+    {
+      "id": "six-require-complete-error",
+      "category": "error",
+      "input": {
+        "command": "six.validate",
+        "payload": {
+          "require_complete": true,
+          "unit": {
+            "time_base": 1
+          }
+        }
+      },
+      "context": {
+        "request_id": "six-require-complete-error",
+        "state": "inline",
+        "effects": [],
+        "pre_state": {}
+      },
+      "normalize": {
+        "name": "identity"
+      },
+      "expect": {
+        "kind": "error",
+        "error": {
+          "code": "SIX_ELEMENT_MISSING"
+        }
+      },
+      "compare_paths": [
+        "/kind",
+        "/error/code"
+      ],
+      "ignored_fields": [
+        "envelope.schema_version/id/extensions: transport metadata, not command result",
+        "error.message/path/retryable/missing/details: diagnostic prose and implementation-specific prefixes; /error/code is compared"
+      ],
+      "tolerance": "exact"
+    },
+    {
+      "id": "six-seventh-operational-element-error",
+      "category": "error",
+      "input": {
+        "command": "six.validate",
+        "payload": {
+          "unit": {
+            "time_base": 1,
+            "time_extra_base": 2
+          }
+        }
+      },
+      "context": {
+        "request_id": "six-seventh-operational-element-error",
+        "state": "inline",
+        "effects": [],
+        "pre_state": {}
+      },
+      "normalize": {
+        "name": "identity"
+      },
+      "expect": {
+        "kind": "error",
+        "error": {
+          "code": "SIX_ELEMENT_COUNT_INVALID"
+        }
+      },
+      "compare_paths": [
+        "/kind",
+        "/error/code"
+      ],
+      "ignored_fields": [
+        "envelope.schema_version/id/extensions: transport metadata, not command result",
+        "error.message/path/retryable/missing/details: diagnostic prose and implementation-specific prefixes; /error/code is compared"
+      ],
+      "tolerance": "exact"
+    },
+    {
+      "id": "guard-same-time-space-dimensions",
+      "category": "core",
+      "input": {
+        "command": "spacetime.guard",
+        "payload": {
+          "a": {
+            "time": {
+              "dimension": 1,
+              "shape": [
+                2
+              ]
+            },
+            "space": {
+              "dimension": 2
+            }
+          },
+          "b": {
+            "time": {
+              "dimension": 1,
+              "shape": [
+                2
+              ]
+            },
+            "space": {
+              "dimension": 2
+            }
+          }
+        }
+      },
+      "context": {
+        "request_id": "guard-same-time-space-dimensions",
+        "state": "inline",
+        "effects": [],
+        "pre_state": {},
+        "observed_divergence": "Python returns result_dimension=same, result_dimensions and mismatch_sides; Zig always returns target and omits the latter two fields and per-check result_dimension."
+      },
+      "normalize": "spacetime_guard_v1",
+      "expect": {
+        "kind": "success",
+        "result": {
+          "allowed": true,
+          "same_dimensions": true,
+          "result_dimension": "same",
+          "result_dimensions": {
+            "time": 1,
+            "space": 2
+          },
+          "mismatch_sides": [],
+          "checks": [
+            {
+              "side": "time",
+              "source_dimension": 1,
+              "target_dimension": 1,
+              "compatible": true,
+              "result_dimension": "same"
+            },
+            {
+              "side": "space",
+              "source_dimension": 2,
+              "target_dimension": 2,
+              "compatible": true,
+              "result_dimension": "same"
+            }
+          ],
+          "formula_status": "not_applied"
+        }
+      },
+      "compare_paths": [
+        "/kind",
+        "/result/allowed",
+        "/result/same_dimensions",
+        "/result/result_dimension",
+        "/result/result_dimensions",
+        "/result/mismatch_sides",
+        "/result/checks",
+        "/result/formula_status"
+      ],
+      "ignored_fields": [
+        "envelope.schema_version/id/extensions: transport metadata, not command result",
+        "error.message/path/retryable/missing/details: diagnostic prose and implementation-specific prefixes; /error/code is compared",
+        "guard formula_status and mapping_applied: no formula/mapping is applied by these cases",
+        "check value_type/unit: absent or non-decisive metadata in this vector"
+      ],
+      "tolerance": "exact"
+    },
+    {
+      "id": "guard-cross-dimension-target-required-error",
+      "category": "error",
+      "input": {
+        "command": "spacetime.guard",
+        "payload": {
+          "a": {
+            "time": {
+              "dimension": 1
+            },
+            "space": {
+              "dimension": 1
+            }
+          },
+          "b": {
+            "time": {
+              "dimension": 2
+            },
+            "space": {
+              "dimension": 1
+            }
+          }
+        }
+      },
+      "context": {
+        "request_id": "guard-cross-dimension-target-required-error",
+        "state": "inline",
+        "effects": [],
+        "pre_state": {}
+      },
+      "normalize": {
+        "name": "identity"
+      },
+      "expect": {
+        "kind": "error",
+        "error": {
+          "code": "CROSS_DIMENSION_TARGET_REQUIRED"
+        }
+      },
+      "compare_paths": [
+        "/kind",
+        "/error/code"
+      ],
+      "ignored_fields": [
+        "envelope.schema_version/id/extensions: transport metadata, not command result",
+        "error.message/path/retryable/missing/details: diagnostic prose and implementation-specific prefixes; /error/code is compared"
+      ],
+      "tolerance": "exact"
+    },
+    {
+      "id": "guard-explicit-dimension-required-error",
+      "category": "error",
+      "input": {
+        "command": "spacetime.guard",
+        "payload": {
+          "a": {
+            "time": {},
+            "space": {
+              "dimension": 1
+            }
+          },
+          "b": {
+            "time": {
+              "dimension": 1
+            },
+            "space": {
+              "dimension": 1
+            }
+          }
+        }
+      },
+      "context": {
+        "request_id": "guard-explicit-dimension-required-error",
+        "state": "inline",
+        "effects": [],
+        "pre_state": {}
+      },
+      "normalize": {
+        "name": "identity"
+      },
+      "expect": {
+        "kind": "error",
+        "error": {
+          "code": "DIMENSION_MISSING"
+        }
+      },
+      "compare_paths": [
+        "/kind",
+        "/error/code"
+      ],
+      "ignored_fields": [
+        "envelope.schema_version/id/extensions: transport metadata, not command result",
+        "error.message/path/retryable/missing/details: diagnostic prose and implementation-specific prefixes; /error/code is compared"
+      ],
+      "tolerance": "exact"
+    },
+    {
+      "id": "guard-same-dimension-shape-mismatch-error",
+      "category": "error",
+      "input": {
+        "command": "spacetime.guard",
+        "payload": {
+          "a": {
+            "time": {
+              "dimension": 2,
+              "shape": [
+                2,
+                2
+              ]
+            },
+            "space": {
+              "dimension": 1
+            }
+          },
+          "b": {
+            "time": {
+              "dimension": 2,
+              "shape": [
+                3,
+                3
+              ]
+            },
+            "space": {
+              "dimension": 1
+            }
+          }
+        }
+      },
+      "context": {
+        "request_id": "guard-same-dimension-shape-mismatch-error",
+        "state": "inline",
+        "effects": [],
+        "pre_state": {}
+      },
+      "normalize": {
+        "name": "identity"
+      },
+      "expect": {
+        "kind": "error",
+        "error": {
+          "code": "SHAPE_INCOMPATIBLE"
+        }
+      },
+      "compare_paths": [
+        "/kind",
+        "/error/code"
+      ],
+      "ignored_fields": [
+        "envelope.schema_version/id/extensions: transport metadata, not command result",
+        "error.message/path/retryable/missing/details: diagnostic prose and implementation-specific prefixes; /error/code is compared"
+      ],
+      "tolerance": "exact"
+    },
+    {
+      "id": "guard-shape-rank-must-match-dimension-error",
+      "category": "error",
+      "input": {
+        "command": "spacetime.guard",
+        "payload": {
+          "a": {
+            "time": {
+              "dimension": 1,
+              "shape": [
+                2,
+                2
+              ]
+            },
+            "space": {
+              "dimension": 1
+            }
+          },
+          "b": {
+            "time": {
+              "dimension": 1,
+              "shape": [
+                2,
+                2
+              ]
+            },
+            "space": {
+              "dimension": 1
+            }
+          }
+        }
+      },
+      "context": {
+        "request_id": "guard-shape-rank-must-match-dimension-error",
+        "state": "inline",
+        "effects": [],
+        "pre_state": {},
+        "observed_divergence": "Python rejects shape rank != explicit dimension with SHAPE_INCOMPATIBLE; Zig only compares A/B shapes and accepts this request."
+      },
+      "normalize": "spacetime_guard_v1",
+      "expect": {
+        "kind": "error",
+        "error": {
+          "code": "SHAPE_INCOMPATIBLE"
+        }
+      },
+      "compare_paths": [
+        "/kind",
+        "/error/code"
+      ],
+      "ignored_fields": [
+        "envelope.schema_version/id/extensions: transport metadata, not command result",
+        "error.message/path/retryable/missing/details: diagnostic prose and implementation-specific prefixes; /error/code is compared"
+      ],
+      "tolerance": "exact"
+    }
+  ],
+  "tolerance": {
+    "mode": "exact",
+    "integer": "exact",
+    "decimal_string": "exact",
+    "floating_point": "not_used"
+  }
+}

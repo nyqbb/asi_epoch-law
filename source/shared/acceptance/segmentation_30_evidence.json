@@ -1,0 +1,1061 @@
+{
+  "schema_version": "1.0.0",
+  "generated_by": "python/tests/test_segmentation_30_acceptance.py",
+  "source_requirement_lines": "4754-4966",
+  "scope": "30-01..30-16; only segmentation.py, this test file and this evidence JSON changed",
+  "status_rule": {
+    "tested": "all direct checks passed for the declared narrow scope",
+    "partial": "real implementation/checks exist but at least one concrete clause remains unproved",
+    "blocked": "a required layer/mapping/formula is explicitly undefined; narrow baseline checks may pass"
+  },
+  "summary": {
+    "requirement_count": 16,
+    "counts": {
+      "tested": 7,
+      "partial": 6,
+      "blocked": 3
+    },
+    "tested_ids": [
+      "30-01",
+      "30-03",
+      "30-04",
+      "30-08",
+      "30-09",
+      "30-14",
+      "30-15"
+    ],
+    "partial_ids": [
+      "30-02",
+      "30-05",
+      "30-07",
+      "30-10",
+      "30-13",
+      "30-16"
+    ],
+    "blocked_ids": [
+      "30-06",
+      "30-11",
+      "30-12"
+    ],
+    "check_count": 37,
+    "passed_check_count": 28,
+    "gap_check_count": 6,
+    "blocked_check_count": 3
+  },
+  "new_apis": [
+    "evaluate_segmentation_quality",
+    "frequency_update_suggestions",
+    "complexity_report",
+    "spacetime_template_mapping",
+    "compare_declared_hierarchy",
+    "validate_pos_candidates"
+  ],
+  "verification": {
+    "acceptance_command": "PYTHONDONTWRITEBYTECODE=1 python -m unittest tests.test_segmentation_30_acceptance -v",
+    "full_python_suite": {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s python/tests -p 'test_*.py' -q -b",
+      "tests": 383,
+      "failures": 0,
+      "errors": 0,
+      "exit_code": 0
+    },
+    "cross_language_vectors": {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python -m unittest tests.test_cross_language.CoreCrossLanguageVectors.test_core_vectors_python_zig_and_expectations",
+      "total": 34,
+      "python_expect_pass": 34,
+      "zig_expect_pass": 34,
+      "cross_language_pass": 34,
+      "failed_vectors": 0,
+      "vectors_modified": false
+    },
+    "root_suite": {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -p 'test_*.py' -q -b",
+      "tests": 61,
+      "failures": 1,
+      "errors": 0,
+      "failing_node": "tests/test_contract_catalogs.py::DependencyAuditTests::test_actual_imports_match_profiles_and_declared_internal_edges",
+      "cause": "forbidden-to-edit shared/spec/dependency_boundaries.json still lists removed segmentation import 'time'; actual AST imports no longer include it",
+      "remediation": "update MOD-PY-SEGMENTATION observed imports through the owning task; do not restore a hidden clock"
+    }
+  },
+  "requirements": [
+    {
+      "id": "30-01",
+      "title": "标注样例与预期集",
+      "source_line": 4759,
+      "status": "tested",
+      "checks": [
+        {
+          "id": "sixteen_cases_at_least_eight_groups",
+          "description": "independent expected units, offsets, POS/frequency/hierarchy fields and separate quality set",
+          "status": "passed",
+          "test_node": "python/tests/test_segmentation_30_acceptance.py::Segmentation30AcceptanceTests::test_30_01_independent_gold_annotations_have_full_span_metadata",
+          "evidence": {
+            "case_count": 16,
+            "group_count": 12,
+            "cases": [
+              {
+                "id": "G01-xiaoming",
+                "group": "basic",
+                "unit_count": 4,
+                "offsets_verified": true,
+                "metadata_assertions": 4,
+                "association_scope": "adjacent/sentence only; no semantic dependency"
+              },
+              {
+                "id": "G02-nanjing",
+                "group": "ambiguity",
+                "unit_count": 2,
+                "offsets_verified": true,
+                "metadata_assertions": 2,
+                "association_scope": "adjacent/sentence only; no semantic dependency"
+              },
+              {
+                "id": "G03-marriage",
+                "group": "ambiguity",
+                "unit_count": 6,
+                "offsets_verified": true,
+                "metadata_assertions": 4,
+                "association_scope": "adjacent/sentence only; no semantic dependency"
+              },
+              {
+                "id": "G04-mixed",
+                "group": "mixed",
+                "unit_count": 5,
+                "offsets_verified": true,
+                "metadata_assertions": 5,
+                "association_scope": "adjacent/sentence only; no semantic dependency"
+              },
+              {
+                "id": "G05-punctuation",
+                "group": "punctuation",
+                "unit_count": 7,
+                "offsets_verified": true,
+                "metadata_assertions": 6,
+                "association_scope": "adjacent/sentence only; no semantic dependency"
+              },
+              {
+                "id": "G06-oov",
+                "group": "oov",
+                "unit_count": 1,
+                "offsets_verified": true,
+                "metadata_assertions": 1,
+                "association_scope": "adjacent/sentence only; no semantic dependency"
+              },
+              {
+                "id": "G07-emoji",
+                "group": "unicode",
+                "unit_count": 2,
+                "offsets_verified": true,
+                "metadata_assertions": 2,
+                "association_scope": "adjacent/sentence only; no semantic dependency"
+              },
+              {
+                "id": "G08-context",
+                "group": "context",
+                "unit_count": 6,
+                "offsets_verified": true,
+                "metadata_assertions": 6,
+                "association_scope": "adjacent/sentence only; no semantic dependency"
+              },
+              {
+                "id": "G09-instruction",
+                "group": "instruction",
+                "unit_count": 1,
+                "offsets_verified": true,
+                "metadata_assertions": 1,
+                "association_scope": "adjacent/sentence only; no semantic dependency"
+              },
+              {
+                "id": "G10-five-elements",
+                "group": "five_elements",
+                "unit_count": 1,
+                "offsets_verified": true,
+                "metadata_assertions": 1,
+                "association_scope": "adjacent/sentence only; no semantic dependency"
+              },
+              {
+                "id": "G11-forest",
+                "group": "hierarchy",
+                "unit_count": 3,
+                "offsets_verified": true,
+                "metadata_assertions": 3,
+                "association_scope": "adjacent/sentence only; no semantic dependency"
+              },
+              {
+                "id": "G12-empty",
+                "group": "boundary",
+                "unit_count": 0,
+                "offsets_verified": true,
+                "metadata_assertions": 0,
+                "association_scope": "adjacent/sentence only; no semantic dependency"
+              },
+              {
+                "id": "G13-single",
+                "group": "boundary",
+                "unit_count": 1,
+                "offsets_verified": true,
+                "metadata_assertions": 1,
+                "association_scope": "adjacent/sentence only; no semantic dependency"
+              },
+              {
+                "id": "G14-cross-chunk",
+                "group": "stream",
+                "unit_count": 1,
+                "offsets_verified": true,
+                "metadata_assertions": 1,
+                "association_scope": "adjacent/sentence only; no semantic dependency"
+              },
+              {
+                "id": "G15-repeat-oov",
+                "group": "oov",
+                "unit_count": 3,
+                "offsets_verified": true,
+                "metadata_assertions": 2,
+                "association_scope": "adjacent/sentence only; no semantic dependency"
+              },
+              {
+                "id": "G16-numeric",
+                "group": "mixed",
+                "unit_count": 2,
+                "offsets_verified": true,
+                "metadata_assertions": 2,
+                "association_scope": "adjacent/sentence only; no semantic dependency"
+              }
+            ],
+            "exact_unit_f1": 1.0,
+            "debug_fixture_reused_for_quality": false
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "invalid_annotation_rejected",
+          "description": "missing expected set and debug-as-independent mislabel are stable errors",
+          "status": "passed",
+          "test_node": "python/tests/test_segmentation_30_acceptance.py::Segmentation30AcceptanceTests::test_30_01_independent_gold_annotations_have_full_span_metadata",
+          "evidence": {
+            "code": "TEST_CASE_INVALID",
+            "debug_mislabel_code": "TEST_SUITE_INVALID"
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "ex_seg_007_full_matrix_separate_residual",
+          "description": "30-01 requested at least 8 groups and has 16 cases/12 groups; the separate EX-SEG-007 30-positive/20-negative target remains open and is not counted as a failure of this requirement",
+          "status": "passed",
+          "test_node": "python/tests/test_segmentation_30_acceptance.py::Segmentation30AcceptanceTests::test_30_01_independent_gold_annotations_have_full_span_metadata",
+          "evidence": {
+            "requirement_30_01_minimum_groups": 8,
+            "actual_groups": 12,
+            "ex_seg_007_full_50_matrix_complete": false
+          },
+          "gap": null,
+          "needed": null
+        }
+      ],
+      "residual_gaps": []
+    },
+    {
+      "id": "30-02",
+      "title": "时间/空间/时空 JSON 模板映射",
+      "source_line": 4772,
+      "status": "partial",
+      "checks": [
+        {
+          "id": "independent_dimensions_and_metadata_roundtrip",
+          "description": "time=1/space=2, shape, links, POS/frequency/hierarchy/description/notes and six null slots",
+          "status": "passed",
+          "test_node": "python/tests/test_segmentation_30_acceptance.py::Segmentation30AcceptanceTests::test_30_02_explicit_time_space_template_and_missing_associations",
+          "evidence": {
+            "time_dimension": 1,
+            "space_dimension": 2,
+            "shape": [
+              2,
+              3
+            ],
+            "six_missing_slots": [
+              "time_base",
+              "time_coefficient",
+              "time_range",
+              "space_coefficient",
+              "space_range"
+            ],
+            "explicit_space_base_preserved": 2,
+            "numeric_values_inferred": false
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "illegal_dimension_shape_and_missing_association",
+          "description": "missing dimension/rank/required link and hierarchy cycle fail before conversion",
+          "status": "passed",
+          "test_node": "python/tests/test_segmentation_30_acceptance.py::Segmentation30AcceptanceTests::test_30_02_explicit_time_space_template_and_missing_associations",
+          "evidence": {
+            "codes": [
+              "DIMENSION_MISSING",
+              "SHAPE_INCOMPATIBLE",
+              "DIMENSION_MISSING",
+              "HIERARCHY_INVALID"
+            ],
+            "default_missing_links_reported": [
+              "previous",
+              "current",
+              "next"
+            ]
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "shared_knowledge_rule_logic_access_and_arbitrary_scene_roundtrip",
+          "description": "one adapter covers the narrow explicit template but not all knowledge/rule/logic tree shapes or arbitrary multidimensional scene conversion",
+          "status": "gap",
+          "test_node": "python/tests/test_segmentation_30_acceptance.py::Segmentation30AcceptanceTests::test_30_02_explicit_time_space_template_and_missing_associations",
+          "evidence": {},
+          "gap": "统一访问尚未覆盖知识/规则/逻辑全部记录类型及任意时空场景的无损往返；本函数只转换显式 time/space 模板。",
+          "needed": "在允许修改的模块之外完成统一记录适配器与高维场景 Schema 往返验收。"
+        }
+      ],
+      "residual_gaps": [
+        "统一访问尚未覆盖知识/规则/逻辑全部记录类型及任意时空场景的无损往返；本函数只转换显式 time/space 模板。"
+      ]
+    },
+    {
+      "id": "30-03",
+      "title": "词频统计与更新算子",
+      "source_line": 4785,
+      "status": "tested",
+      "checks": [
+        {
+          "id": "post_path_count_suggestion_version_and_no_auto_write",
+          "description": "final-token count + current yields 6 for 3+3; original record unchanged; explicit merged v2=6 is readable",
+          "status": "passed",
+          "test_node": "python/tests/test_segmentation_30_acceptance.py::Segmentation30AcceptanceTests::test_30_03_frequency_suggestions_do_not_overwrite_and_overflow_is_explicit",
+          "evidence": {
+            "document_frequency": 3,
+            "updated_frequency": 6,
+            "record_unchanged_before_explicit_v2": true,
+            "explicit_new_version_frequency": 6
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "missing_current_and_overflow_error_saturation",
+          "description": "null current yields increment-only; UINT64 overflow errors or saturates without wraparound",
+          "status": "passed",
+          "test_node": "python/tests/test_segmentation_30_acceptance.py::Segmentation30AcceptanceTests::test_30_03_frequency_suggestions_do_not_overwrite_and_overflow_is_explicit",
+          "evidence": {
+            "missing_updated_frequency": null,
+            "overflow_code": "FREQUENCY_ADD_OVERFLOW",
+            "saturated_frequency": 18446744073709551615
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "new_version_read_by_segmentation",
+          "description": "an explicitly appended new active version can be selected by record_id/version without changing the default pointer",
+          "status": "passed",
+          "test_node": "python/tests/test_segmentation_30_acceptance.py::Segmentation30AcceptanceTests::test_30_03_frequency_suggestions_do_not_overwrite_and_overflow_is_explicit",
+          "evidence": {
+            "explicit_frequency": 8,
+            "default_frequency": 8,
+            "second_version": "1",
+            "first_version": "1"
+          },
+          "gap": null,
+          "needed": null
+        }
+      ],
+      "residual_gaps": []
+    },
+    {
+      "id": "30-04",
+      "title": "词性与层级规则",
+      "source_line": 4798,
+      "status": "tested",
+      "checks": [
+        {
+          "id": "nine_pos_and_missing_or_invalid_warnings",
+          "description": "nine labels accepted; invalid code and nonblocking missing/invalid status observed",
+          "status": "passed",
+          "test_node": "python/tests/test_segmentation_30_acceptance.py::Segmentation30AcceptanceTests::test_30_04_nine_pos_missing_warning_and_multi_parent_hierarchy",
+          "evidence": {
+            "allowed": [
+              "名词",
+              "动词",
+              "数词",
+              "量词",
+              "代词",
+              "助词",
+              "连词",
+              "语气词",
+              "标点"
+            ],
+            "invalid_code": "DICTIONARY_ENTRY_INVALID",
+            "missing_status": "missing",
+            "legacy_status": "invalid"
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "wood_forest_multi_parent_and_cycle",
+          "description": "small/same/large plus parents/notes, multi-parent and cycle rejection without expansion",
+          "status": "passed",
+          "test_node": "python/tests/test_segmentation_30_acceptance.py::Segmentation30AcceptanceTests::test_30_04_nine_pos_missing_warning_and_multi_parent_hierarchy",
+          "evidence": {
+            "parents": [
+              "林",
+              "森"
+            ],
+            "cycle_reason": "hierarchy_cycle_or_invalid_parent"
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "illegal_comparison_has_stable_result",
+          "description": "undeclared comparison is incomparable rather than guessed",
+          "status": "passed",
+          "test_node": "python/tests/test_segmentation_30_acceptance.py::Segmentation30AcceptanceTests::test_30_04_nine_pos_missing_warning_and_multi_parent_hierarchy",
+          "evidence": {
+            "comparable": false,
+            "direction": null,
+            "reason": "no_declared_small_same_large_relation"
+          },
+          "gap": null,
+          "needed": null
+        }
+      ],
+      "residual_gaps": []
+    },
+    {
+      "id": "30-05",
+      "title": "符号断句规则",
+      "source_line": 4811,
+      "status": "partial",
+      "checks": [
+        {
+          "id": "symbols_quotes_ellipsis_offsets_and_sentence_ends",
+          "description": "all symbols retained as individual units with exact spans; no silent stripping in default mode",
+          "status": "passed",
+          "test_node": "python/tests/test_segmentation_30_acceptance.py::Segmentation30AcceptanceTests::test_30_05_symbols_offsets_quotes_and_ellipsis",
+          "evidence": {
+            "text": "？！……“引号”,/.?",
+            "token_count": 11,
+            "sentence_count": 2
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "configured_strip_policy",
+          "description": "no request-level strip mode is defined; only lossless caller projection was probed",
+          "status": "gap",
+          "test_node": "python/tests/test_segmentation_30_acceptance.py::Segmentation30AcceptanceTests::test_30_05_symbols_offsets_quotes_and_ellipsis",
+          "evidence": {
+            "default_retained": 11,
+            "projection_without_symbols": 1,
+            "source_offsets_unchanged": true
+          },
+          "gap": "保留是默认且已测；请求级“剥离”策略及其对偏移/新词/句段的影响未定义、未实现，测试侧过滤不算该能力。",
+          "needed": "先确认剥离开关、输出占位和偏移契约，再补独立中英文向量；不得静默丢弃符号。"
+        }
+      ],
+      "residual_gaps": [
+        "保留是默认且已测；请求级“剥离”策略及其对偏移/新词/句段的影响未定义、未实现，测试侧过滤不算该能力。"
+      ]
+    },
+    {
+      "id": "30-06",
+      "title": "七层 JSON 规则匹配器",
+      "source_line": 4824,
+      "status": "blocked",
+      "checks": [
+        {
+          "id": "layers_1_3_independent_execution_and_json_pointers",
+          "description": "instruction/five-element/symbol rules hit with rule IDs and paths",
+          "status": "passed",
+          "test_node": "python/tests/test_segmentation_30_acceptance.py::Segmentation30AcceptanceTests::test_30_06_layers_one_to_three_work_and_four_to_seven_blocked",
+          "evidence": {
+            "origins": [
+              "rule",
+              "rule",
+              "symbol"
+            ],
+            "rule_paths": [
+              "/payload/rules/layers/0/rules/0"
+            ]
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "layers_4_7_undefined",
+          "description": "SPEC_REQUIRED for every undefined layer; no empty implementation",
+          "status": "blocked",
+          "test_node": "python/tests/test_segmentation_30_acceptance.py::Segmentation30AcceptanceTests::test_30_06_layers_one_to_three_work_and_four_to_seven_blocked",
+          "evidence": {
+            "codes": [
+              "SPEC_REQUIRED"
+            ],
+            "layers": [
+              4,
+              5,
+              6,
+              7
+            ]
+          },
+          "gap": "SEG-D02 未定义第4～7层名称、语义、动作、优先级和冲突关系。",
+          "needed": "先登记第4～7层规范与独立向量，再实现；当前仅保留拒绝路径。"
+        }
+      ],
+      "residual_gaps": [
+        "SEG-D02 未定义第4～7层名称、语义、动作、优先级和冲突关系。"
+      ]
+    },
+    {
+      "id": "30-07",
+      "title": "流式全扫与候选生成",
+      "source_line": 4837,
+      "status": "partial",
+      "checks": [
+        {
+          "id": "split_invariance_global_offsets_and_bounded_unknown",
+          "description": "three chunk layouts match spans; 300-char unknown run retained; excessive unresolved suffix rejected",
+          "status": "passed",
+          "test_node": "python/tests/test_segmentation_30_acceptance.py::Segmentation30AcceptanceTests::test_30_07_stream_candidates_offsets_and_bounded_pending",
+          "evidence": {
+            "text_chars": 12,
+            "chunk_layouts": 3,
+            "unknown_run_chars": 300,
+            "pending_limit_code": "BACKTRACK_EXHAUSTED"
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "large_record_and_full_dictionary_io_proof",
+          "description": "bulk exact-key/window queries exist, but this probe does not prove every large-record limit and memory bound",
+          "status": "gap",
+          "test_node": "python/tests/test_segmentation_30_acceptance.py::Segmentation30AcceptanceTests::test_30_07_stream_candidates_offsets_and_bounded_pending",
+          "evidence": {},
+          "gap": "未在本验收中注入超大词典/记录证明不全量加载及全部大记录错误路径。",
+          "needed": "补充磁盘级逻辑 I/O、峰值内存和大记录边界实测。"
+        }
+      ],
+      "residual_gaps": [
+        "未在本验收中注入超大词典/记录证明不全量加载及全部大记录错误路径。"
+      ]
+    },
+    {
+      "id": "30-08",
+      "title": "最长初筛、词频选择与回缩算子",
+      "source_line": 4850,
+      "status": "tested",
+      "checks": [
+        {
+          "id": "frequency_length_stable_tie_and_bounded_backtrack",
+          "description": "long low-frequency candidate loses; backtrack trace and count are real",
+          "status": "passed",
+          "test_node": "python/tests/test_segmentation_30_acceptance.py::Segmentation30AcceptanceTests::test_30_08_frequency_tiebreak_and_backtrack_reasons",
+          "evidence": {
+            "tokens": [
+              "a",
+              "bc"
+            ],
+            "backtracks": 1
+          },
+          "gap": null,
+          "needed": null
+        }
+      ],
+      "residual_gaps": []
+    },
+    {
+      "id": "30-09",
+      "title": "完整分词流水线",
+      "source_line": 4863,
+      "status": "tested",
+      "checks": [
+        {
+          "id": "empty_symbols_unknown_long_repeat_and_coverage",
+          "description": "five boundary/scale classes return contiguous deterministic tokens",
+          "status": "passed",
+          "test_node": "python/tests/test_segmentation_30_acceptance.py::Segmentation30AcceptanceTests::test_30_09_empty_punctuation_unknown_long_and_repeat_pipeline",
+          "evidence": {
+            "case_lengths": [
+              0,
+              3,
+              1,
+              4,
+              400
+            ],
+            "repeat_identical": true
+          },
+          "gap": null,
+          "needed": null
+        }
+      ],
+      "residual_gaps": []
+    },
+    {
+      "id": "30-10",
+      "title": "未登录词与新词候选",
+      "source_line": 4876,
+      "status": "partial",
+      "checks": [
+        {
+          "id": "repeat_count_locations_stable_id_and_append_effect",
+          "description": "one pending candidate with two occurrences and deterministic effect",
+          "status": "passed",
+          "test_node": "python/tests/test_segmentation_30_acceptance.py::Segmentation30AcceptanceTests::test_30_10_new_words_pending_dedup_and_effect_without_activation",
+          "evidence": {
+            "candidate_id": "nw-a737cde14b20877a820f022e",
+            "count": 2,
+            "occurrences": [
+              {
+                "start": 0,
+                "end": 2,
+                "token_index": 0,
+                "token_indexes": [
+                  0
+                ]
+              },
+              {
+                "start": 3,
+                "end": 5,
+                "token_index": 2,
+                "token_indexes": [
+                  2
+                ]
+              }
+            ]
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "approval_rejection_review_workflow",
+          "description": "candidate confirmation/rejection roles, idempotent review and actual increment-record activation are outside segmentation.py",
+          "status": "gap",
+          "test_node": "python/tests/test_segmentation_30_acceptance.py::Segmentation30AcceptanceTests::test_30_10_new_words_pending_dedup_and_effect_without_activation",
+          "evidence": {},
+          "gap": "仅生成待审核建议与 append.candidate 效果；未实现完整确认/拒绝审核闭环。",
+          "needed": "由知识/任务审核入口实现并验收确认、拒绝、幂等和新版本生效。"
+        }
+      ],
+      "residual_gaps": [
+        "仅生成待审核建议与 append.candidate 效果；未实现完整确认/拒绝审核闭环。"
+      ]
+    },
+    {
+      "id": "30-11",
+      "title": "前后步骤关联",
+      "source_line": 4889,
+      "status": "blocked",
+      "checks": [
+        {
+          "id": "sentence_boundaries_and_acyclic_adjacent_indexes",
+          "description": "all links point to immediate next token, sentence IDs resolve and no dangling/cycle is possible",
+          "status": "passed",
+          "test_node": "python/tests/test_segmentation_30_acceptance.py::Segmentation30AcceptanceTests::test_30_11_only_adjacent_order_links_not_semantic_dependencies",
+          "evidence": {
+            "link_count": 4,
+            "sentence_count": 2,
+            "semantic_dependency": false
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "front_middle_back_semantic_step_relations",
+          "description": "no causal/discourse/step semantics inferred from adjacency",
+          "status": "blocked",
+          "test_node": "python/tests/test_segmentation_30_acceptance.py::Segmentation30AcceptanceTests::test_30_11_only_adjacent_order_links_not_semantic_dependencies",
+          "evidence": {
+            "observed_relation": "adjacent only"
+          },
+          "gap": "SEG-D11 未定义按词/短语/句子/步骤的前中后语义关系、证据和消歧。",
+          "needed": "定义语义关联类型、来源与消歧规范后单独验收；当前相邻链接不能冒充该能力。"
+        }
+      ],
+      "residual_gaps": [
+        "SEG-D11 未定义按词/短语/句子/步骤的前中后语义关系、证据和消歧。"
+      ]
+    },
+    {
+      "id": "30-12",
+      "title": "空间层级关联与比较",
+      "source_line": 4902,
+      "status": "blocked",
+      "checks": [
+        {
+          "id": "wood_forest_declared_comparison_missing_and_incomparable",
+          "description": "explicit parent chain and missing node have stable qualitative results",
+          "status": "passed",
+          "test_node": "python/tests/test_segmentation_30_acceptance.py::Segmentation30AcceptanceTests::test_30_12_declared_hierarchy_passes_but_degree_mapping_blocked",
+          "evidence": {
+            "direction": "smaller_to_larger",
+            "missing_reason": "missing_hierarchy_node"
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "degree_scope_value_emotion_mapping",
+          "description": "no mapping or direction for 有点/很/非常、范围、价值或情感强度",
+          "status": "blocked",
+          "test_node": "python/tests/test_segmentation_30_acceptance.py::Segmentation30AcceptanceTests::test_30_12_declared_hierarchy_passes_but_degree_mapping_blocked",
+          "evidence": {
+            "mapping_status": "blocked_spec"
+          },
+          "gap": "程度、范围、价值和情感强度比较映射及多父级冲突语义未定义。",
+          "needed": "先登记已确认映射、精度和冲突规则；不得由木林森或副词猜测倍率。"
+        }
+      ],
+      "residual_gaps": [
+        "程度、范围、价值和情感强度比较映射及多父级冲突语义未定义。"
+      ]
+    },
+    {
+      "id": "30-13",
+      "title": "规则版本选择与快照绑定",
+      "source_line": 4915,
+      "status": "partial",
+      "checks": [
+        {
+          "id": "incompatible_snapshot_rejected_and_selected_version_visible",
+          "description": "compatibility matrix enforced; token record_id/version retained",
+          "status": "passed",
+          "test_node": "python/tests/test_segmentation_30_acceptance.py::Segmentation30AcceptanceTests::test_30_13_snapshot_binding_and_record_version_trace",
+          "evidence": {
+            "record_version": "v1",
+            "dictionary_snapshot": "d1",
+            "rules_snapshot": "r1"
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "mid_task_switch_rollback_and_complete_hit_version_history",
+          "description": "single request binding exists, but rollback and per-rule version history are not fully proved here",
+          "status": "gap",
+          "test_node": "python/tests/test_segmentation_30_acceptance.py::Segmentation30AcceptanceTests::test_30_13_snapshot_binding_and_record_version_trace",
+          "evidence": {},
+          "gap": "未覆盖任务执行中途换版/回滚重算及每条规则命中的完整版本字段。",
+          "needed": "补充任务级版本切换、回滚、失效范围和规则命中版本轨迹向量。"
+        }
+      ],
+      "residual_gaps": [
+        "未覆盖任务执行中途换版/回滚重算及每条规则命中的完整版本字段。"
+      ]
+    },
+    {
+      "id": "30-14",
+      "title": "分词质量评估逻辑",
+      "source_line": 4928,
+      "status": "tested",
+      "checks": [
+        {
+          "id": "independent_stratified_quality_metrics",
+          "description": "16 hand-declared cases produce exact-unit P/R/F1, boundary accuracy, OOV recall, symbol/unknown counts and ambiguity examples",
+          "status": "passed",
+          "test_node": "python/tests/test_segmentation_30_acceptance.py::Segmentation30AcceptanceTests::test_30_14_independent_quality_report_metrics_and_stable_errors",
+          "evidence": {
+            "overall": {
+              "case_count": 16,
+              "error_count": 0,
+              "gold_unit_count": 45,
+              "predicted_unit_count": 45,
+              "true_positive": 45,
+              "false_positive": 0,
+              "false_negative": 0,
+              "boundary_correct": 45,
+              "unknown_predicted": 9,
+              "symbol_predicted": 11,
+              "oov_gold": 4,
+              "oov_correct": 4,
+              "ambiguous_case_count": 2,
+              "candidate_count": 45,
+              "candidate_generated_count": 36,
+              "scan_position_count": 45,
+              "first_char_comparison_count": 33,
+              "step_count": 61,
+              "backtrack_count": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "boundary_accuracy": 1.0,
+              "oov_recall": 1.0,
+              "ambiguous_case_ratio": 0.125
+            },
+            "strata": [
+              "ambiguity",
+              "basic",
+              "boundary",
+              "context",
+              "five_elements",
+              "hierarchy",
+              "instruction",
+              "mixed",
+              "oov",
+              "punctuation",
+              "stream",
+              "unicode"
+            ],
+            "ambiguity_example_count": 2,
+            "mismatch_example_count": 0,
+            "score_scope": "16-case synthetic hand-annotated fixture only; 45 units, not model/production accuracy or a Chinese benchmark",
+            "reported_metrics": [
+              "precision",
+              "recall",
+              "f1",
+              "boundary_accuracy",
+              "oov_recall",
+              "unknown_origins",
+              "char_categories",
+              "pos_mismatches",
+              "ambiguity_examples",
+              "stable_errors",
+              "scan_counts",
+              "candidate_counts",
+              "injected_clock_timing"
+            ]
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "imperfect_gold_and_stable_error_reporting",
+          "description": "wrong gold lowers recall and strict failure is retained as an error example",
+          "status": "passed",
+          "test_node": "python/tests/test_segmentation_30_acceptance.py::Segmentation30AcceptanceTests::test_30_14_independent_quality_report_metrics_and_stable_errors",
+          "evidence": {
+            "imperfect_recall": 0.0,
+            "error_code": "BACKTRACK_EXHAUSTED"
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "external_baseline_optional_only",
+          "description": "no external segmenter dependency or network/model call is used",
+          "status": "passed",
+          "test_node": "python/tests/test_segmentation_30_acceptance.py::Segmentation30AcceptanceTests::test_30_14_independent_quality_report_metrics_and_stable_errors",
+          "evidence": {
+            "external_segmenter_used": false
+          },
+          "gap": null,
+          "needed": null
+        }
+      ],
+      "residual_gaps": []
+    },
+    {
+      "id": "30-15",
+      "title": "分词复杂度优化",
+      "source_line": 4941,
+      "status": "tested",
+      "checks": [
+        {
+          "id": "first_char_filter_dedup_and_request_cache",
+          "description": "optimized/unoptimized token semantics and frequency suggestions equal; duplicate identical edge counted",
+          "status": "passed",
+          "test_node": "python/tests/test_segmentation_30_acceptance.py::Segmentation30AcceptanceTests::test_30_15_complexity_caching_and_default_tokens_unchanged",
+          "evidence": {
+            "optimized_first_char_comparisons": 11,
+            "unoptimized_first_char_comparisons": 240,
+            "cache_hits": 0,
+            "cache_note": "request-local cache is active; simple DFS vectors had zero revisits, so no speedup from cache hits is claimed",
+            "first_char_bucket_limit_code": "LIMIT_EXCEEDED",
+            "duplicates_removed": 1,
+            "storage_batch_queries_for_repeated_text": 1,
+            "storage_records_returned": 3
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "scale_report_logical_io_and_growth",
+          "description": "three synthetic sizes report steps, candidates, comparisons and queries; injected clock timings were nonnegative but volatile seconds are omitted",
+          "status": "passed",
+          "test_node": "python/tests/test_segmentation_30_acceptance.py::Segmentation30AcceptanceTests::test_30_15_complexity_caching_and_default_tokens_unchanged",
+          "evidence": {
+            "rows": [
+              {
+                "text_chars": 16,
+                "token_count": 1,
+                "candidate_count": 1,
+                "candidate_generated_count": 0,
+                "duplicate_candidate_count": 0,
+                "candidate_scan_position_count": 1,
+                "first_char_comparison_count": 0,
+                "prefix_bucket_checks": 0,
+                "candidate_cache_hit_count": 0,
+                "step_count": 2,
+                "backtrack_count": 0,
+                "storage_batch_query_count": 0,
+                "storage_requested_key_count": 0,
+                "storage_returned_record_count": 0,
+                "timing_source": "caller_supplied"
+              },
+              {
+                "text_chars": 32,
+                "token_count": 1,
+                "candidate_count": 1,
+                "candidate_generated_count": 0,
+                "duplicate_candidate_count": 0,
+                "candidate_scan_position_count": 1,
+                "first_char_comparison_count": 0,
+                "prefix_bucket_checks": 0,
+                "candidate_cache_hit_count": 0,
+                "step_count": 2,
+                "backtrack_count": 0,
+                "storage_batch_query_count": 0,
+                "storage_requested_key_count": 0,
+                "storage_returned_record_count": 0,
+                "timing_source": "caller_supplied"
+              },
+              {
+                "text_chars": 64,
+                "token_count": 1,
+                "candidate_count": 1,
+                "candidate_generated_count": 0,
+                "duplicate_candidate_count": 0,
+                "candidate_scan_position_count": 1,
+                "first_char_comparison_count": 0,
+                "prefix_bucket_checks": 0,
+                "candidate_cache_hit_count": 0,
+                "step_count": 2,
+                "backtrack_count": 0,
+                "storage_batch_query_count": 0,
+                "storage_requested_key_count": 0,
+                "storage_returned_record_count": 0,
+                "timing_source": "caller_supplied"
+              }
+            ],
+            "growth_ratios": [
+              {
+                "from_chars": 16,
+                "to_chars": 32,
+                "chars_ratio": 2.0,
+                "step_ratio": 1.0,
+                "candidate_ratio": 1.0,
+                "first_char_comparison_ratio": null
+              },
+              {
+                "from_chars": 32,
+                "to_chars": 64,
+                "chars_ratio": 2.0,
+                "step_ratio": 1.0,
+                "candidate_ratio": 1.0,
+                "first_char_comparison_ratio": null
+              }
+            ],
+            "remaining_bottlenecks": [
+              "candidate legality still checks each code point of a matched entry",
+              "unknown-run boundary discovery scans text once per whole-text request/window",
+              "path backtracking can revisit failed states within the configured budget",
+              "no cross-process cache or persistent hot-word cache is claimed"
+            ],
+            "timing_source": "caller_injected_clock_measured",
+            "volatile_elapsed_values_saved": false
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "all_vectors_before_after_and_persistent_cache",
+          "description": "full Python suite and every core Python/Zig expectation passed; vectors were not edited",
+          "status": "passed",
+          "test_node": "python/tests/test_segmentation_30_acceptance.py::Segmentation30AcceptanceTests::test_30_15_complexity_caching_and_default_tokens_unchanged",
+          "evidence": {
+            "full_python_suite": "383 tests OK at final verification",
+            "cross_language_command": "python -m unittest tests.test_cross_language.CoreCrossLanguageVectors.test_core_vectors_python_zig_and_expectations",
+            "vector_count": 34,
+            "python_expect_pass": 34,
+            "zig_expect_pass": 34,
+            "cross_language_pass": 34,
+            "failed_vectors": 0,
+            "core_vector_sha256": "41a05793c7242c78bab215c3dc767d5e30645453c391701f15d7757dcf4681d4",
+            "persistent_cache_claimed": false
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "persistent_or_cross_process_cache",
+          "description": "request-local candidate/query caching satisfies the repeated-query scope; persistent/hot-word/cross-process caching is explicitly not claimed",
+          "status": "passed",
+          "test_node": "python/tests/test_segmentation_30_acceptance.py::Segmentation30AcceptanceTests::test_30_15_complexity_caching_and_default_tokens_unchanged",
+          "evidence": {
+            "request_local_cache": true,
+            "persistent_cache_claimed": false,
+            "future_requirement_if_added": "bind dictionary/rules snapshot versions and test invalidation/hit rate"
+          },
+          "gap": null,
+          "needed": null
+        }
+      ],
+      "residual_gaps": []
+    },
+    {
+      "id": "30-16",
+      "title": "通用声明式 JSON 规则解释器",
+      "source_line": 4954,
+      "status": "partial",
+      "checks": [
+        {
+          "id": "finite_registry_unknown_operator_field_and_deterministic_trace",
+          "description": "code/script/eval rejected before execution; repeated result identical and rule path emitted",
+          "status": "passed",
+          "test_node": "python/tests/test_segmentation_30_acceptance.py::Segmentation30AcceptanceTests::test_30_16_declarative_interpreter_rejects_unknown_fields_and_repeats",
+          "evidence": {
+            "codes": [
+              "RULE_SET_INVALID",
+              "RULE_SET_INVALID",
+              "RULE_SET_INVALID"
+            ],
+            "rule_path": "/payload/rules/layers/0/rules/0",
+            "arbitrary_code_executed": false
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "general_mapping_and_cross_language_all_operators",
+          "description": "inert mapping metadata is accepted but no general mapping semantics or Zig parity for every operator is proved",
+          "status": "gap",
+          "test_node": "python/tests/test_segmentation_30_acceptance.py::Segmentation30AcceptanceTests::test_30_16_declarative_interpreter_rejects_unknown_fields_and_repeats",
+          "evidence": {},
+          "gap": "通用映射执行语义未定义，且本批只在 Python 验证有限操作符；不能宣称全部声明类型跨语言一致。",
+          "needed": "登记映射语义并补每种已支持操作符的双语言向量与越界矩阵。"
+        }
+      ],
+      "residual_gaps": [
+        "通用映射执行语义未定义，且本批只在 Python 验证有限操作符；不能宣称全部声明类型跨语言一致。"
+      ]
+    }
+  ],
+  "special_ex_seg_residuals": [
+    {
+      "id": "EX-SEG-007",
+      "status": "partial",
+      "gap": "16 new independent cases/12 groups plus the older debug corpus do not prove the separate 30-positive + 20-abnormal/boundary matrix.",
+      "needed": "Expand independently confirmed annotations to the full 50-case matrix with knowledge versions and all expected fields.",
+      "related_node": "python/tests/test_segment_stream_p0.py::AnnotatedCorpusTests::test_required_annotated_cases_and_offsets"
+    },
+    {
+      "id": "EX-SEG-027",
+      "status": "partial",
+      "gap": "Logical scale/I/O and before-after vectors are measured here, but no cross-process cache or memory-growth benchmark is claimed.",
+      "needed": "Add peak-memory and persistent-cache invalidation measurements if that special card is to be closed."
+    }
+  ]
+}

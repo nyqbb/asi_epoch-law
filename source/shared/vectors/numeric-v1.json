@@ -1,0 +1,132 @@
+{
+  "schema_version": "1.0.0",
+  "format": "numeric-v1-language-neutral-vectors",
+  "id": "numeric-v1",
+  "version": "numeric-v1",
+  "description": "Exact decimal/fixed and binary JSON representations. Decimal text is canonical and non-exponent; fixed scale equals the number of fractional digits. Binary data is standard padded base64; references require lowercase SHA-256 and byte length. Integer JSON numbers remain arbitrary precision.",
+  "precision_policy": {
+    "decimal_coefficient_max_digits": 1000,
+    "decimal_max_fractional_scale": 1000,
+    "decimal_max_positive_exponent": 1000,
+    "fixed_max_scale": 18,
+    "division_default_significant_digits": 34,
+    "division_default_rounding": "half_even",
+    "division_by_zero": "NUMBER_INVALID with details.reason=division_by_zero",
+    "non_integer_input": "parse as exact decimal; never host binary float",
+    "large_integer": "arbitrary precision subject to parser integer-digit bound; business widths are field-specific"
+  },
+  "vectors": [
+    {
+      "id": "decimal-positive-scale",
+      "kind": "roundtrip",
+      "value": {"$type": "decimal-v1", "$version": "numeric-v1", "value": "0.10"},
+      "decode": {"decimal": "0.10"},
+      "canonical_json": "{\"$type\":\"decimal-v1\",\"$version\":\"numeric-v1\",\"value\":\"0.10\"}"
+    },
+    {
+      "id": "decimal-negative-zero",
+      "kind": "roundtrip",
+      "value": {"$type": "decimal-v1", "$version": "numeric-v1", "value": "-0.00"},
+      "decode": {"decimal": "-0.00"},
+      "canonical_json": "{\"$type\":\"decimal-v1\",\"$version\":\"numeric-v1\",\"value\":\"-0.00\"}"
+    },
+    {
+      "id": "decimal-huge-exact",
+      "kind": "roundtrip",
+      "value": {"$type": "decimal-v1", "$version": "numeric-v1", "value": "123456789012345678901234567890.000000000000000001"},
+      "decode": {"decimal": "123456789012345678901234567890.000000000000000001"},
+      "canonical_json": "{\"$type\":\"decimal-v1\",\"$version\":\"numeric-v1\",\"value\":\"123456789012345678901234567890.000000000000000001\"}"
+    },
+    {
+      "id": "fixed-four-places",
+      "kind": "roundtrip",
+      "value": {"$type": "fixed-v1", "$version": "numeric-v1", "value": "12.3400", "scale": 4},
+      "decode": {"decimal": "12.3400"},
+      "canonical_json": "{\"$type\":\"fixed-v1\",\"$version\":\"numeric-v1\",\"scale\":4,\"value\":\"12.3400\"}"
+    },
+    {
+      "id": "fixed-zero-scale",
+      "kind": "roundtrip",
+      "value": {"$type": "fixed-v1", "$version": "numeric-v1", "value": "-42", "scale": 0},
+      "decode": {"decimal": "-42"},
+      "canonical_json": "{\"$type\":\"fixed-v1\",\"$version\":\"numeric-v1\",\"scale\":0,\"value\":\"-42\"}"
+    },
+    {
+      "id": "binary-base64-bytes",
+      "kind": "roundtrip",
+      "value": {"$type": "binary-v1", "$version": "numeric-v1", "media_type": "application/octet-stream", "data": "AAEC/w=="},
+      "decode": {"base64": "AAEC/w==", "length": 4},
+      "canonical_json": "{\"$type\":\"binary-v1\",\"$version\":\"numeric-v1\",\"data\":\"AAEC/w==\",\"media_type\":\"application/octet-stream\"}"
+    },
+    {
+      "id": "binary-empty",
+      "kind": "roundtrip",
+      "value": {"$type": "binary-v1", "$version": "numeric-v1", "media_type": "application/octet-stream", "data": ""},
+      "decode": {"base64": "", "length": 0},
+      "canonical_json": "{\"$type\":\"binary-v1\",\"$version\":\"numeric-v1\",\"data\":\"\",\"media_type\":\"application/octet-stream\"}"
+    },
+    {
+      "id": "binary-reference",
+      "kind": "validate_only",
+      "value": {"$type": "binary-v1", "$version": "numeric-v1", "media_type": "image/png", "uri": "memory://blob/abc", "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef", "length": 1234},
+      "decode": {"reference": true, "length": 1234},
+      "canonical_json": "{\"$type\":\"binary-v1\",\"$version\":\"numeric-v1\",\"length\":1234,\"media_type\":\"image/png\",\"sha256\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"uri\":\"memory://blob/abc\"}"
+    },
+    {
+      "id": "divide-terminating",
+      "kind": "division",
+      "dividend": "1",
+      "divisor": "8",
+      "precision": 34,
+      "rounding": "half_even",
+      "result": "0.125"
+    },
+    {
+      "id": "divide-rounded-half-even",
+      "kind": "division",
+      "dividend": "1",
+      "divisor": "3",
+      "precision": 8,
+      "rounding": "half_even",
+      "result": "0.33333333"
+    },
+    {
+      "id": "divide-by-zero",
+      "kind": "error",
+      "dividend": "1",
+      "divisor": "0.00",
+      "code": "NUMBER_INVALID",
+      "reason": "division_by_zero"
+    },
+    {
+      "id": "invalid-decimal-exponent-text",
+      "kind": "invalid",
+      "value": {"$type": "decimal-v1", "$version": "numeric-v1", "value": "1e3"},
+      "code": "DECIMAL_INVALID"
+    },
+    {
+      "id": "invalid-decimal-version",
+      "kind": "invalid",
+      "value": {"$type": "decimal-v1", "$version": "numeric-v0", "value": "1.0"},
+      "code": "SCHEMA_VERSION_UNSUPPORTED"
+    },
+    {
+      "id": "invalid-fixed-scale",
+      "kind": "invalid",
+      "value": {"$type": "fixed-v1", "$version": "numeric-v1", "value": "1.00", "scale": 1},
+      "code": "DECIMAL_INVALID"
+    },
+    {
+      "id": "invalid-base64",
+      "kind": "invalid",
+      "value": {"$type": "binary-v1", "$version": "numeric-v1", "data": "AAEC/w"},
+      "code": "JSON_VALUE_INVALID"
+    },
+    {
+      "id": "invalid-binary-both-forms",
+      "kind": "invalid",
+      "value": {"$type": "binary-v1", "$version": "numeric-v1", "data": "AA==", "uri": "memory://blob/abc", "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef", "length": 1},
+      "code": "JSON_VALUE_INVALID"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+#!/workspace/.tools/python-3.15.2/bin/python3.15
+
+from idlelib.pyshell import main
+if __name__ == '__main__':
+    main()

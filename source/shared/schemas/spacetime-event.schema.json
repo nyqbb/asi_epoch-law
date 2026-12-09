@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://superintelligence.local/schemas/spacetime-event.schema.json",
+  "title": "时空轨迹操作事件 spacetime.event v1",
+  "description": "哈希链事件；sequence 在 trajectory_id 内单调递增，previous_hash/event_hash 使用小写 SHA-256。",
+  "type": "object",
+  "required": ["trajectory_id", "sequence", "operation", "payload", "result", "previous_hash", "event_hash"],
+  "properties": {
+    "trajectory_id": {"type": "string", "minLength": 1, "maxLength": 512},
+    "sequence": {"type": "integer", "minimum": 1},
+    "operation": {"type": "string", "minLength": 1, "maxLength": 128},
+    "payload": {"type": "object", "additionalProperties": true},
+    "result": {"type": "object", "additionalProperties": true},
+    "previous_hash": {"type": "string", "minLength": 64, "maxLength": 64},
+    "event_hash": {"type": "string", "minLength": 64, "maxLength": 64},
+    "frame": {"type": "object", "additionalProperties": true},
+    "rule_versions": {"type": "object", "additionalProperties": true},
+    "extensions": {"type": "object", "additionalProperties": true}
+  },
+  "additionalProperties": false
+}

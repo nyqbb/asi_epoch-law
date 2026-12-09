@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0.0",
+  "id": "PR-13",
+  "version": "1.0.0",
+  "name": "命名实体识别候选",
+  "output_kind": "entity.candidates",
+  "variables": [
+    "token_result",
+    "source_text",
+    "entity_types",
+    "max_entities"
+  ],
+  "body": "根据 token_result={{token_result}}、source_text={{source_text}} 和 entity_types={{entity_types}} 识别实体候选；最多 max_entities={{max_entities}} 个。实体文本必须能由 source_text[start:end] 精确截取；不得虚构人物、地点或机构；嵌套实体分别列出并标记 parent_candidate；无法确定类型时 type=unknown 并给候选，不编造置信概率。输出 entities[{text,start,end,token_indexes,type,type_candidates,parent_index,evidence,confidence_level}]、ambiguities[]。",
+  "call_mapping": {
+    "render": "prompt.render",
+    "validate_candidate": "prompt.validate_candidate",
+    "request": "openai.request",
+    "enqueue": "openai.enqueue"
+  }
+}

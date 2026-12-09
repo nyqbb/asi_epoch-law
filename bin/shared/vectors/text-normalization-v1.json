@@ -1,0 +1,167 @@
+{
+  "schema_version": "1.0.0",
+  "format": "10-02-text-normalization-v1",
+  "id": "text-normalization-v1",
+  "description": "Language-neutral reusable samples for exact code-point spans, conservative query-key mapping and deterministic string sets. These are not part of core-v1 and do not assert Zig support for query-key normalization.",
+  "coordinate_policy": {
+    "source_offsets": "Unicode code-point half-open [start,end), length in code points, plus UTF-8 byte offsets",
+    "grapheme_clusters": false,
+    "source_rewrite": false,
+    "query_mapping": "many-to-one; query code points carry enclosing source normalization groups; partial group matches are rejected",
+    "sorting": "Unicode code-point key order; no locale or hash-order dependency"
+  },
+  "execution_status": {
+    "python": "implemented in segmentation.py and exercised by tests/python/test_text_normalization_10_02.py",
+    "zig": "not_implemented_for_query_key_normalization; existing core-v1 offsets remain the cross-language baseline",
+    "cross_language_claim": "fixture reuse only, not a Python/Zig parity pass for these new fields"
+  },
+  "vectors": [
+    {
+      "id": "mixed-script-nfc-span",
+      "text": "A汉😀e\u0301",
+      "start": 1,
+      "end": 5,
+      "normalization": "NFC",
+      "expected": {
+        "text_length": 5,
+        "utf8_length": 11,
+        "offsets": [0, 1, 4, 8, 9, 11],
+        "span_text": "汉😀e\u0301",
+        "span_length": 4,
+        "utf8_start": 1,
+        "utf8_end": 11,
+        "normalized_text": "A汉😀é",
+        "query_start": 1,
+        "query_end": 4,
+        "mapped_source_start": 1,
+        "mapped_source_end": 5
+      }
+    },
+    {
+      "id": "composed-to-nfd",
+      "text": "é",
+      "start": 0,
+      "end": 1,
+      "normalization": "NFD",
+      "expected": {
+        "text_length": 1,
+        "utf8_length": 2,
+        "offsets": [0, 2],
+        "span_text": "é",
+        "span_length": 1,
+        "utf8_start": 0,
+        "utf8_end": 2,
+        "normalized_text": "e\u0301",
+        "query_start": 0,
+        "query_end": 2,
+        "mapped_source_start": 0,
+        "mapped_source_end": 1,
+        "match_key": "e\u0301",
+        "match_source_start": 0,
+        "match_source_end": 1
+      }
+    },
+    {
+      "id": "fullwidth-latin-casefold",
+      "text": "ＡＢＣ",
+      "start": 0,
+      "end": 3,
+      "normalization": {"form": "NFKC", "casefold": true, "width": true},
+      "expected": {
+        "text_length": 3,
+        "utf8_length": 9,
+        "offsets": [0, 3, 6, 9],
+        "span_text": "ＡＢＣ",
+        "span_length": 3,
+        "utf8_start": 0,
+        "utf8_end": 9,
+        "normalized_text": "abc",
+        "query_start": 0,
+        "query_end": 3,
+        "mapped_source_start": 0,
+        "mapped_source_end": 3,
+        "match_key": "abc",
+        "match_source_start": 0,
+        "match_source_end": 3
+      }
+    },
+    {
+      "id": "arabic-lam-alef-nfkc",
+      "text": "ﻻ",
+      "start": 0,
+      "end": 1,
+      "normalization": "NFKC",
+      "expected": {
+        "text_length": 1,
+        "utf8_length": 3,
+        "offsets": [0, 3],
+        "span_text": "ﻻ",
+        "span_length": 1,
+        "utf8_start": 0,
+        "utf8_end": 3,
+        "normalized_text": "لا",
+        "query_start": 0,
+        "query_end": 2,
+        "mapped_source_start": 0,
+        "mapped_source_end": 1,
+        "match_key": "لا",
+        "match_source_start": 0,
+        "match_source_end": 1
+      }
+    },
+    {
+      "id": "crlf-whitespace-query-only",
+      "text": "A\r\nB",
+      "start": 1,
+      "end": 3,
+      "normalization": {"form": "NFC", "casefold": true, "whitespace": "collapse"},
+      "expected": {
+        "text_length": 4,
+        "utf8_length": 4,
+        "offsets": [0, 1, 2, 3, 4],
+        "span_text": "\r\n",
+        "span_length": 2,
+        "utf8_start": 1,
+        "utf8_end": 3,
+        "normalized_text": "a b",
+        "query_start": 1,
+        "query_end": 2,
+        "mapped_source_start": 1,
+        "mapped_source_end": 3
+      }
+    },
+    {
+      "id": "family-emoji-codepoints",
+      "text": "👨‍👩‍👧‍👦",
+      "start": 0,
+      "end": 7,
+      "normalization": "NFC",
+      "expected": {
+        "text_length": 7,
+        "utf8_length": 25,
+        "offsets": [0, 4, 7, 11, 14, 18, 21, 25],
+        "span_text": "👨‍👩‍👧‍👦",
+        "span_length": 7,
+        "utf8_start": 0,
+        "utf8_end": 25,
+        "normalized_text": "👨‍👩‍👧‍👦",
+        "query_start": 0,
+        "query_end": 7,
+        "mapped_source_start": 0,
+        "mapped_source_end": 7
+      }
+    }
+  ],
+  "string_set_cases": [
+    {
+      "normalization": "none",
+      "values": ["\u00e9", "e\u0301", "e\u0301", "A", "a"],
+      "expected": ["A", "a", "e\u0301", "\u00e9"]
+    },
+    {
+      "normalization": "NFC_casefold",
+      "values": ["é", "É", "é", "é", "Z", "a"],
+      "expected": ["a", "z", "é"]
+    }
+  ]
+}

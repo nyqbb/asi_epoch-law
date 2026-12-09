@@ -1,0 +1,3145 @@
+{
+  "schema_version": "1.0.0",
+  "registry_version": "1.0.0",
+  "requirement_id": "10-11",
+  "scope": "仓库内 python/superintelligence、zig/src 与 shared 数据；测试代码可使用 unittest/tempfile/mock，但同样不得访问真实网络。宿主适配器不在本仓库内，需按同一清单另行审查。",
+  "enforcement": "本文件是人工与测试可读取的审查基线，不替代操作系统沙箱、代码扫描或宿主权限 enforcement；新增导入、I/O 或动态执行必须先更新对应模块规则并通过评审。",
+  "default_rule": "未明确允许的第三方包、网络、环境秘密、系统时钟、随机源、任意动态执行和外部 Schema 引用一律禁止；纯逻辑模块不得直接进行文件或进程 I/O。",
+  "standard_profiles": [
+    {
+      "id": "DEPPROF-PY-PURE",
+      "language": "python",
+      "allowed_import_roots": [
+        "__future__",
+        "base64",
+        "binascii",
+        "collections",
+        "collections.abc",
+        "contextlib",
+        "dataclasses",
+        "decimal",
+        "hashlib",
+        "json",
+        "math",
+        "re",
+        "struct",
+        "typing",
+        "unicodedata"
+      ],
+      "allowed_capabilities": [
+        "精确整数与 Decimal",
+        "确定性排序和哈希内容摘要",
+        "纯数据结构与类型标注",
+        "JSON 解析/序列化"
+      ],
+      "forbidden_capabilities": [
+        "文件系统",
+        "网络",
+        "子进程",
+        "系统时钟",
+        "随机源",
+        "环境变量",
+        "动态导入或执行"
+      ]
+    },
+    {
+      "id": "DEPPROF-PY-STORAGE",
+      "language": "python",
+      "allowed_import_roots": [
+        "__future__",
+        "base64",
+        "contextlib",
+        "copy",
+        "fcntl",
+        "hashlib",
+        "msvcrt",
+        "os",
+        "pathlib",
+        "shutil",
+        "tempfile",
+        "threading",
+        "typing"
+      ],
+      "extends": "DEPPROF-PY-PURE",
+      "allowed_capabilities": [
+        "限定 state_root 下的 JSON/JSONL 读写",
+        "fsync 与 os.replace 原子替换",
+        "Unix fcntl 或 Windows msvcrt 进程间文件锁",
+        "PathLike 类型和路径处理"
+      ],
+      "restrictions": [
+        "os 仅允许 SEEK_END、fsync、replace、PathLike 等文件操作，不允许 os.environ、system、popen 或网络相关 API。",
+        "所有路径必须由显式 root 或请求文件路径得到，不扫描无关目录，不读取环境变量。",
+        "索引和缓存不是权威数据，原始 JSONL 不得被索引重建删除或覆盖。"
+      ]
+    },
+    {
+      "id": "DEPPROF-PY-ASSET-READER",
+      "language": "python",
+      "allowed_import_roots": [
+        "pathlib"
+      ],
+      "extends": "DEPPROF-PY-PURE",
+      "allowed_capabilities": [
+        "读取调用方显式指定的 Schema/规则/提示词文件或仓库内 shared 只读资产"
+      ],
+      "restrictions": [
+        "路径必须限制在声明的 SCHEMA_DIR 或提示词注册表根目录，拒绝绝对路径穿越和符号链接逃逸。",
+        "只读；不得写 shared/spec、shared/schemas 或提示词注册表。"
+      ]
+    },
+    {
+      "id": "DEPPROF-PY-PATH-TYPES",
+      "language": "python",
+      "allowed_import_roots": [
+        "pathlib"
+      ],
+      "extends": "DEPPROF-PY-PURE",
+      "allowed_capabilities": [
+        "PathLike 类型标注；不得直接打开、读写或扫描文件系统"
+      ],
+      "restrictions": [
+        "pathlib 导入只用于兼容类型；新增实际文件调用必须改用具有明确 root 和 io_permission 的模块并更新审查表。"
+      ]
+    },
+    {
+      "id": "DEPPROF-PY-PROCESS",
+      "language": "python",
+      "allowed_import_roots": [
+        "argparse",
+        "sys"
+      ],
+      "extends": "DEPPROF-PY-STORAGE",
+      "allowed_capabilities": [
+        "命令行参数、stdin/stdout/stderr 和进程退出码"
+      ],
+      "restrictions": [
+        "sys 不得用于读取环境、动态导入或绕过模块权限；除 logic_registry 的显式可信加载例外。"
+      ]
+    },
+    {
+      "id": "DEPPROF-PY-RESOURCE",
+      "language": "python",
+      "allowed_import_roots": [
+        "argparse",
+        "resource",
+        "sys"
+      ],
+      "extends": "DEPPROF-PY-STORAGE",
+      "allowed_capabilities": [
+        "可选当前进程 peak RSS 读取",
+        "资源报告 CLI 的参数、stdin/stdout 与退出码",
+        "读取显式请求的资源 JSON 文件"
+      ],
+      "restrictions": [
+        "getrusage 仅在 collect_process_usage/include_rss 显式请求时调用；默认报告不得读取系统资源。",
+        "resource 不可用时输出 unavailable 与原因，不得伪造 RSS；不访问网络、环境变量或其他进程。"
+      ]
+    },
+    {
+      "id": "DEPPROF-PY-TRUSTED-LOADER",
+      "language": "python",
+      "allowed_import_roots": [
+        "ast",
+        "sys"
+      ],
+      "extends": "DEPPROF-PY-STORAGE",
+      "allowed_capabilities": [
+        "AST 静态检查、compile/exec 显式注册的可信逻辑版本、临时 sys.modules 注册"
+      ],
+      "restrictions": [
+        "只加载通过来源路径、哈希、入口和依赖声明校验的代码；注册和元数据读取不得导入代码。",
+        "exec 不是通用表达式求值，不接收用户任意表达式；该加载器不是沙箱，CPU、内存、网络和文件权限必须由宿主隔离。"
+      ]
+    },
+    {
+      "id": "DEPPROF-ZIG-CORE",
+      "language": "zig",
+      "allowed_import_roots": [
+        "std"
+      ],
+      "allowed_capabilities": [
+        "std.json",
+        "std.mem/Allocator/ArenaAllocator",
+        "std.fmt",
+        "std.ascii/unicode",
+        "std.math",
+        "std.Io",
+        "std.process.Init",
+        "std.Build"
+      ],
+      "forbidden_capabilities": [
+        "第三方 Zig 包",
+        "网络客户端",
+        "未注入的系统时钟或随机数",
+        "环境秘密",
+        "动态代码加载",
+        "媒体编解码库"
+      ],
+      "restrictions": [
+        "std.Io 仅用于 main 的 stdin、stdout 和显式请求文件；核心 segment/text/frequency/spacetime/prompt/jsonutil 不直接访问文件系统或网络。",
+        "构建步骤只编译本仓库 src，不抓取远程依赖。"
+      ]
+    },
+    {
+      "id": "DEPPROF-PY-TEST",
+      "language": "python",
+      "allowed_import_roots": [
+        "__future__",
+        "ast",
+        "base64",
+        "collections",
+        "concurrent",
+        "contextlib",
+        "copy",
+        "decimal",
+        "functools",
+        "gc",
+        "hashlib",
+        "importlib",
+        "io",
+        "json",
+        "math",
+        "os",
+        "pathlib",
+        "re",
+        "shutil",
+        "subprocess",
+        "sys",
+        "tempfile",
+        "test_cross_language",
+        "tests",
+        "threading",
+        "time",
+        "traceback",
+        "typing",
+        "unittest",
+        "warnings"
+      ],
+      "extends": "DEPPROF-PY-PURE",
+      "allowed_capabilities": [
+        "unittest、mock、临时目录、测试夹具和并发线程",
+        "仅启动本仓库 Zig/Python 被测进程的本地 subprocess",
+        "显式临时状态根与垃圾回收/资源清理"
+      ],
+      "restrictions": [
+        "不得访问真实网络、外部模型、环境秘密或真实用户目录；宿主适配器测试须使用注入的假实现。",
+        "subprocess 只允许本仓库构建/测试命令，禁止 shell=True 执行请求字符串。",
+        "测试模块不是生产依赖，不得被 python/superintelligence 生产模块导入。",
+        "test_cross_language 与 tests 仅允许测试辅助模块/测试包内引用；生产模块不得反向依赖测试。"
+      ]
+    }
+  ],
+  "modules": [
+    {
+      "id": "MOD-SHARED-SPEC",
+      "language": "json_data",
+      "path": "shared/spec",
+      "standard_profile_refs": [],
+      "internal_module_refs": [],
+      "allowed_data_refs": [
+        "shared/spec/error_catalog.json",
+        "shared/task_inventory.json",
+        "需求原文中的 00-01/00-02/00-11/00-12/10-11/60-04/60-05/90-10/90-11/90-12 与 SEG-D01～18"
+      ],
+      "io_permission": "read_only_registry_data",
+      "third_party": false,
+      "notes": "登记数据不包含可执行代码、远程 $ref、秘密或空占位字符串。"
+    },
+    {
+      "id": "MOD-SHARED-SCHEMA",
+      "language": "json_schema_data",
+      "path": "shared/schemas",
+      "standard_profile_refs": [],
+      "internal_module_refs": [],
+      "allowed_data_refs": [
+        "shared/schemas/*.schema.json",
+        "shared/schemas/contract_examples.json"
+      ],
+      "io_permission": "read_only_schema_assets",
+      "third_party": false,
+      "notes": "只使用本仓库校验器支持的 JSON Schema 关键字，不联网解析 $ref。"
+    },
+    {
+      "id": "MOD-SHARED-PROMPTS",
+      "language": "json_data",
+      "path": "shared/prompts",
+      "standard_profile_refs": [],
+      "internal_module_refs": [],
+      "allowed_data_refs": [
+        "shared/prompts/registry.json",
+        "shared/prompts/common.json",
+        "shared/prompts/PR-01～PR-16/1.0.0.json"
+      ],
+      "io_permission": "read_only_prompt_assets",
+      "third_party": false,
+      "notes": "提示词是模板和候选约束，不是自动生效的知识、规则或代码。"
+    },
+    {
+      "id": "MOD-PY-PATHS",
+      "language": "python",
+      "path": "python/superintelligence/paths.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-ASSET-READER",
+        "DEPPROF-PY-PROCESS"
+      ],
+      "internal_module_refs": [],
+      "observed_import_roots": [
+        "__future__",
+        "os",
+        "pathlib",
+        "sys"
+      ],
+      "observed_internal_modules": [],
+      "allowed_import_roots": [],
+      "allowed_data_refs": [],
+      "io_permission": "path_calculation_only_no_directory_creation_or_file_reads",
+      "third_party": false,
+      "notes": "集中解析 EL_HOME/EL_SHARED_ROOT/EL_DATA_ROOT/EL_STATE_ROOT，兼容开发树、source 副本和 zipapp 旁资源；不读取凭证、不创建目录、不写权威 data。"
+    },
+    {
+      "id": "MOD-PY-CONTRACTS",
+      "language": "python",
+      "path": "python/superintelligence/contracts.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-PURE"
+      ],
+      "internal_module_refs": [],
+      "io_permission": "none",
+      "third_party": false,
+      "notes": "严格 JSON、精确数值、内容哈希、信封、稳定错误和码点偏移；禁止时钟、随机、网络、环境和文件读取。",
+      "observed_import_roots": [
+        "__future__",
+        "base64",
+        "binascii",
+        "decimal",
+        "hashlib",
+        "json",
+        "math",
+        "re",
+        "typing"
+      ],
+      "observed_internal_modules": [],
+      "allowed_import_roots": []
+    },
+    {
+      "id": "MOD-PY-UTIL",
+      "language": "python",
+      "path": "python/superintelligence/util.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-PURE"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CONTRACTS"
+      ],
+      "io_permission": "none",
+      "third_party": false,
+      "notes": "纯数据校验、深拷贝、JSON Pointer、路径字符串和秘密字段检查。",
+      "observed_import_roots": [
+        "__future__",
+        "typing"
+      ],
+      "observed_internal_modules": [
+        "contracts"
+      ],
+      "allowed_import_roots": []
+    },
+    {
+      "id": "MOD-PY-OPENAI-SERVICE",
+      "language": "python",
+      "path": "python/superintelligence/openai_service.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-PURE",
+        "DEPPROF-PY-PROCESS"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-PATHS",
+        "MOD-PY-SEGMENTATION",
+        "MOD-PY-TASK",
+        "MOD-PY-FILE-MODEL",
+        "MOD-PY-UTIL"
+      ],
+      "allowed_import_roots": [
+        "datetime",
+        "pathlib"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "no direct filesystem access; task state via TaskEngine/RecordStore coordinate reads with bounded page cache",
+      "third_party": false,
+      "notes": "宿主适配层（§6）：OpenAI Chat Completions 全参数面、SSE 流式与 OpenAI 错误信封在此实现；Ollama 兼容面（/api/version|tags|show|chat|generate；Ollama 官方协议默认端口 11434，本项目启动默认 11433）同样在此；每个请求经 openai_to_task 进入消息队列，宿主回执折叠 deterministic 应答；核心保持 model_called=false、不读系统时钟（created/created_at 用确定性逻辑时间）、不一次性加载数据文件。 可选文件模型通道由显式 CLI/宿主配置启用，默认 deterministic；文件回复标记 model_provider=file/model_called=true。",
+      "observed_import_roots": [
+        "__future__",
+        "argparse",
+        "datetime",
+        "http",
+        "json",
+        "pathlib",
+        "typing"
+      ],
+      "observed_internal_modules": [
+        "contracts",
+        "file_model",
+        "segmentation",
+        "task_engine"
+      ],
+      "allowed_forbidden_import_roots": [
+        "http"
+      ],
+      "forbidden_import_exception": "EXC-HTTP-HOST-001"
+    },
+    {
+      "id": "MOD-PY-TEST-OPENAI-SERVICE",
+      "language": "python_test",
+      "path": "tests/python/test_openai_service.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-OPENAI-SERVICE",
+        "MOD-PY-TASK"
+      ],
+      "allowed_import_roots": [],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "回环 HTTP/SSE 集成测试：仅监听 127.0.0.1 随机端口与临时状态根；不访问真实网络、外部模型或环境秘密。",
+      "observed_import_roots": [
+        "__future__",
+        "json",
+        "tempfile",
+        "threading",
+        "unittest",
+        "urllib"
+      ],
+      "observed_internal_modules": [
+        "contracts",
+        "openai_service",
+        "task_engine"
+      ],
+      "allowed_forbidden_import_roots": [
+        "urllib"
+      ],
+      "forbidden_import_exception": "EXC-HTTP-HOST-001"
+    },
+    {
+      "id": "MOD-PY-TEST-CLIENT-RELEASE",
+      "language": "python_test",
+      "path": "tests/python/test_client_release.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-PATHS"
+      ],
+      "allowed_import_roots": [
+        "zipfile"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "temporary_directories_and_source_ast_inspection_only; clear_data execution is intentionally not tested",
+      "third_party": false,
+      "notes": "验证 EL_* 资源路径、归档/UTF-16 密钥扫描和清理计划/备份保护；不执行真实或临时数据清空，不读取或输出密钥。",
+      "observed_import_roots": [
+        "__future__",
+        "ast",
+        "importlib",
+        "io",
+        "json",
+        "os",
+        "pathlib",
+        "sys",
+        "tempfile",
+        "unittest",
+        "zipfile"
+      ],
+      "observed_internal_modules": [
+        "paths"
+      ],
+      "allowed_forbidden_import_roots": [],
+      "forbidden_import_exception": null
+    },
+    {
+      "id": "MOD-PY-VALIDATION",
+      "language": "python",
+      "path": "python/superintelligence/validation.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-ASSET-READER"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-PATHS"
+      ],
+      "io_permission": "read_only_shared_schema_and_error_catalog",
+      "third_party": false,
+      "notes": "仅使用支持的 Schema 子集和标准库；不使用 jsonschema 包、不获取远程 $ref、不执行 schema 表达式。",
+      "observed_import_roots": [
+        "__future__",
+        "json",
+        "math",
+        "pathlib",
+        "typing"
+      ],
+      "observed_internal_modules": [
+        "contracts"
+      ],
+      "allowed_import_roots": []
+    },
+    {
+      "id": "MOD-PY-INODE",
+      "language": "python",
+      "path": "python/superintelligence/inode.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-PURE"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CONTRACTS"
+      ],
+      "io_permission": "none_pure_binary_codec_no_filesystem_network_clock_or_random",
+      "third_party": false,
+      "notes": "可选 .inode 派生索引编解码；固定小端布局，只做纯字节打包/校验，不读写文件、不访问网络或系统时钟；损坏输入返回 valid=false，由上层回退到 JSON 重建。",
+      "observed_import_roots": [
+        "__future__",
+        "hashlib",
+        "struct",
+        "typing"
+      ],
+      "observed_internal_modules": [
+        "contracts"
+      ],
+      "allowed_import_roots": []
+    },
+    {
+      "id": "MOD-PY-STORAGE",
+      "language": "python",
+      "path": "python/superintelligence/storage.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-STORAGE"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-FILE-LOCK",
+        "MOD-PY-PATHS",
+        "MOD-PY-UTIL",
+        "MOD-PY-VALIDATION"
+      ],
+      "io_permission": "read_write_state_root_json_jsonl_index_lock_snapshot_and_temp_files",
+      "third_party": false,
+      "notes": "除 JSON/JSONL/索引/锁外，快照导入导出使用 shutil.copyfile/copyfile/move 与 tempfile.mkdtemp；进程内 RLock 只保护当前实例，不替代 file_lock 的跨进程锁。Windows 通过 ctypes 只读查询 FILE_BASIC_INFO.ChangeTime，避免把创建时间误当内容变更时间。",
+      "observed_import_roots": [
+        "__future__",
+        "base64",
+        "collections",
+        "contextlib",
+        "copy",
+        "ctypes",
+        "hashlib",
+        "os",
+        "pathlib",
+        "shutil",
+        "tempfile",
+        "threading",
+        "typing"
+      ],
+      "observed_internal_modules": [
+        "contracts",
+        "file_lock",
+        "util",
+        "validation"
+      ],
+      "allowed_import_roots": [],
+      "allowed_forbidden_import_roots": [
+        "ctypes"
+      ],
+      "forbidden_import_exception": "EXC-WIN32-CHANGE-TIME-001"
+    },
+    {
+      "id": "MOD-PY-BUSINESS-STORE",
+      "language": "python",
+      "path": "python/superintelligence/business_store.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-STORAGE"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-PATHS",
+        "MOD-PY-STORAGE"
+      ],
+      "io_permission": "read_only_chinese_data_jsonl_and_rule_document_no_index_or_lock_writes",
+      "third_party": false,
+      "notes": "Streams 数据/规则/逻辑 from the protected five-group layout, maps the outer word key without inventing IDs, and rejects runtime writes to data/. The general English JSONL RecordStore remains used for isolated state roots.",
+      "observed_import_roots": [
+        "__future__",
+        "hashlib",
+        "json",
+        "pathlib",
+        "typing"
+      ],
+      "observed_internal_modules": [
+        "contracts",
+        "storage"
+      ],
+      "allowed_import_roots": []
+    },
+    {
+      "id": "MOD-PY-SEGMENTATION",
+      "language": "python",
+      "path": "python/superintelligence/segmentation.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-PURE",
+        "DEPPROF-PY-PATH-TYPES"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-BUSINESS-STORE",
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-UTIL"
+      ],
+      "io_permission": "only_through_explicit_storage_snapshot_port",
+      "third_party": false,
+      "notes": "pathlib 仅为兼容类型导入，未直接执行文件 I/O；实际记录读取经由显式 RecordStore 或只读 BusinessRecordStore。复杂度耗时只能由调用方注入观测值，segmentation 不导入 time，也不使用隐藏时钟。",
+      "observed_import_roots": [
+        "__future__",
+        "collections",
+        "dataclasses",
+        "pathlib",
+        "typing",
+        "unicodedata"
+      ],
+      "observed_internal_modules": [
+        "business_store",
+        "util"
+      ],
+      "allowed_import_roots": [
+        "time"
+      ]
+    },
+    {
+      "id": "MOD-PY-SPACETIME",
+      "language": "python",
+      "path": "python/superintelligence/spacetime.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-STORAGE"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-UTIL"
+      ],
+      "io_permission": "explicit_trajectory_checkpoint_and_session_files_only",
+      "third_party": false,
+      "notes": "纯运算无 I/O；TrajectoryStore/Session 仅在显式命令和 root 下读写轨迹、检查点、会话，fsync 与原子替换不访问网络或时钟。",
+      "observed_import_roots": [
+        "__future__",
+        "decimal",
+        "json",
+        "os",
+        "pathlib",
+        "typing"
+      ],
+      "observed_internal_modules": [
+        "contracts",
+        "util"
+      ],
+      "allowed_import_roots": []
+    },
+    {
+      "id": "MOD-PY-ADAPTERS",
+      "language": "python",
+      "path": "python/superintelligence/adapters.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-STORAGE"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-SPACETIME",
+        "MOD-PY-STORAGE",
+        "MOD-PY-UTIL"
+      ],
+      "io_permission": "explicit_shift_group_files_only_when_save_or_restore_requested",
+      "third_party": false,
+      "notes": "除已解码媒体映射外，shift 持久化可读写显式 root 下 shift-groups.json；os.getpid 仅用于临时/备份文件名，不参与业务排序。",
+      "observed_import_roots": [
+        "__future__",
+        "math",
+        "os",
+        "pathlib",
+        "re",
+        "typing"
+      ],
+      "observed_internal_modules": [
+        "contracts",
+        "spacetime",
+        "storage",
+        "util"
+      ],
+      "allowed_import_roots": []
+    },
+    {
+      "id": "MOD-PY-PROMPTS",
+      "language": "python",
+      "path": "python/superintelligence/prompts.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-ASSET-READER"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-BUSINESS-STORE",
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-PATHS",
+        "MOD-PY-SEGMENTATION",
+        "MOD-PY-UTIL"
+      ],
+      "io_permission": "read_only_shared_prompts_and_logic_provider_config",
+      "third_party": false,
+      "notes": "读取注册表和模板、校验变量、生成外部请求；不调用模型或网络。",
+      "observed_import_roots": [
+        "__future__",
+        "pathlib",
+        "re",
+        "typing"
+      ],
+      "observed_internal_modules": [
+        "business_store",
+        "contracts",
+        "segmentation",
+        "util"
+      ],
+      "allowed_import_roots": []
+    },
+    {
+      "id": "MOD-PY-TASK",
+      "language": "python",
+      "path": "python/superintelligence/task_engine.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-STORAGE"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-ADAPTERS",
+        "MOD-PY-BUSINESS-STORE",
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-FILE-LOCK",
+        "MOD-PY-IDENTIFIERS",
+        "MOD-PY-LOGIC",
+        "MOD-PY-PREPARATION",
+        "MOD-PY-PROMPTS",
+        "MOD-PY-SEGMENTATION",
+        "MOD-PY-SPACETIME",
+        "MOD-PY-STORAGE",
+        "MOD-PY-UTIL",
+        "MOD-PY-VALIDATION"
+      ],
+      "io_permission": "read_write_task_queue_snapshot_files_through_explicit_root",
+      "third_party": false,
+      "notes": "队列/任务/回执去重与恢复；now/id 由调用方或注入上下文提供，file_lock/os.replace 限于显式状态根。",
+      "observed_import_roots": [
+        "__future__",
+        "contextlib",
+        "os",
+        "pathlib",
+        "re",
+        "typing"
+      ],
+      "observed_internal_modules": [
+        "adapters",
+        "business_store",
+        "contracts",
+        "identifiers",
+        "logic_registry",
+        "preparation",
+        "prompts",
+        "segmentation",
+        "spacetime",
+        "storage",
+        "util",
+        "validation"
+      ],
+      "allowed_import_roots": []
+    },
+    {
+      "id": "MOD-PY-FILE-LOCK",
+      "language": "python",
+      "path": "python/superintelligence/file_lock.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-STORAGE"
+      ],
+      "internal_module_refs": [],
+      "io_permission": "explicit_lock_path_open_lock_unlock_and_close_only",
+      "third_party": false,
+      "notes": "Unix 使用 fcntl.flock 持续阻塞；Windows 使用 msvcrt.locking(LK_LOCK) 对锁文件偏移 0 的一个字节进行排他锁定，约 10 秒重试后可能抛错。成功获取后在 finally 解锁，获取失败不进入临界区，不跳过跨进程互斥。",
+      "observed_import_roots": [
+        "__future__",
+        "contextlib",
+        "fcntl",
+        "msvcrt",
+        "os",
+        "pathlib",
+        "typing"
+      ],
+      "observed_internal_modules": [],
+      "allowed_import_roots": []
+    },
+    {
+      "id": "MOD-PY-LOGIC",
+      "language": "python",
+      "path": "python/superintelligence/logic_registry.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TRUSTED-LOADER"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-FILE-LOCK",
+        "MOD-PY-PATHS",
+        "MOD-PY-UTIL"
+      ],
+      "io_permission": "read_write_explicit_logic_registry_and_trusted_source_files",
+      "third_party": false,
+      "notes": "AST 依赖与权限检查、哈希和版本注册；compile/exec 只用于显式可信加载；该加载器不是沙箱，宿主必须另行隔离，禁止网络/秘密/未声明依赖。",
+      "observed_import_roots": [
+        "__future__",
+        "ast",
+        "contextlib",
+        "hashlib",
+        "pathlib",
+        "re",
+        "sys",
+        "typing"
+      ],
+      "observed_internal_modules": [
+        "contracts",
+        "util"
+      ],
+      "allowed_import_roots": []
+    },
+    {
+      "id": "MOD-PY-CLI",
+      "language": "python",
+      "path": "python/superintelligence/cli.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-PROCESS"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-ADAPTERS",
+        "MOD-PY-BUSINESS-STORE",
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-LOGIC",
+        "MOD-PY-PATHS",
+        "MOD-PY-PREPARATION",
+        "MOD-PY-PROMPTS",
+        "MOD-PY-RESOURCE-REPORT",
+        "MOD-PY-SEGMENTATION",
+        "MOD-PY-SPACETIME",
+        "MOD-PY-STORAGE",
+        "MOD-PY-TASK",
+        "MOD-PY-UTIL",
+        "MOD-PY-VALIDATION"
+      ],
+      "io_permission": "stdin_stdout_and_explicit_request_file_only_plus_dispatched_module_io",
+      "third_party": false,
+      "notes": "命令路由和 JSON 信封；os/pathlib 主要用于显式 root/PathLike，不读取环境变量，不执行任意命令字符串。",
+      "observed_import_roots": [
+        "__future__",
+        "json",
+        "os",
+        "pathlib",
+        "sys",
+        "typing"
+      ],
+      "observed_internal_modules": [
+        "adapters",
+        "business_store",
+        "contracts",
+        "logic_registry",
+        "preparation",
+        "prompts",
+        "resource_report",
+        "segmentation",
+        "spacetime",
+        "storage",
+        "task_engine",
+        "util",
+        "validation"
+      ],
+      "allowed_import_roots": []
+    },
+    {
+      "id": "MOD-ZIG-JSONUTIL",
+      "language": "zig",
+      "path": "zig/src/jsonutil.zig",
+      "standard_profile_refs": [
+        "DEPPROF-ZIG-CORE"
+      ],
+      "internal_module_refs": [],
+      "io_permission": "none",
+      "third_party": false,
+      "notes": "JSON 值、解析、重复键和稳定错误；不获取远程 Schema。"
+    },
+    {
+      "id": "MOD-ZIG-TEXT",
+      "language": "zig",
+      "path": "zig/src/text.zig",
+      "standard_profile_refs": [
+        "DEPPROF-ZIG-CORE"
+      ],
+      "internal_module_refs": [
+        "MOD-ZIG-JSONUTIL"
+      ],
+      "io_permission": "none",
+      "third_party": false,
+      "notes": "码点/UTF-8 偏移和文本工具。"
+    },
+    {
+      "id": "MOD-ZIG-FREQUENCY",
+      "language": "zig",
+      "path": "zig/src/frequency.zig",
+      "standard_profile_refs": [
+        "DEPPROF-ZIG-CORE"
+      ],
+      "internal_module_refs": [
+        "MOD-ZIG-JSONUTIL"
+      ],
+      "io_permission": "none",
+      "third_party": false,
+      "notes": "精确词频加法和溢出策略，不依赖宿主默认回绕。"
+    },
+    {
+      "id": "MOD-ZIG-SEGMENT",
+      "language": "zig",
+      "path": "zig/src/segment.zig",
+      "standard_profile_refs": [
+        "DEPPROF-ZIG-CORE"
+      ],
+      "internal_module_refs": [
+        "MOD-ZIG-JSONUTIL",
+        "MOD-ZIG-TEXT"
+      ],
+      "io_permission": "none",
+      "third_party": false,
+      "notes": "确定性分词、规则和候选排序；不读取环境、网络或系统时钟。"
+    },
+    {
+      "id": "MOD-ZIG-SPACETIME",
+      "language": "zig",
+      "path": "zig/src/spacetime.zig",
+      "standard_profile_refs": [
+        "DEPPROF-ZIG-CORE"
+      ],
+      "internal_module_refs": [
+        "MOD-ZIG-JSONUTIL"
+      ],
+      "io_permission": "none",
+      "third_party": false,
+      "notes": "六元素、同维守卫和基础方向转换；未定义高维公式不得伪造。"
+    },
+    {
+      "id": "MOD-ZIG-PROMPT",
+      "language": "zig",
+      "path": "zig/src/prompt.zig",
+      "standard_profile_refs": [
+        "DEPPROF-ZIG-CORE"
+      ],
+      "internal_module_refs": [
+        "MOD-ZIG-JSONUTIL"
+      ],
+      "io_permission": "none",
+      "third_party": false,
+      "notes": "内置只读提示词渲染基线，不调用模型。"
+    },
+    {
+      "id": "MOD-ZIG-TEST",
+      "language": "zig",
+      "path": "zig/src/test_runner.zig",
+      "standard_profile_refs": [
+        "DEPPROF-ZIG-CORE"
+      ],
+      "internal_module_refs": [
+        "MOD-ZIG-JSONUTIL",
+        "MOD-ZIG-COMMANDS"
+      ],
+      "io_permission": "none_in_process_vectors",
+      "third_party": false,
+      "notes": "运行确定性内置或请求提供的向量，不发起外部请求。"
+    },
+    {
+      "id": "MOD-ZIG-COMMANDS",
+      "language": "zig",
+      "path": "zig/src/commands.zig",
+      "standard_profile_refs": [
+        "DEPPROF-ZIG-CORE"
+      ],
+      "internal_module_refs": [
+        "MOD-ZIG-JSONUTIL",
+        "MOD-ZIG-TEXT",
+        "MOD-ZIG-FREQUENCY",
+        "MOD-ZIG-SEGMENT",
+        "MOD-ZIG-SPACETIME",
+        "MOD-ZIG-PROMPT",
+        "MOD-ZIG-TEST"
+      ],
+      "io_permission": "none_dispatch_only",
+      "third_party": false,
+      "notes": "命令名到确定性函数的显式分派，不做动态加载。"
+    },
+    {
+      "id": "MOD-ZIG-MAIN",
+      "language": "zig",
+      "path": "zig/src/main.zig",
+      "standard_profile_refs": [
+        "DEPPROF-ZIG-CORE"
+      ],
+      "internal_module_refs": [
+        "MOD-ZIG-JSONUTIL",
+        "MOD-ZIG-COMMANDS"
+      ],
+      "io_permission": "stdin_stdout_and_one_explicit_json_request_file",
+      "third_party": false,
+      "notes": "单请求 CLI；输入上限 16 MiB，不监听端口或提供网络服务。"
+    },
+    {
+      "id": "MOD-ZIG-CORE",
+      "language": "zig",
+      "path": "zig/src",
+      "standard_profile_refs": [
+        "DEPPROF-ZIG-CORE"
+      ],
+      "internal_module_refs": [
+        "MOD-ZIG-MAIN",
+        "MOD-ZIG-COMMANDS",
+        "MOD-ZIG-JSONUTIL",
+        "MOD-ZIG-TEXT",
+        "MOD-ZIG-FREQUENCY",
+        "MOD-ZIG-SEGMENT",
+        "MOD-ZIG-SPACETIME",
+        "MOD-ZIG-PROMPT",
+        "MOD-ZIG-TEST"
+      ],
+      "io_permission": "only_main_cli_io",
+      "third_party": false,
+      "notes": "Zig 标准库实现的总模块引用，不表示与 Python 直接互调或命令集合完全相同。"
+    },
+    {
+      "id": "MOD-PY-INIT",
+      "language": "python",
+      "path": "python/superintelligence/__init__.py",
+      "third_party": false,
+      "standard_profile_refs": [
+        "DEPPROF-PY-PURE"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CONTRACTS"
+      ],
+      "io_permission": "none",
+      "notes": "包版本与 SCHEMA_VERSION 导出；不执行 CLI、不读取环境或隐式初始化存储。",
+      "observed_import_roots": [],
+      "observed_internal_modules": [
+        "contracts"
+      ],
+      "allowed_import_roots": []
+    },
+    {
+      "id": "MOD-PY-MAIN",
+      "language": "python",
+      "path": "python/superintelligence/__main__.py",
+      "third_party": false,
+      "standard_profile_refs": [
+        "DEPPROF-PY-PROCESS"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CLI"
+      ],
+      "io_permission": "delegates_cli_process_io",
+      "notes": "python -m superintelligence 的唯一模块入口；SystemExit 仅传递 CLI 退出码。",
+      "observed_import_roots": [],
+      "observed_internal_modules": [
+        "cli"
+      ],
+      "allowed_import_roots": []
+    },
+    {
+      "id": "MOD-PY-IDENTIFIERS",
+      "language": "python",
+      "path": "python/superintelligence/identifiers.py",
+      "third_party": false,
+      "standard_profile_refs": [
+        "DEPPROF-PY-PURE"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CONTRACTS"
+      ],
+      "io_permission": "none",
+      "notes": "cid-v1 规范化标识、显式 host/逻辑时间和序列；不读取系统时钟、UUID、随机源或环境。",
+      "observed_import_roots": [
+        "__future__",
+        "collections",
+        "hashlib",
+        "re",
+        "typing"
+      ],
+      "observed_internal_modules": [
+        "contracts"
+      ],
+      "allowed_import_roots": []
+    },
+    {
+      "id": "MOD-PY-PREPARATION",
+      "language": "python",
+      "path": "python/superintelligence/preparation.py",
+      "third_party": false,
+      "standard_profile_refs": [
+        "DEPPROF-PY-PURE"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-UTIL"
+      ],
+      "io_permission": "none",
+      "notes": "纯数据准备和树操作；存储读取由 CLI/调用方通过显式记录快照提供。",
+      "observed_import_roots": [
+        "__future__",
+        "re",
+        "typing"
+      ],
+      "observed_internal_modules": [
+        "contracts",
+        "util"
+      ],
+      "allowed_import_roots": []
+    },
+    {
+      "id": "MOD-PY-RESOURCE-REPORT",
+      "language": "python",
+      "path": "python/superintelligence/resource_report.py",
+      "third_party": false,
+      "standard_profile_refs": [
+        "DEPPROF-PY-RESOURCE"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-UTIL"
+      ],
+      "io_permission": "optional_explicit_rss_and_report_cli_file_or_stdin",
+      "notes": "从已观察结果生成确定性资源报告；只有显式 collect_process_usage/include_rss 才读取当前进程 RSS，不测量或伪造宿主峰值。",
+      "observed_import_roots": [
+        "__future__",
+        "argparse",
+        "json",
+        "math",
+        "pathlib",
+        "resource",
+        "sys",
+        "typing"
+      ],
+      "observed_internal_modules": [
+        "contracts",
+        "util"
+      ],
+      "allowed_import_roots": []
+    },
+    {
+      "id": "MOD-PY-TEST-ADAPTERS-P0",
+      "language": "python_test",
+      "path": "tests/python/test_adapters_p0.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-ADAPTERS",
+        "MOD-PY-CONTRACTS"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "测试专用模块；允许 unittest/tempfile/mock 和本地被测进程，不进入生产 import 图，不访问真实网络或外部模型。",
+      "observed_import_roots": [
+        "__future__",
+        "pathlib",
+        "sys",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-PY-TEST-BOUNDED-CACHE",
+      "language": "python_test",
+      "path": "tests/python/test_bounded_cache.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-STORAGE"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "测试专用模块；允许 unittest/tempfile/mock 和本地被测进程，不进入生产 import 图，不访问真实网络或外部模型。",
+      "observed_import_roots": [
+        "__future__",
+        "concurrent",
+        "copy",
+        "json",
+        "os",
+        "pathlib",
+        "subprocess",
+        "sys",
+        "tempfile",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-PY-TEST-COMPACTION-P0",
+      "language": "python_test",
+      "path": "tests/python/test_compaction_p0.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-STORAGE"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "测试专用模块；允许 unittest/tempfile/mock 和本地被测进程，不进入生产 import 图，不访问真实网络或外部模型。",
+      "observed_import_roots": [
+        "__future__",
+        "json",
+        "os",
+        "pathlib",
+        "subprocess",
+        "sys",
+        "tempfile",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-PY-TEST-CROSS-LANGUAGE",
+      "language": "python_test",
+      "path": "tests/python/test_cross_language.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CLI",
+        "MOD-PY-CONTRACTS"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "测试专用模块；统一承接 Python 发起的 Zig 构建、测试与单请求 CLI 子进程，不进入生产 import 图，不访问真实网络或外部模型。",
+      "observed_import_roots": [
+        "__future__",
+        "copy",
+        "functools",
+        "json",
+        "os",
+        "pathlib",
+        "shutil",
+        "subprocess",
+        "sys",
+        "typing",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-PY-TEST-E2E-ACCEPTANCE",
+      "language": "python_test",
+      "path": "tests/python/test_e2e_acceptance.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-ADAPTERS",
+        "MOD-PY-CLI",
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-LOGIC",
+        "MOD-PY-SEGMENTATION",
+        "MOD-PY-STORAGE",
+        "MOD-PY-TASK",
+        "MOD-PY-VALIDATION"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "测试专用模块；允许 unittest/tempfile/mock 和本地被测进程，不进入生产 import 图，不访问真实网络或外部模型。",
+      "observed_import_roots": [
+        "__future__",
+        "hashlib",
+        "importlib",
+        "json",
+        "os",
+        "pathlib",
+        "re",
+        "shutil",
+        "subprocess",
+        "sys",
+        "tempfile",
+        "test_cross_language",
+        "traceback",
+        "unittest"
+      ],
+      "allowed_import_roots": [
+        "test_cross_language"
+      ]
+    },
+    {
+      "id": "MOD-PY-TEST-E2E-LINEAGE-FINAL",
+      "language": "python_test",
+      "path": "tests/python/test_e2e_lineage_final.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-ADAPTERS",
+        "MOD-PY-CLI",
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-LOGIC",
+        "MOD-PY-PROMPTS",
+        "MOD-PY-RESOURCE-REPORT",
+        "MOD-PY-SEGMENTATION",
+        "MOD-PY-SPACETIME",
+        "MOD-PY-STORAGE",
+        "MOD-PY-TASK"
+      ],
+      "allowed_data_refs": [
+        "shared/acceptance/evidence/lineage/E2E-01.json through E2E-24.json",
+        "shared/prompts/PR-01/1.0.0.json"
+      ],
+      "io_permission": "test_tempdirs_scenario_registry_and_lineage_evidence_only",
+      "third_party": false,
+      "notes": "E2E 场景专用真实队列/步骤/run/version/memory 血缘断言；step_handlers 仅由测试进程显式注册，不导入模型输出代码，不访问网络或外部模型。辅助审计记忆缺少 worker run/message 扩展时如实记录，不伪造 causation_id。",
+      "observed_import_roots": [
+        "__future__",
+        "hashlib",
+        "json",
+        "pathlib",
+        "sys",
+        "tempfile",
+        "test_cross_language",
+        "test_e2e_acceptance",
+        "unittest"
+      ],
+      "allowed_import_roots": [
+        "test_cross_language",
+        "test_e2e_acceptance"
+      ]
+    },
+    {
+      "id": "MOD-PY-TEST-E2E-SCENE-FINAL",
+      "language": "python_test",
+      "path": "tests/python/test_e2e_scene_final.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CLI",
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-SEGMENTATION",
+        "MOD-PY-STORAGE",
+        "MOD-PY-TASK"
+      ],
+      "allowed_import_roots": [
+        "test_cross_language",
+        "test_logic_task_p0"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "测试专用模块；允许 unittest/tempfile/mock 和本地被测进程，不进入生产 import 图，不访问真实网络或外部模型。",
+      "observed_import_roots": [
+        "__future__",
+        "copy",
+        "json",
+        "pathlib",
+        "sys",
+        "tempfile",
+        "test_cross_language",
+        "test_logic_task_p0",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-PY-TEST-E2E-STORAGE-FINAL",
+      "language": "python_test",
+      "path": "tests/python/test_e2e_storage_final.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-ADAPTERS",
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-SEGMENTATION",
+        "MOD-PY-STORAGE"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "测试专用模块；允许 unittest/tempfile/mock 和本地被测进程，不进入生产 import 图，不访问真实网络或外部模型。",
+      "observed_import_roots": [
+        "__future__",
+        "hashlib",
+        "json",
+        "os",
+        "pathlib",
+        "sys",
+        "tempfile",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-PY-TEST-E2E-TASK-FINAL",
+      "language": "python_test",
+      "path": "tests/python/test_e2e_task_final.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-ADAPTERS",
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-TASK"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "测试专用模块；允许 unittest/tempfile/mock 和本地被测进程，不进入生产 import 图，不访问真实网络或外部模型。",
+      "observed_import_roots": [
+        "__future__",
+        "copy",
+        "json",
+        "pathlib",
+        "sys",
+        "tempfile",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-PY-TEST-FOUNDATION-ACCEPTANCE",
+      "language": "python_test",
+      "path": "tests/python/test_foundation_acceptance.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CLI",
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-PREPARATION",
+        "MOD-PY-RESOURCE-REPORT",
+        "MOD-PY-SEGMENTATION",
+        "MOD-PY-SPACETIME",
+        "MOD-PY-STORAGE",
+        "MOD-PY-TASK",
+        "MOD-PY-VALIDATION"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "测试专用模块；允许 unittest/tempfile/mock 和本地被测进程，不进入生产 import 图，不访问真实网络或外部模型。",
+      "observed_import_roots": [
+        "__future__",
+        "ast",
+        "concurrent",
+        "decimal",
+        "functools",
+        "importlib",
+        "json",
+        "pathlib",
+        "sys",
+        "tempfile",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-PY-TEST-IDENTITY-RECOVERY-CONTEXT",
+      "language": "python_test",
+      "path": "tests/python/test_identity_recovery_context.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CLI",
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-IDENTIFIERS",
+        "MOD-PY-TASK"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "测试专用模块；允许 unittest/tempfile/mock 和本地被测进程，不进入生产 import 图，不访问真实网络或外部模型。",
+      "observed_import_roots": [
+        "__future__",
+        "concurrent",
+        "json",
+        "pathlib",
+        "sys",
+        "tempfile",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-PY-TEST-LOGIC-PROMPTS-P0",
+      "language": "python_test",
+      "path": "tests/python/test_logic_prompts_p0.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-LOGIC"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "测试专用模块；允许 unittest/tempfile/mock 和本地被测进程，不进入生产 import 图，不访问真实网络或外部模型。",
+      "observed_import_roots": [
+        "__future__",
+        "hashlib",
+        "json",
+        "pathlib",
+        "re",
+        "sys",
+        "tempfile",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-PY-TEST-LOGIC-TASK-P0",
+      "language": "python_test",
+      "path": "tests/python/test_logic_task_p0.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-LOGIC",
+        "MOD-PY-TASK"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "测试专用模块；允许 unittest/tempfile/mock 和本地被测进程，不进入生产 import 图，不访问真实网络或外部模型。",
+      "observed_import_roots": [
+        "__future__",
+        "json",
+        "pathlib",
+        "sys",
+        "tempfile",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-PY-TEST-PREPARATION-P0",
+      "language": "python_test",
+      "path": "tests/python/test_preparation_p0.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-STORAGE"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "测试专用模块；允许 unittest/tempfile/mock 和本地被测进程，不进入生产 import 图，不访问真实网络或外部模型。",
+      "observed_import_roots": [
+        "__future__",
+        "copy",
+        "pathlib",
+        "sys",
+        "tempfile",
+        "typing",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-PY-TEST-QUEUE-WORKER-P0",
+      "language": "python_test",
+      "path": "tests/python/test_queue_worker_p0.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CLI",
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-TASK"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "测试专用模块；允许 unittest/tempfile/mock 和本地被测进程，不进入生产 import 图，不访问真实网络或外部模型。",
+      "observed_import_roots": [
+        "__future__",
+        "json",
+        "pathlib",
+        "sys",
+        "tempfile",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-PY-TEST-RECOVERY-IDEMPOTENCY",
+      "language": "python_test",
+      "path": "tests/python/test_recovery_idempotency.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-TASK"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "测试专用模块；允许 unittest/tempfile/mock 和本地被测进程，不进入生产 import 图，不访问真实网络或外部模型。",
+      "observed_import_roots": [
+        "__future__",
+        "gc",
+        "pathlib",
+        "sys",
+        "tempfile",
+        "unittest",
+        "warnings"
+      ]
+    },
+    {
+      "id": "MOD-PY-TEST-RESOURCE-CONTEXT-P0",
+      "language": "python_test",
+      "path": "tests/python/test_resource_context_p0.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-RESOURCE-REPORT",
+        "MOD-PY-SEGMENTATION",
+        "MOD-PY-STORAGE",
+        "MOD-PY-TASK",
+        "MOD-PY-VALIDATION"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "测试专用模块；允许 unittest/tempfile/mock 和本地被测进程，不进入生产 import 图，不访问真实网络或外部模型。",
+      "observed_import_roots": [
+        "__future__",
+        "pathlib",
+        "sys",
+        "tempfile",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-PY-TEST-RETRY-CONTROL-P0",
+      "language": "python_test",
+      "path": "tests/python/test_retry_control_p0.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-TASK",
+        "MOD-PY-VALIDATION"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "测试专用模块；允许 unittest/tempfile/mock 和本地被测进程，不进入生产 import 图，不访问真实网络或外部模型。",
+      "observed_import_roots": [
+        "__future__",
+        "pathlib",
+        "sys",
+        "tempfile",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-PY-TEST-SEGMENT-STORAGE-SPACETIME",
+      "language": "python_test",
+      "path": "tests/python/test_segment_storage_spacetime.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-SEGMENTATION",
+        "MOD-PY-STORAGE"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "测试专用模块；允许 unittest/tempfile/mock 和本地被测进程，不进入生产 import 图，不访问真实网络或外部模型。",
+      "observed_import_roots": [
+        "__future__",
+        "os",
+        "pathlib",
+        "sys",
+        "tempfile",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-PY-TEST-SEGMENT-STREAM-P0",
+      "language": "python_test",
+      "path": "tests/python/test_segment_stream_p0.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CLI",
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-SEGMENTATION",
+        "MOD-PY-STORAGE"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "测试专用模块；允许 unittest/tempfile/mock 和本地被测进程，不进入生产 import 图，不访问真实网络或外部模型。",
+      "observed_import_roots": [
+        "__future__",
+        "contextlib",
+        "io",
+        "json",
+        "os",
+        "pathlib",
+        "sys",
+        "tempfile",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-PY-TEST-SEGMENTATION-P0",
+      "language": "python_test",
+      "path": "tests/python/test_segmentation_p0.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-SEGMENTATION",
+        "MOD-PY-STORAGE"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "测试专用模块；允许 unittest/tempfile/mock 和本地被测进程，不进入生产 import 图，不访问真实网络或外部模型。",
+      "observed_import_roots": [
+        "__future__",
+        "pathlib",
+        "sys",
+        "tempfile",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-PY-TEST-SEGMENTATION-SUP-V1",
+      "language": "python_test",
+      "path": "tests/python/test_segmentation_sup_v1.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-SEGMENTATION"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "SUP-30-06 第4～7层规则匹配器测试；只覆盖声明式注解、版本门控、应用顺序、幂等与冲突抑制，不定义生产词表或执行意图映射。",
+      "observed_import_roots": [
+        "__future__",
+        "pathlib",
+        "sys",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-PY-TEST-TESTDATA-CATALOG",
+      "language": "python_test",
+      "path": "tests/python/test_testdata_catalog.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [],
+      "allowed_data_refs": [
+        "shared/words.json",
+        "shared/templates.json",
+        "shared/spec/feature_source_map.json"
+      ],
+      "io_permission": "read_only_shared_testdata_catalog_files",
+      "third_party": false,
+      "notes": "校验测试词语、测试模板与功能源码映射的结构、唯一性和引用完整性；不执行被测算法，不写入验收证据。",
+      "observed_import_roots": [
+        "__future__",
+        "json",
+        "pathlib",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-PY-TEST-ADAPTERS-SUP-V1",
+      "language": "python_test",
+      "path": "tests/python/test_adapters_sup_v1.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-ADAPTERS",
+        "MOD-PY-CONTRACTS"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "SUP-70-02 文本到时空映射测试；只覆盖映射记录、优先级、缺失单位与同级歧义，不定义生产语义解析或外部模型权重。",
+      "observed_import_roots": [
+        "__future__",
+        "pathlib",
+        "sys",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-PY-TEST-SPEC-REGISTRY",
+      "language": "python_test",
+      "path": "tests/python/test_spec_registry.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CLI"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "测试专用模块；允许 unittest/tempfile/mock 和本地被测进程，不进入生产 import 图，不访问真实网络或外部模型。",
+      "observed_import_roots": [
+        "__future__",
+        "json",
+        "pathlib",
+        "re",
+        "sys",
+        "typing",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-PY-TEST-SUPPLEMENT-RULES",
+      "language": "python_test",
+      "path": "tests/python/test_supplement_rules.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "测试专用模块；只读取 shared 规范与任务清单并校验补充规则结构、引用和字节向量，不进入生产 import 图，不访问真实网络或外部模型。",
+      "observed_import_roots": [
+        "__future__",
+        "hashlib",
+        "json",
+        "pathlib",
+        "typing",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-PY-TEST-INODE-CODEC",
+      "language": "python_test",
+      "path": "tests/python/test_inode_codec.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-INODE"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "测试专用模块；只读取补充规范向量并验证 .inode 编解码、校验和与损坏回退，不进入生产 import 图。",
+      "observed_import_roots": [
+        "__future__",
+        "hashlib",
+        "json",
+        "pathlib",
+        "struct",
+        "unittest"
+      ],
+      "observed_internal_modules": [
+        "contracts",
+        "inode"
+      ]
+    },
+    {
+      "id": "MOD-PY-TEST-SPACETIME-SUP-V1",
+      "language": "python_test",
+      "path": "tests/python/test_spacetime_sup_v1.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-SPACETIME"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "no_io_pure_unit_tests_only",
+      "third_party": false,
+      "notes": "sup-v1（SUP-00-06）定向测试；验证六槽位区间加减、28 位标量乘除、↑↑/↓↓ 与 max_cells 溢出，并确认默认 profile=none 仍返回 SPEC_REQUIRED。",
+      "observed_import_roots": [
+        "__future__",
+        "unittest"
+      ],
+      "observed_internal_modules": [
+        "contracts",
+        "spacetime"
+      ]
+    },
+    {
+      "id": "MOD-PY-TEST-STORAGE-P0",
+      "language": "python_test",
+      "path": "tests/python/test_storage_p0.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-STORAGE"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "测试专用模块；允许 unittest/tempfile/mock 和本地被测进程，不进入生产 import 图，不访问真实网络或外部模型。",
+      "observed_import_roots": [
+        "__future__",
+        "hashlib",
+        "json",
+        "os",
+        "pathlib",
+        "subprocess",
+        "sys",
+        "tempfile",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-PY-TEST-TASK-PROMPTS-ADAPTERS-CLI",
+      "language": "python_test",
+      "path": "tests/python/test_task_prompts_adapters_cli.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-ADAPTERS",
+        "MOD-PY-CLI",
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-TASK"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "测试专用模块；允许 unittest/tempfile/mock 和本地被测进程，不进入生产 import 图，不访问真实网络或外部模型。",
+      "observed_import_roots": [
+        "__future__",
+        "contextlib",
+        "io",
+        "json",
+        "pathlib",
+        "sys",
+        "tempfile",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-PY-TEST-TASK-RECOVERY-P0",
+      "language": "python_test",
+      "path": "tests/python/test_task_recovery_p0.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-TASK"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "测试专用模块；允许 unittest/tempfile/mock 和本地被测进程，不进入生产 import 图，不访问真实网络或外部模型。",
+      "observed_import_roots": [
+        "__future__",
+        "pathlib",
+        "sys",
+        "tempfile",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-PY-TEST-TEXT-NORMALIZATION-10-02",
+      "language": "python_test",
+      "path": "tests/python/test_text_normalization_10_02.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-SEGMENTATION"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "10-02 文本归一化与确定性集合顺序测试；读取显式共享向量并使用临时状态根，不进入生产 import 图，不访问真实网络或外部模型。",
+      "observed_import_roots": [
+        "__future__",
+        "copy",
+        "json",
+        "pathlib",
+        "sys",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-PY-TEST-VALIDATION-P0",
+      "language": "python_test",
+      "path": "tests/python/test_validation_p0.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-TASK",
+        "MOD-PY-VALIDATION"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "测试专用模块；允许 unittest/tempfile/mock 和本地被测进程，不进入生产 import 图，不访问真实网络或外部模型。",
+      "observed_import_roots": [
+        "__future__",
+        "ast",
+        "json",
+        "os",
+        "pathlib",
+        "re",
+        "sys",
+        "tempfile",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-ROOT-TEST-CONTRACT-CATALOGS",
+      "language": "python_test",
+      "path": "tests/python/test_contract_catalogs.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-VALIDATION"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "测试专用模块；允许 unittest/tempfile/mock 和本地被测进程，不进入生产 import 图，不访问真实网络或外部模型。",
+      "observed_import_roots": [
+        "__future__",
+        "ast",
+        "json",
+        "pathlib",
+        "sys",
+        "typing",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-ROOT-TEST-COMMAND-SCHEMA-RUNTIME",
+      "language": "python_test",
+      "path": "tests/python/test_command_schema_runtime.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CLI",
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-VALIDATION"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "命令 Schema 严格/warn/off 运行时测试；仅执行本地请求夹具和 mock，不进入生产 import 图，不访问真实网络或外部模型。",
+      "observed_import_roots": [
+        "__future__",
+        "copy",
+        "json",
+        "pathlib",
+        "sys",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-ROOT-TEST-NEW-COMMANDS-P0",
+      "language": "python_test",
+      "path": "tests/python/test_new_commands_p0.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CLI",
+        "MOD-PY-TASK"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "测试专用模块；允许 unittest/tempfile/mock 和本地被测进程，不进入生产 import 图，不访问真实网络或外部模型。",
+      "observed_import_roots": [
+        "__future__",
+        "contextlib",
+        "copy",
+        "io",
+        "json",
+        "os",
+        "pathlib",
+        "sys",
+        "tempfile",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-ROOT-TEST-EFFECT-SEMANTICS-FINAL",
+      "language": "python_test",
+      "path": "tests/python/test_effect_semantics_final.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-TASK",
+        "MOD-PY-VALIDATION"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "00-09/10-05 通用效果登记、回执、状态查询、取消与恢复测试；真实宿主 I/O 由确定性回执表示，不进入生产 import 图，不访问网络、搜索或模型。",
+      "observed_import_roots": [
+        "__future__",
+        "json",
+        "pathlib",
+        "sys",
+        "tempfile",
+        "typing",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-PY-TEST-PREPARATION-25-ACCEPTANCE",
+      "language": "python_test",
+      "path": "tests/python/test_preparation_25_acceptance.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-ADAPTERS",
+        "MOD-PY-CLI",
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-LOGIC",
+        "MOD-PY-PREPARATION",
+        "MOD-PY-SPACETIME",
+        "MOD-PY-STORAGE",
+        "MOD-PY-TASK"
+      ],
+      "allowed_import_roots": [
+        "inspect"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "测试专用模块；允许 unittest/tempfile/mock 和本地被测进程，不进入生产 import 图，不访问真实网络或外部模型。",
+      "observed_import_roots": [
+        "__future__",
+        "copy",
+        "inspect",
+        "json",
+        "pathlib",
+        "sys",
+        "tempfile",
+        "typing",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-ROOT-TEST-JSON-NUMERIC-TREE",
+      "language": "python_test",
+      "path": "tests/python/test_json_numeric_tree.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CLI",
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-STORAGE",
+        "MOD-PY-TASK",
+        "MOD-PY-VALIDATION"
+      ],
+      "allowed_import_roots": [],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "测试专用模块；允许 unittest/tempfile/mock 和本地被测进程，不进入生产 import 图，不访问真实网络或外部模型。",
+      "observed_import_roots": [
+        "__future__",
+        "base64",
+        "copy",
+        "decimal",
+        "json",
+        "pathlib",
+        "sys",
+        "tempfile",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-ROOT-TEST-STORAGE-20-ACCEPTANCE",
+      "language": "python_test",
+      "path": "tests/python/test_storage_20_acceptance.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-ADAPTERS",
+        "MOD-PY-CLI",
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-RESOURCE-REPORT",
+        "MOD-PY-STORAGE",
+        "MOD-PY-TASK",
+        "MOD-PY-VALIDATION"
+      ],
+      "allowed_import_roots": [
+        "errno"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "测试专用模块；允许 unittest/tempfile/mock 和本地被测进程，不进入生产 import 图，不访问真实网络或外部模型。",
+      "observed_import_roots": [
+        "__future__",
+        "concurrent",
+        "errno",
+        "json",
+        "os",
+        "pathlib",
+        "subprocess",
+        "sys",
+        "tempfile",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-PY-TEST-SEGMENTATION-30-ACCEPTANCE",
+      "language": "python_test",
+      "path": "tests/python/test_segmentation_30_acceptance.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-SEGMENTATION",
+        "MOD-PY-SPACETIME",
+        "MOD-PY-STORAGE"
+      ],
+      "allowed_import_roots": [
+        "inspect"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "测试专用模块；允许 unittest/tempfile/mock 和本地被测进程，不进入生产 import 图，不访问真实网络或外部模型。2026-12-06 并行新增测试由登记一致性收尾补录。",
+      "observed_import_roots": [
+        "__future__",
+        "collections",
+        "hashlib",
+        "inspect",
+        "json",
+        "pathlib",
+        "sys",
+        "tempfile",
+        "time",
+        "typing",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-ROOT-TEST-SPACETIME-40-ACCEPTANCE",
+      "language": "python_test",
+      "path": "tests/python/test_spacetime_40_acceptance.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-ADAPTERS",
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-SEGMENTATION",
+        "MOD-PY-SPACETIME",
+        "MOD-PY-VALIDATION"
+      ],
+      "allowed_import_roots": [],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_acceptance_evidence_only_no_network_or_external_model",
+      "third_party": false,
+      "notes": "40 系列验收测试；仅使用已解码小型夹具、显式临时目录和 shared/acceptance/spacetime_40_evidence.json 证据写入，不进入生产 import 图。blocked_spec/gap 记录保持未通过事实，不得改写成完整时空能力已验收。",
+      "observed_import_roots": [
+        "__future__",
+        "json",
+        "pathlib",
+        "sys",
+        "tempfile",
+        "typing",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-ROOT-TEST-TASK-50-ACCEPTANCE",
+      "language": "python_test",
+      "path": "tests/python/test_task_50_acceptance.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-PROMPTS",
+        "MOD-PY-TASK"
+      ],
+      "allowed_import_roots": [
+        "inspect"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_acceptance_evidence_only_no_network_or_external_model",
+      "third_party": false,
+      "notes": "50 系列验收测试；外部模型/搜索/人工效果均由确定性宿主回执或 mock 表示，只写显式临时状态根和 task_50_evidence.json。测试中的 partial/gap 不视为完整任务规范通过。",
+      "observed_import_roots": [
+        "__future__",
+        "inspect",
+        "json",
+        "pathlib",
+        "sys",
+        "tempfile",
+        "typing",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-ROOT-TEST-MULTIMODAL-70-ACCEPTANCE",
+      "language": "python_test",
+      "path": "tests/python/test_multimodal_70_acceptance.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-ADAPTERS",
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-SEGMENTATION",
+        "MOD-PY-SPACETIME",
+        "MOD-PY-STORAGE"
+      ],
+      "allowed_import_roots": [
+        "inspect"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_acceptance_evidence_only_no_network_or_external_model",
+      "third_party": false,
+      "notes": "70 系列验收测试；只接收已解码 JSON 媒体夹具，不调用真实编解码器、网络或模型，写 multimodal_70_evidence.json。未定义跨模态语义保持 blocked_spec。",
+      "observed_import_roots": [
+        "__future__",
+        "collections",
+        "copy",
+        "inspect",
+        "json",
+        "os",
+        "pathlib",
+        "sys",
+        "tempfile",
+        "typing",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-ROOT-TEST-COMPOSITION-60-ACCEPTANCE",
+      "language": "python_test",
+      "path": "tests/python/test_composition_60_acceptance.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-ADAPTERS",
+        "MOD-PY-CLI",
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-LOGIC",
+        "MOD-PY-PREPARATION",
+        "MOD-PY-SEGMENTATION",
+        "MOD-PY-SPACETIME",
+        "MOD-PY-STORAGE",
+        "MOD-PY-TASK",
+        "MOD-PY-VALIDATION"
+      ],
+      "allowed_import_roots": [],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_logic_source_and_acceptance_evidence_only_no_network_or_external_model",
+      "third_party": false,
+      "notes": "60 系列组合验收测试；MinimalHostSimulator 只是测试内参考编排，不是生产宿主或第二语言实现。允许在显式临时目录生成可信逻辑夹具并写 composition_60_evidence.json；保留 kind/target、隔离导入、可选开关等 gap。",
+      "observed_import_roots": [
+        "__future__",
+        "ast",
+        "copy",
+        "hashlib",
+        "json",
+        "pathlib",
+        "sys",
+        "tempfile",
+        "typing",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-ROOT-TEST-VIEW-90-ACCEPTANCE",
+      "language": "python_test",
+      "path": "tests/python/test_view_90_acceptance.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-ADAPTERS",
+        "MOD-PY-CLI",
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-SEGMENTATION",
+        "MOD-PY-SPACETIME",
+        "MOD-PY-STORAGE",
+        "MOD-PY-TASK",
+        "MOD-PY-VALIDATION",
+        "MOD-PY-TEST-CROSS-LANGUAGE"
+      ],
+      "allowed_import_roots": [
+        "test_cross_language"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_private_python_test_helper_and_view_90_evidence_only_no_network_or_external_model",
+      "third_party": false,
+      "notes": "80/90 系列视图与测试研究验收；复用 tests/python/test_cross_language.py 的本地归一化辅助模块，不形成生产依赖。只写显式临时状态根和 shared/acceptance/view_90_evidence.json；gap/blocked/falsified 结论保留，不把 24 个部分 E2E、未运行基线或小规模测量改写成完整通过。",
+      "observed_import_roots": [
+        "__future__",
+        "ast",
+        "collections",
+        "copy",
+        "json",
+        "pathlib",
+        "sys",
+        "tempfile",
+        "test_cross_language",
+        "typing",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-ROOT-TEST-TEST-BATCH-READ-20-08",
+      "language": "python_test",
+      "path": "tests/python/test_batch_read_20_08.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-STORAGE"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "test_tempdirs_fixtures_and_local_under_test_processes_only",
+      "third_party": false,
+      "notes": "批量坐标读取规划与存储一致性测试；仅使用临时目录和本地存储，不访问网络。",
+      "observed_import_roots": [
+        "__future__",
+        "pathlib",
+        "sys",
+        "tempfile",
+        "unittest"
+      ]
+    },
+    {
+      "id": "MOD-PY-FILE-MODEL",
+      "language": "python",
+      "path": "python/superintelligence/file_model.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-STORAGE"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-UTIL"
+      ],
+      "allowed_import_roots": [
+        "itertools",
+        "stat",
+        "time"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "bounded JSON request/reply files and atomic os.replace only below explicit file-model root; no environment/network/subprocess/data writes",
+      "third_party": false,
+      "notes": "正式文件模型通道：默认关闭；请求/回复关联 task/effect/receipt，限制文件大小、路径逃逸、符号链接和等待时间；成功或失败 reply 由 openai_service 交给既有 TaskEngine.receipt。",
+      "observed_import_roots": [
+        "__future__",
+        "hashlib",
+        "itertools",
+        "json",
+        "os",
+        "pathlib",
+        "stat",
+        "time",
+        "typing"
+      ],
+      "observed_internal_modules": [
+        "contracts",
+        "util"
+      ]
+    },
+    {
+      "id": "MOD-PY-TEST-FILE-MODEL",
+      "language": "python_test",
+      "path": "tests/python/test_file_model.py",
+      "standard_profile_refs": [
+        "DEPPROF-PY-TEST"
+      ],
+      "internal_module_refs": [
+        "MOD-PY-CONTRACTS",
+        "MOD-PY-FILE-MODEL",
+        "MOD-PY-OPENAI-SERVICE"
+      ],
+      "allowed_import_roots": [
+        "_winapi",
+        "urllib"
+      ],
+      "allowed_data_refs": [],
+      "io_permission": "temporary file-model roots, Windows junction probes, loopback HTTP and a separate local web/file_model_reply.py process only",
+      "third_party": false,
+      "notes": "真实文件请求/回复、外部独立进程、OpenAI SSE/Ollama、幂等、超时、错关联、超大文件和路径逃逸测试；不调用外部模型或真实 data。",
+      "observed_import_roots": [
+        "__future__",
+        "_winapi",
+        "json",
+        "os",
+        "pathlib",
+        "subprocess",
+        "sys",
+        "tempfile",
+        "threading",
+        "time",
+        "unittest",
+        "urllib"
+      ],
+      "observed_internal_modules": [
+        "file_model",
+        "openai_service",
+        "contracts"
+      ],
+      "allowed_forbidden_import_roots": [
+        "urllib"
+      ],
+      "forbidden_import_exception": "EXC-HTTP-HOST-001"
+    }
+  ],
+  "forbidden_categories": [
+    {
+      "id": "FORBID-NETWORK",
+      "category": "network_and_model_sdk",
+      "examples": [
+        "socket",
+        "ssl",
+        "http",
+        "urllib",
+        "requests",
+        "httpx",
+        "aiohttp",
+        "websockets",
+        "ftplib",
+        "paramiko",
+        "openai",
+        "dnspython"
+      ],
+      "rule": "核心与 CLI 不得建立网络连接、调用模型、搜索或下载远程 Schema；这些能力只能由宿主效果在明确边界外实现。",
+      "exception_refs": []
+    },
+    {
+      "id": "FORBID-CLOCK-RANDOM",
+      "category": "hidden_clock_and_randomness",
+      "examples": [
+        "time.time",
+        "datetime.now",
+        "random",
+        "secrets",
+        "uuid.uuid4"
+      ],
+      "rule": "不得用系统时钟、随机数或 UUID 生成影响确定性结果的 ID、顺序、重试或状态；now、逻辑序号和 ID 工厂由请求或宿主显式注入。",
+      "exception_refs": []
+    },
+    {
+      "id": "FORBID-ENV-SECRET",
+      "category": "environment_and_credentials",
+      "examples": [
+        "os.environ",
+        "os.getenv",
+        "dotenv",
+        "keyring",
+        "api_key",
+        "authorization",
+        "private_key"
+      ],
+      "rule": "不得读取环境变量或秘密文件，不得把密钥写入任务、提示词、日志或记忆；宿主鉴权配置不进入核心请求。",
+      "exception_refs": []
+    },
+    {
+      "id": "FORBID-THIRD-PARTY",
+      "category": "unlisted_third_party_packages",
+      "examples": [
+        "jsonschema",
+        "pydantic",
+        "numpy",
+        "pandas",
+        "torch",
+        "ffmpeg",
+        "Pillow",
+        "opencv"
+      ],
+      "rule": "生产模块只使用已登记语言标准库；Schema 校验、数值、文本和媒体映射不得通过新增第三方包绕过统一精确语义。",
+      "exception_refs": []
+    },
+    {
+      "id": "FORBID-ARBITRARY-EXEC",
+      "category": "arbitrary_code_and_expression_evaluation",
+      "examples": [
+        "eval",
+        "exec_unregistered",
+        "pickle.loads",
+        "marshal.loads",
+        "remote_code_import",
+        "arbitrary_JSONPath_script"
+      ],
+      "rule": "命令、规则、Schema 和 JSON Pointer 不得变成任意代码执行；代码型逻辑只能走 logic_registry 的显式版本、哈希、依赖和权限检查。",
+      "exception_refs": [
+        "MOD-PY-LOGIC"
+      ]
+    },
+    {
+      "id": "FORBID-MEDIA-CODEC",
+      "category": "media_decode_and_semantic_inference",
+      "examples": [
+        "ffmpeg",
+        "PIL.Image.open",
+        "cv2.VideoCapture",
+        "audio_decoder",
+        "OCR",
+        "ASR",
+        "vision_model"
+      ],
+      "rule": "多模态入口只接受已解码的像素、区域、采样或帧 JSON；编码解码、OCR、语音识别和视觉语义由宿主或独立外部效果负责。",
+      "exception_refs": []
+    },
+    {
+      "id": "FORBID-HIDDEN-AUTHORITY",
+      "category": "hidden_memory_and_implicit_mutation",
+      "examples": [
+        "global_full_dictionary",
+        "unbounded_in_memory_task_state",
+        "implicit_default_activation",
+        "silent_migration",
+        "hash_order_dependency"
+      ],
+      "rule": "不得用隐藏全量内存增量替代磁盘权威记录，不得自动激活 pending 候选、静默改变默认版本或依赖哈希/宿主返回顺序。",
+      "exception_refs": []
+    }
+  ],
+  "review_checklist": [
+    {
+      "id": "REVIEW-01",
+      "question": "新增 import 是否属于该模块 standard_profile_refs 的允许根？",
+      "on_violation": "替换为标准库/内部模块，或提交包含用途、数据范围和版本的 ADR 后更新本表。"
+    },
+    {
+      "id": "REVIEW-02",
+      "question": "是否引入未声明的文件、网络、进程、时钟或随机源？",
+      "on_violation": "移除；确需本地 I/O 时限定显式 root 并更新模块 io_permission，网络与隐藏确定性来源不得作为普通例外放行。"
+    },
+    {
+      "id": "REVIEW-03",
+      "question": "JSON/Schema 是否只引用本地共享资产且未知字段策略明确？",
+      "on_violation": "移除远程 $ref 和任意表达式，补齐版本、路径限制与正反测试。"
+    },
+    {
+      "id": "REVIEW-04",
+      "question": "数值、排序和错误是否跨语言确定且不依赖宿主默认行为？",
+      "on_violation": "使用精确整数/十进制字符串和稳定排序键，增加跨语言向量。"
+    },
+    {
+      "id": "REVIEW-05",
+      "question": "动态逻辑是否经过注册、哈希、权限和来源校验，并明确宿主沙箱责任？",
+      "on_violation": "禁止加载或执行；不得把 logic_registry 自身描述为完整安全沙箱。"
+    }
+  ],
+  "active_bounded_exceptions": [
+    {
+      "id": "EXC-FCNTL-001",
+      "module_refs": [
+        "MOD-PY-STORAGE",
+        "MOD-PY-TASK",
+        "MOD-PY-LOGIC"
+      ],
+      "permission": "fcntl 文件锁",
+      "reason": "同一显式状态根下的并发追加与任务提交保护",
+      "limits": "不锁无关路径；跨平台不支持时必须显式报告，不得静默宣称多写入方安全。",
+      "decision_refs": [
+        "RESP-09"
+      ]
+    },
+    {
+      "id": "EXC-HTTP-HOST-001",
+      "module_refs": [
+        "MOD-PY-OPENAI-SERVICE",
+        "MOD-PY-TEST-OPENAI-SERVICE",
+        "MOD-PY-TEST-FILE-MODEL"
+      ],
+      "permission": "http.server ThreadingHTTPServer/BaseHTTPRequestHandler 本机监听；urllib.request 仅作测试回环客户端",
+      "reason": "超级智能.md §6 将 OpenAI 兼容 HTTP/SSE 传输划归宿主适配层；epoch-law 服务即宿主适配层，测试以回环请求验证该边界。",
+      "limits": "仅绑定显式 --host/--port（默认 127.0.0.1）；请求体上限 8MB；不发起任何出站连接、不调用外部模型服务、不读取环境变量；created 字段使用确定性逻辑时间而非系统时钟。",
+      "decision_refs": [
+        "RESP-09"
+      ]
+    },
+    {
+      "id": "EXC-WIN32-CHANGE-TIME-001",
+      "module_refs": [
+        "MOD-PY-STORAGE"
+      ],
+      "permission": "ctypes 调用 CreateFileW、GetFileInformationByHandleEx(FILE_BASIC_INFO) 与 CloseHandle",
+      "reason": "Windows Python 的 st_ctime 是创建时间；同尺寸原地改写并恢复 mtime 后，需要 NTFS ChangeTime 触发既有内容哈希校验。",
+      "limits": "仅查询显式状态根内源文件的元数据；句柄以 FILE_READ_ATTRIBUTES 和共享读写打开，不写入内容、不执行其他 Win32 API、不访问网络或环境。失败时回退到原 stat 字段并保留 verify_content 显式全量校验。",
+      "decision_refs": [
+        "RESP-09"
+      ]
+    },
+    {
+      "id": "EXC-OS-ATOMIC-001",
+      "module_refs": [
+        "MOD-PY-STORAGE",
+        "MOD-PY-TASK",
+        "MOD-PY-SPACETIME",
+        "MOD-PY-FILE-MODEL"
+      ],
+      "permission": "os.fsync/os.replace 与 SEEK_END",
+      "reason": "原子替换、持久化和末尾定位",
+      "limits": "仅操作显式 root 内文件；不得读取环境、启动进程或访问网络。",
+      "decision_refs": [
+        "RESP-09"
+      ]
+    },
+    {
+      "id": "EXC-FILE-MODEL-WAIT-CLOCK-001",
+      "module_refs": [
+        "MOD-PY-FILE-MODEL"
+      ],
+      "permission": "time.monotonic/time.sleep only for bounded external-reply polling and timeout; never for task IDs, logical ordering, created timestamps, retries or content hashes",
+      "reason": "文件模型是显式启用的宿主 I/O 传输，必须用真实经过时间避免无限等待；核心确定性逻辑时间仍由任务序号和既有 now 机制产生。",
+      "limits": "timeout_seconds 上限 3600，轮询间隔上限 10 秒；不使用墙钟、随机数或 UUID 生成业务标识；不读取环境变量。",
+      "decision_refs": [
+        "RESP-09"
+      ]
+    },
+    {
+      "id": "EXC-SYS-LOAD-001",
+      "module_refs": [
+        "MOD-PY-LOGIC"
+      ],
+      "permission": "sys.modules 与 compile/exec",
+      "reason": "加载已注册并校验哈希的显式可信逻辑版本",
+      "limits": "元数据注册不导入；必须保留 AST 依赖检查、入口和权限记录；生产不可信代码仍需宿主沙箱。",
+      "decision_refs": [
+        "DEP-ADR-004"
+      ]
+    },
+    {
+      "id": "EXC-SNAPSHOT-FILES-001",
+      "module_refs": [
+        "MOD-PY-STORAGE"
+      ],
+      "permission": "tempfile.mkdtemp、shutil.copyfile/copyfile/move、threading.RLock",
+      "reason": "显式状态根内快照导入导出、备份恢复及当前实例缓存/索引并发保护",
+      "limits": "不得复制 source/destination 之外文件；source 与 destination 不得相同；threading 锁不替代跨进程 fcntl；失败路径不得删除权威 JSONL。",
+      "decision_refs": [
+        "DEP-ADR-001"
+      ]
+    },
+    {
+      "id": "EXC-RESOURCE-RSS-001",
+      "module_refs": [
+        "MOD-PY-RESOURCE-REPORT"
+      ],
+      "permission": "resource.getrusage(RUSAGE_SELF) 与 argparse/sys.stdin/stdout",
+      "reason": "调用方显式请求当前进程 RSS 和独立报告 CLI",
+      "limits": "默认不采集 RSS；只读当前进程；不可用时显式返回 unavailable；不得访问其他进程、环境秘密或网络。",
+      "decision_refs": [
+        "DEP-ADR-002"
+      ]
+    },
+    {
+      "id": "EXC-ADAPTER-SHIFT-IO-001",
+      "module_refs": [
+        "MOD-PY-ADAPTERS"
+      ],
+      "permission": "pathlib/os 文件读写、fsync、os.replace、os.getpid",
+      "reason": "显式 shift 组保存/恢复的原子临时文件与备份命名",
+      "limits": "仅调用方提供的 root 下 shift-groups.json 及同目录临时/备份文件；PID 不参与确定性业务结果；不得联网或启动进程。",
+      "decision_refs": [
+        "DEP-ADR-003"
+      ]
+    },
+    {
+      "id": "EXC-TEST-LOCAL-PROCESS-001",
+      "module_refs": [
+        "MOD-PY-TEST-BOUNDED-CACHE",
+        "MOD-PY-TEST-COMPACTION-P0",
+        "MOD-PY-TEST-CROSS-LANGUAGE",
+        "MOD-PY-TEST-E2E-ACCEPTANCE",
+        "MOD-PY-TEST-E2E-SCENE-FINAL",
+        "MOD-PY-TEST-FOUNDATION-ACCEPTANCE",
+        "MOD-PY-TEST-STORAGE-P0",
+        "MOD-ROOT-TEST-STORAGE-20-ACCEPTANCE",
+        "MOD-PY-TEST-FILE-MODEL"
+      ],
+      "permission": "subprocess 启动本仓库 Zig 二进制、Python 被测 CLI 或构建命令",
+      "reason": "跨语言向量、CLI 退出码和端到端验收需要真实本地进程边界",
+      "limits": "仅测试代码；命令参数来自固定测试或仓库路径，不使用 shell 执行用户请求；超时、临时目录和输出大小有界；禁止真实网络与外部模型。",
+      "decision_refs": [
+        "DEP-ADR-001"
+      ]
+    }
+  ],
+  "local_dependency_decisions": [
+    {
+      "id": "DEP-ADR-001",
+      "status": "approved_bounded_exception",
+      "conclusion": "快照导入导出允许受控文件复制、移动和临时目录，进程内锁只作为实例级补充。",
+      "reason": "恢复/导入需要目录级文件操作；不能仅靠单行 JSON 追加完成。",
+      "scope": "MOD-PY-STORAGE",
+      "decision_refs": [
+        "RESP-09"
+      ],
+      "review_condition": "新增网络源、任意目标路径或跨主机并发协议时必须重新评审。"
+    },
+    {
+      "id": "DEP-ADR-002",
+      "status": "approved_bounded_exception",
+      "conclusion": "resource_report 可显式读取当前进程 RSS，CLI 可读取 stdin 和显式文件。",
+      "reason": "资源报告验收需要可选进程峰值指标，默认必须保持确定性。",
+      "scope": "MOD-PY-RESOURCE-REPORT",
+      "decision_refs": [
+        "RESP-08"
+      ],
+      "review_condition": "禁止采集其他进程、主机全量指标或隐式启动采样线程。"
+    },
+    {
+      "id": "DEP-ADR-003",
+      "status": "approved_bounded_exception",
+      "conclusion": "adapters 的 shift 持久化允许显式 root 文件 I/O，并以 os.getpid 命名临时/备份文件。",
+      "reason": "无损整理结果需要原子备份和恢复；PID 只避免同主机临时文件名碰撞。",
+      "scope": "MOD-PY-ADAPTERS",
+      "decision_refs": [
+        "RESP-10",
+        "RESP-14"
+      ],
+      "review_condition": "PID 不得进入业务内容哈希、排序或公开结果；不得写显式 root 之外路径。"
+    },
+    {
+      "id": "DEP-ADR-004",
+      "status": "approved_bounded_exception",
+      "conclusion": "logic_registry 可对已注册、哈希固定且通过 AST 依赖检查的可信代码执行 compile/exec。",
+      "reason": "代码型逻辑版本需要显式加载入口。",
+      "scope": "MOD-PY-LOGIC",
+      "decision_refs": [
+        "RESP-13"
+      ],
+      "review_condition": "不是安全沙箱；宿主必须隔离 CPU、内存、文件和网络，禁止任意用户表达式或未声明依赖。"
+    }
+  ],
+  "static_audit_rules": {
+    "rule_set_version": "1.0.0",
+    "execution": "python tests/test_contract_catalogs.py 或等价 CI 读取本数据；当前旧 foundation 探针只执行其内置子集，不读取全部规则。",
+    "python": {
+      "source_glob": "python/superintelligence/*.py",
+      "module_path_template": "python/superintelligence/{stem}.py",
+      "internal_package": "superintelligence",
+      "profile_inheritance": "extends",
+      "module_extra_roots_field": "allowed_import_roots",
+      "observed_roots_field": "observed_import_roots",
+      "fail_on_unregistered_module": true,
+      "fail_on_duplicate_module_path": true,
+      "fail_on_unapproved_import_root": true,
+      "fail_on_observed_import_drift": true,
+      "forbidden_import_roots": [
+        "socket",
+        "ssl",
+        "urllib",
+        "http",
+        "requests",
+        "httpx",
+        "aiohttp",
+        "websockets",
+        "ftplib",
+        "paramiko",
+        "openai",
+        "dnspython",
+        "random",
+        "secrets",
+        "uuid",
+        "dotenv",
+        "keyring",
+        "pickle",
+        "marshal",
+        "ctypes",
+        "subprocess"
+      ],
+      "forbidden_ast_calls": [
+        {
+          "rule_id": "AUDIT-NO-ENV",
+          "names": [
+            "os.environ",
+            "os.getenv",
+            "os.putenv"
+          ],
+          "policy": "deny",
+          "exception_refs": []
+        },
+        {
+          "rule_id": "AUDIT-NO-HIDDEN-CLOCK",
+          "names": [
+            "time.time",
+            "time.monotonic",
+            "datetime.now",
+            "datetime.utcnow",
+            "uuid.uuid4"
+          ],
+          "policy": "deny_unless_module_exception",
+          "exception_refs": [
+            "EXC-FILE-MODEL-WAIT-CLOCK-001"
+          ]
+        },
+        {
+          "rule_id": "AUDIT-NO-DYNAMIC-EXEC",
+          "names": [
+            "eval",
+            "exec",
+            "compile",
+            "__import__",
+            "importlib.import_module"
+          ],
+          "policy": "deny_unless_module_exception",
+          "exception_refs": [
+            "EXC-SYS-LOAD-001"
+          ]
+        },
+        {
+          "rule_id": "AUDIT-OS-PID",
+          "names": [
+            "os.getpid"
+          ],
+          "policy": "deny_unless_module_exception",
+          "exception_refs": [
+            "EXC-ADAPTER-SHIFT-IO-001"
+          ]
+        },
+        {
+          "rule_id": "AUDIT-PROCESS-RSS",
+          "names": [
+            "resource.getrusage"
+          ],
+          "policy": "deny_unless_module_exception",
+          "exception_refs": [
+            "EXC-RESOURCE-RSS-001"
+          ]
+        }
+      ],
+      "capability_requirements": [
+        {
+          "capability": "filesystem_write",
+          "required_io_permission_tokens": [
+            "read_write",
+            "explicit",
+            "delegates"
+          ],
+          "audit": "人工复核调用点；import 白名单本身不证明每个文件路径安全。"
+        },
+        {
+          "capability": "network",
+          "policy": "deny_in_production_and_core_tests",
+          "exception_refs": []
+        },
+        {
+          "capability": "system_clock_randomness",
+          "policy": "deny_hidden_source",
+          "exception_refs": []
+        },
+        {
+          "capability": "third_party",
+          "policy": "deny_until_new_profile_and_adr",
+          "exception_refs": []
+        }
+      ]
+    },
+    "zig": {
+      "source_glob": "zig/src/*.zig",
+      "allowed_import_roots": [
+        "std"
+      ],
+      "forbidden_external_packages": true,
+      "policy": "按 MOD-ZIG-* 模块的 internal_module_refs 与 DEPPROF-ZIG-CORE 审查；本批未修改 Zig，静态 Python 测试只校验登记完整性。"
+    },
+    "python_tests": {
+      "source_globs": [
+        "tests/python/test_*.py",
+        "tests/test_*.py"
+      ],
+      "language": "python_test",
+      "profile": "DEPPROF-PY-TEST",
+      "fail_on_unregistered_module": true,
+      "fail_on_unapproved_import_root": true,
+      "production_import_of_test_module": "deny",
+      "network_and_external_model": "deny",
+      "subprocess_exception_refs": [
+        "EXC-TEST-LOCAL-PROCESS-001"
+      ]
+    }
+  },
+  "audit_baseline": {
+    "captured_date": "2026-12-06",
+    "method": "更新前对 python/superintelligence/*.py 的 AST import 扫描与模块路径核对；只记录当时观察到的事实，不删除旧 foundation evidence。",
+    "unregistered_modules": [
+      "python/superintelligence/__init__.py",
+      "python/superintelligence/__main__.py",
+      "python/superintelligence/preparation.py",
+      "python/superintelligence/resource_report.py"
+    ],
+    "modules_discovered_during_parallel_source_update": [
+      "python/superintelligence/identifiers.py"
+    ],
+    "profile_import_violations": [
+      {
+        "module_id": "MOD-PY-ADAPTERS",
+        "import_roots": [
+          "os",
+          "pathlib"
+        ],
+        "resolution": "登记显式 shift 文件 I/O 与 EXC-ADAPTER-SHIFT-IO-001；pathlib 由 STORAGE profile 覆盖。"
+      },
+      {
+        "module_id": "MOD-PY-SEGMENTATION",
+        "import_roots": [
+          "pathlib"
+        ],
+        "resolution": "新增 PATH-TYPES profile；复核仅为类型导入，无直接文件调用。"
+      },
+      {
+        "module_id": "MOD-PY-STORAGE",
+        "import_roots": [
+          "copy",
+          "shutil",
+          "tempfile",
+          "threading"
+        ],
+        "resolution": "加入 STORAGE 标准库白名单并登记 EXC-SNAPSHOT-FILES-001，限制在显式 root 的快照/恢复与实例锁。"
+      }
+    ],
+    "ownership_gaps": [
+      "cli/task_engine 对 preparation/resource_report/adapters/logic_registry/prompts/validation/identifiers 等实际内部依赖未完整登记。"
+    ],
+    "current_resolution": "全部 16 个生产模块和 27 个测试文件均有唯一登记、observed_import_roots、内部依赖和 I/O 权限；新增例外带 limits 与 decision_refs。observed_import_roots 是当前 AST 快照，不是对历史违规的擦除。",
+    "remaining_enforcement_limit": "静态规则只覆盖 Python import、指定危险调用和模块存在性；路径逃逸、任意文件写入、宿主网络与真实进程权限仍需代码评审、沙箱和运行时测试。Zig 仅保留模块审查基线，未新增独立 AST 执行器。"
+  },
+  "registration_closeout": {
+    "date": "2026-12-06",
+    "baseline_preserved": "audit_baseline 的历史 unregistered_modules、profile_import_violations、ownership_gaps 与 current_resolution 均保留；本节点只追加后续一致性登记，不擦除历史观察。",
+    "registered_new_test_paths": [
+      "tests/python/test_preparation_25_acceptance.py",
+      "tests/python/test_segmentation_30_acceptance.py",
+      "tests/test_json_numeric_tree.py",
+      "tests/test_storage_20_acceptance.py"
+    ],
+    "registered_real_internal_edges": [
+      {
+        "source": "MOD-PY-TASK",
+        "target": "MOD-PY-PREPARATION",
+        "evidence": "task_engine.py 的 .preparation 导入及 AST internal=preparation。"
+      },
+      {
+        "source": "MOD-PY-CLI",
+        "targets": [
+          "MOD-PY-ADAPTERS",
+          "MOD-PY-LOGIC",
+          "MOD-PY-PREPARATION",
+          "MOD-PY-PROMPTS",
+          "MOD-PY-RESOURCE-REPORT",
+          "MOD-PY-SPACETIME",
+          "MOD-PY-VALIDATION"
+        ],
+        "evidence": "补齐 observed_internal_modules；internal_module_refs 原先已声明这些边。"
+      }
+    ],
+    "observed_import_followups": [
+      {
+        "module_id": "MOD-PY-SEGMENTATION",
+        "import_root": "time",
+        "registration": "module-scoped allowed_import_roots + observed_import_roots",
+        "review_boundary": "只记录当前未使用的 import；不授权 time.time/time.monotonic 等隐藏时钟调用。"
+      }
+    ],
+    "module_count": "16 production Python modules and 37 python_test modules after E2E lineage-final registration (28 python/tests plus 9 root tests/test_*.py); Zig baseline unchanged.",
+    "acceptance_boundary": "登记与 AST 一致只证明模块/导入/内部边已记录，不把任何未执行或未完整验收的父任务、规模实验、宿主故障矩阵改写成 tested。",
+    "previous_module_count": "16 production Python modules and 31 python_test modules after closeout; Zig baseline unchanged.",
+    "registered_late_test_paths": [
+      "tests/test_spacetime_40_acceptance.py",
+      "tests/test_task_50_acceptance.py",
+      "tests/test_multimodal_70_acceptance.py",
+      "tests/test_composition_60_acceptance.py",
+      "tests/test_view_90_acceptance.py"
+    ],
+    "late_ast_sync": {
+      "date": "2026-12-06",
+      "segmentation_30_observed_roots": [
+        "__future__",
+        "collections",
+        "hashlib",
+        "inspect",
+        "json",
+        "pathlib",
+        "sys",
+        "tempfile",
+        "time",
+        "typing",
+        "unittest"
+      ],
+      "module_scoped_extra_roots": {
+        "MOD-PY-TEST-TASK-50-ACCEPTANCE": [
+          "inspect"
+        ],
+        "MOD-ROOT-TEST-MULTIMODAL-70-ACCEPTANCE": [
+          "inspect"
+        ]
+      },
+      "new_internal_edges": "四个新测试模块的 internal_module_refs 已按 AST 实际 superintelligence 导入补齐；测试模块采用 expected_internal <= actual，不要求声明所有测试辅助间接依赖。",
+      "bounded_exceptions": "四个模块均不导入 subprocess；未新增网络、第三方、隐藏时钟、动态执行或生产模块反向依赖例外。inspect 仅用于测试证据节点定位，os 仅用于 multimodal 测试的显式临时夹具/资源观察。",
+      "evidence_boundary": "登记这些验收测试不代表其 blocked_spec/gap/partial 被关闭，也不重写 shared/acceptance 中历史违规事实。"
+    },
+    "e2e_lineage_final": {
+      "date": "2026-12-06",
+      "registered_path": "tests/python/test_e2e_lineage_final.py",
+      "import_review": "仅标准库、仓库测试辅助 test_e2e_acceptance 与既有 superintelligence API；无网络、第三方、隐藏时钟/随机源或动态导入。",
+      "evidence_boundary": "场景 handler 是测试进程显式注册的本地能力实现，不等同于生产新增 capability；只关闭各场景 common.full_id_version_event_sequence 的真实任务链证据，不把缺失的场景专用能力或宿主外部效果一并宣称完成。"
+    },
+    "client_release_2026_12_09": {
+      "date": "2026-12-09",
+      "production_module": "MOD-PY-PATHS：仅 os/sys/pathlib，统一 EL_* 资源根计算，不读取秘密、不创建目录。",
+      "test_module": "MOD-PY-TEST-CLIENT-RELEASE：ast/importlib/os/pathlib/tempfile/unittest + paths；只做临时路径和清理计划/AST 检查，不执行数据清空。",
+      "host_boundary": "web/server.py 与 web/sanic_bridge.py 是宿主文件，不属于 python/superintelligence 生产核心；Sanic 25 仅为可选宿主依赖，未加入核心标准库 profile，也未改变核心 third_party=false。",
+      "module_count_note": "本轮新增 1 个生产模块和 1 个 tests/python 测试模块；历史 module_count 字段保留为当时快照。"
+    },
+    "future_test_registration": {
+      "discovery_mechanism": "tests.test_contract_catalogs 对 tests/python/test_*.py 与 tests/test_*.py 使用显式路径集合比较，没有通配符豁免；存在的文件必须逐路径登记。",
+      "test_view_90": "已于 2026-12-06 出现并登记为 MOD-ROOT-TEST-VIEW-90-ACCEPTANCE；observed roots 包含函数内 collections.Counter 与 python.tests.test_cross_language 辅助导入，internal edges 已包含该测试辅助模块。",
+      "manual_adr": "本次新增测试导入无需新 ADR；生产既有 EXC-SYS-LOAD-001（可信代码执行非沙箱）、EXC-FCNTL-001/EXC-OS-ATOMIC-001/EXC-SNAPSHOT-FILES-001/EXC-ADAPTER-SHIFT-IO-001/EXC-RESOURCE-RSS-001 与 EXC-TEST-LOCAL-PROCESS-001 的人工复核条件仍然有效。",
+      "subsequent_new_test_modules": "通配符机制不受 test_contract_catalogs 支持；后续任何新 test_*.py 仍须按相同显式路径流程补登记。"
+    }
+  }
+}

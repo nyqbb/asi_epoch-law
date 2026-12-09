@@ -1,0 +1,254 @@
+{
+  "schema_version": "view-90-evidence-v1",
+  "generated_by": "tests/test_view_90_acceptance.py",
+  "source_requirement_lines": "5806-6101",
+  "scope": "80-01..80-10, 90-01..90-12; adapters.py and task_engine.py view/long-sequence/snapshot gates only",
+  "status_rule": {
+    "tested": "all checks for this requirement passed in the declared narrow scope",
+    "partial": "real checks pass but at least one concrete clause remains unproved",
+    "blocked": "a required rule or external prerequisite is explicitly unavailable"
+  },
+  "summary": {
+    "requirement_count": 22,
+    "counts": {
+      "tested": 10,
+      "partial": 11,
+      "blocked": 1
+    },
+    "tested_ids": [
+      "80-01",
+      "80-02",
+      "80-03",
+      "80-05",
+      "80-06",
+      "80-09",
+      "90-01",
+      "90-05",
+      "90-11",
+      "90-12"
+    ],
+    "partial_ids": [
+      "80-04",
+      "80-08",
+      "80-10",
+      "90-02",
+      "90-03",
+      "90-04",
+      "90-06",
+      "90-07",
+      "90-08",
+      "90-09",
+      "90-10"
+    ],
+    "blocked_ids": [
+      "80-07"
+    ],
+    "check_count": 33,
+    "passed_check_count": 21,
+    "gap_check_count": 11,
+    "blocked_check_count": 1
+  },
+  "e2e_manifest": {
+    "covered_check_count": 167,
+    "full_pass_count": 24,
+    "missing_check_count": 0,
+    "partial_count": 0,
+    "primary_covered_check_count": 83,
+    "primary_full_pass_count": 0,
+    "scenario_count": 24,
+    "supplemental_assisted_full_pass_count": 24,
+    "supplemental_covered_check_count": 84,
+    "total_check_count": 167,
+    "uncovered_count": 0
+  },
+  "cross_language_scope": "34 shared core vectors and declared normalized common fields only; no view-command Zig port",
+  "baseline_protocol": {
+    "schema_version": "optional-baseline-protocol-v1",
+    "status": "not_run",
+    "independent_process_required": true,
+    "core_dependency_allowed": false,
+    "required_manifest": [
+      "corpus_id/version/sha256/license/language/domain/gold_annotation_version",
+      "baseline_name/version/source_url/commit/command_line/model_or_dictionary_hash",
+      "python_or_runtime_version/os/cpu/ram/process_rss_method",
+      "token boundaries precision/recall/F1, OOV rate, unknown rate, throughput, steps, peak RSS",
+      "seed (if applicable), exact configuration, raw output hash and failure list"
+    ],
+    "interpretation_limit": "segmentation accuracy cannot prove reasoning, spacetime collision or task correctness",
+    "hardware_record": null,
+    "corpus_record": null,
+    "baseline_version": null,
+    "metrics": null
+  },
+  "resource_measurements": {
+    "core_vector_count": 34,
+    "index_growth": [
+      {
+        "records": 10,
+        "index_bytes": 9734,
+        "record_reads": 1,
+        "scanned_lines": 10,
+        "logical_io": null,
+        "index_used": true
+      },
+      {
+        "records": 40,
+        "index_bytes": 36779,
+        "record_reads": 1,
+        "scanned_lines": 40,
+        "logical_io": null,
+        "index_used": true
+      }
+    ],
+    "full_task_canonical_bytes": 6483,
+    "snapshot_bytes": 10331,
+    "under_10kb_full_task": true,
+    "ten_kb_interpretation": "10KB only as an explicitly named serialized task/snapshot size observation, never process RSS or whole segmentation memory",
+    "host_rss": null,
+    "compaction": {
+      "retained_frames": 4,
+      "compacted_frames": 11,
+      "archived_replay_events": 12,
+      "event_position": 15,
+      "restored_state": "succeeded"
+    }
+  },
+  "projection_vectors": [
+    {
+      "id": "interaction-queued",
+      "requirement_id": "80-10",
+      "input": {
+        "task_id": "vector-queued",
+        "state": "queued",
+        "capability": "add"
+      },
+      "expected": {
+        "interaction_state": "submitted",
+        "available_commands": [
+          "task.get",
+          "task.view",
+          "task.events",
+          "task.cancel",
+          "task.terminate",
+          "task.correct",
+          "task.execute"
+        ],
+        "candidate_order": [
+          "capability:external"
+        ]
+      },
+      "actual_hash": "6d68ffad126ae7740d1cfee660301c64c63acfa98b7034ebc21318f5e8ab8afc"
+    },
+    {
+      "id": "interaction-waiting",
+      "requirement_id": "80-10",
+      "input": {
+        "task_id": "vector-waiting",
+        "state": "waiting_user",
+        "capability": "external.approval",
+        "pending_effects": [
+          {
+            "effect_id": "eff-1",
+            "step_id": "step-1"
+          }
+        ],
+        "last_effect_id": "eff-1"
+      },
+      "expected": {
+        "interaction_state": "waiting_confirmation",
+        "available_commands": [
+          "task.get",
+          "task.view",
+          "task.events",
+          "task.cancel",
+          "task.terminate",
+          "task.correct",
+          "task.receipt"
+        ],
+        "candidate_order": [
+          "capability:external",
+          "capability:human-decision"
+        ]
+      },
+      "actual_hash": "7de15ad85033575a385776358d695ee3abc030dfb413af5ee1adb1a9ef6dd9ed"
+    },
+    {
+      "id": "interaction-done",
+      "requirement_id": "80-10",
+      "input": {
+        "task_id": "vector-done",
+        "state": "succeeded",
+        "capability": "add"
+      },
+      "expected": {
+        "interaction_state": "completed",
+        "available_commands": [
+          "task.get",
+          "task.view",
+          "task.events",
+          "task.correct"
+        ],
+        "candidate_order": [
+          "capability:external"
+        ]
+      },
+      "actual_hash": "5fd15d2b65d622e94721562e1ac0b76e84e60116c3bbe3f50a8a673f2672751d"
+    },
+    {
+      "id": "interaction-failed",
+      "requirement_id": "80-10",
+      "input": {
+        "task_id": "vector-failed",
+        "state": "failed",
+        "capability": "add",
+        "error": {
+          "code": "X",
+          "retryable": false
+        }
+      },
+      "expected": {
+        "interaction_state": "failed",
+        "available_commands": [
+          "task.get",
+          "task.view",
+          "task.events",
+          "task.terminate",
+          "task.correct"
+        ],
+        "candidate_order": [
+          "capability:external"
+        ]
+      },
+      "actual_hash": "a4c90ff5c08d7e9b3376868b841181cadecc1b77b37ef9f4075db770bd970c34"
+    }
+  ],
+  "research_review": {
+    "schema_version": "view-90-research-review-v1",
+    "classes": {
+      "verified": "限定输入、命令和断言下可重复的 Python 视图/恢复/资源计数行为。",
+      "partially_verified": "E2E 主链与部分向量通过，但共同字段、完整检查、规模或宿主条件仍有缺口。",
+      "unverified": "完整跨语言视图、真实宿主迁移、外部基线、全量恶意输入矩阵和宿主 RSS/性能。",
+      "falsified": [
+        "24/24 仅表示已声明的 E2E 场景与检查矩阵通过，不能外推为真实外部服务、生产规模或整个系统全部完成。",
+        "34/34 共同字段向量通过不等于完整 JSON、事件、效果或跨语言直接互调一致。",
+        "规范 JSON 状态大小或首字表大小不等于进程内存；小规模增长测量不能外推万级规模。"
+      ]
+    },
+    "follow_up": [
+      "优先补 E2E 共同事件序列、重复恢复和持久差异束，而非增加通过名义计数。",
+      "为分词解释暴露完整废弃候选；为多能力路由保存确定性候选清单。",
+      "执行 00-12 的万级索引/分词/碰撞实验和真实宿主 RSS 测量。",
+      "完成旧任务/索引/快照迁移矩阵与宿主能力协商后再宣称迁移兼容。"
+    ]
+  },
+  "verification": {
+    "acceptance_command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=python python -m unittest tests.test_view_90_acceptance -v",
+    "full_python_command": "python -m unittest discover -s python/tests -p 'test_*.py' -q -b",
+    "root_python_command": "python -m unittest discover -s tests -p 'test_*.py' -q -b",
+    "full_python_tests": 383,
+    "full_python_result": "Ran 383 tests OK in 33.518s (python/tests discovery after task-engine archive/replay changes; final evidence-only test edits do not alter production code).",
+    "root_python_tests": 148,
+    "root_python_result": "Ran 148 tests, 1 failure outside allowed files: shared/spec/command_events.json runtime_only_command_contracts[7].examples.valid[0].value.pointer is an empty string; test_no_empty_leaf_strings_or_remote_schema_refs. DependencyAudit module registration now passes after concurrent registry update.",
+    "cross_vector_result": "Ran 1 test OK; total=34, python_expect_pass=34, zig_expect_pass=34, cross_language_pass=34, failed_vectors=0; normalized common fields and stable error codes only, not full JSON/event/effect equivalence."
+  }
+}

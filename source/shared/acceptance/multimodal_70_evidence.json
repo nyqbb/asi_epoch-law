@@ -1,0 +1,856 @@
+{
+  "schema_version": "1.0.0",
+  "generated_by": "tests/test_multimodal_70_acceptance.py",
+  "source_requirement_lines": "5671-5805",
+  "scope": "70-01..70-10; adapters.py, this test file and this evidence JSON only",
+  "status_rule": {
+    "tested": "all checks recorded for this requirement passed in the declared narrow scope",
+    "partial": "real checks pass but at least one concrete clause remains unproved or only host-decoded metadata is supported",
+    "blocked": "a required semantic/direction rule is explicitly undefined; deterministic baseline checks may pass"
+  },
+  "summary": {
+    "requirement_count": 10,
+    "counts": {
+      "tested": 1,
+      "partial": 7,
+      "blocked": 2
+    },
+    "tested_ids": [
+      "70-01"
+    ],
+    "partial_ids": [
+      "70-03",
+      "70-04",
+      "70-05",
+      "70-06",
+      "70-08",
+      "70-09",
+      "70-10"
+    ],
+    "blocked_ids": [
+      "70-02",
+      "70-07"
+    ],
+    "check_count": 20,
+    "passed_check_count": 11,
+    "gap_check_count": 7,
+    "blocked_check_count": 2
+  },
+  "new_apis": [
+    "multimodal_chunks",
+    "multimodal_collision",
+    "multimodal_export",
+    "MULTIMODAL_MAPPING_VERSION"
+  ],
+  "verification": {
+    "acceptance_command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=python python -m unittest tests.test_multimodal_70_acceptance -v",
+    "python_test_suite": {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s python/tests -p 'test_*.py' -q -b",
+      "tests": null,
+      "failures": null,
+      "errors": null,
+      "recorded_from_actual_run": false
+    },
+    "root_test_suite": {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=python python -m unittest discover -s tests -p 'test_*.py' -q -b",
+      "tests": null,
+      "failures": null,
+      "errors": null,
+      "exit_code": null,
+      "recorded_from_actual_run": false,
+      "failure_nodes": [
+        "tests/test_contract_catalogs.py::DependencyAuditTests::test_actual_imports_match_profiles_and_declared_internal_edges",
+        "tests/test_contract_catalogs.py::DependencyAuditTests::test_all_python_modules_are_registered_once"
+      ],
+      "known_causes": [
+        "forbidden-to-edit shared/spec/dependency_boundaries.json is stale for python/tests/test_segmentation_30_acceptance.py (observed hashlib/typing, removed time); this was already recorded by the 30 acceptance task",
+        "forbidden-to-edit shared/spec/entrypoints.json module registry omits pre-existing tests/test_composition_60_acceptance.py, tests/test_task_50_acceptance.py, tests/test_spacetime_40_acceptance.py and the newly allowed tests/test_multimodal_70_acceptance.py; inventory/spec updates belong to their owning tasks"
+      ],
+      "multimodal_acceptance_node_passed": true
+    }
+  },
+  "requirements": [
+    {
+      "id": "70-01",
+      "title": "统一 JSON 模态与维度输入契约",
+      "source_line": 5676,
+      "status": "tested",
+      "checks": [
+        {
+          "id": "unified_four_modalities_and_metadata",
+          "description": "refs/version/encoding/rate/frame/unit/source/checksum and independent dimension/shape retained",
+          "status": "passed",
+          "test_node": "tests/test_multimodal_70_acceptance.py::Multimodal70AcceptanceTests::test_70_01_unified_contract_independent_dimensions_and_sources",
+          "evidence": {
+            "coordinates": [
+              [
+                [
+                  0
+                ],
+                [
+                  1
+                ]
+              ],
+              [
+                [
+                  1,
+                  0
+                ]
+              ],
+              [
+                [
+                  0
+                ],
+                [
+                  1
+                ]
+              ],
+              [
+                [
+                  7,
+                  2,
+                  3
+                ]
+              ]
+            ],
+            "mapping_version": "deterministic_basic_coordinates_v3"
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "high_dimension_organization_only_and_undefined_collision",
+          "description": "4D adds axes but not six slots; the shared collision entry raises SPEC_REQUIRED before geometry",
+          "status": "passed",
+          "test_node": "tests/test_multimodal_70_acceptance.py::Multimodal70AcceptanceTests::test_70_01_unified_contract_independent_dimensions_and_sources",
+          "evidence": {
+            "code": "SPEC_REQUIRED",
+            "six_slot_count": 6
+          },
+          "gap": null,
+          "needed": null
+        }
+      ],
+      "residual_gaps": []
+    },
+    {
+      "id": "70-02",
+      "title": "文本到时空映射",
+      "source_line": 5689,
+      "status": "blocked",
+      "checks": [
+        {
+          "id": "provenance_no_fabrication_empty_symbol_long_text",
+          "description": "explicit quantity/order/direction candidates and stable boundary behavior executed",
+          "status": "passed",
+          "test_node": "tests/test_multimodal_70_acceptance.py::Multimodal70AcceptanceTests::test_70_02_language_baseline_and_undefined_full_semantics",
+          "evidence": {
+            "candidate_categories": [
+              "degree",
+              "direction",
+              "entity",
+              "order",
+              "quantity"
+            ],
+            "empty_candidates": 0,
+            "symbol_status": "candidate_mapping",
+            "long_text_chars": 2000
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "complete_object_action_hierarchy_degree_six_variable_semantics",
+          "description": "full semantic mapping and missing-item completion/degradation rules remain undefined",
+          "status": "blocked",
+          "test_node": "tests/test_multimodal_70_acceptance.py::Multimodal70AcceptanceTests::test_70_02_language_baseline_and_undefined_full_semantics",
+          "evidence": {},
+          "gap": "对象/动作/方向/程度/层级到六变量的完整确认映射、缺项补全/降级规则未定义；现有候选与显式 slot_bindings 不能冒充完整语义理解。",
+          "needed": "登记完整语义角色、冲突/消歧、缺项处理和长文本上限规范，并补独立金标。"
+        }
+      ],
+      "residual_gaps": [
+        "对象/动作/方向/程度/层级到六变量的完整确认映射、缺项补全/降级规则未定义；现有候选与显式 slot_bindings 不能冒充完整语义理解。"
+      ]
+    },
+    {
+      "id": "70-03",
+      "title": "图像转换",
+      "source_line": 5702,
+      "status": "partial",
+      "checks": [
+        {
+          "id": "decoded_matrix_regions_and_coordinate_bounds",
+          "description": "2D sparse/dense mapping, row/column and x/y orders, provenance and illegal sizes tested",
+          "status": "passed",
+          "test_node": "tests/test_multimodal_70_acceptance.py::Multimodal70AcceptanceTests::test_70_03_decoded_image_regions_axes_bounds_and_missing_hierarchy",
+          "evidence": {
+            "row_major": [
+              [
+                1,
+                0
+              ]
+            ],
+            "matrix_coordinates": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "error_codes": [
+              "SHAPE_INCOMPATIBLE",
+              "COORDINATE_OUT_OF_BOUNDS",
+              "SHAPE_INCOMPATIBLE"
+            ]
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "semantic_hierarchy_and_full_direction_mapping",
+          "description": "region hierarchy is only retained when explicitly supplied; complete up/down semantic mapping is not defined",
+          "status": "gap",
+          "test_node": "tests/test_multimodal_70_acceptance.py::Multimodal70AcceptanceTests::test_70_03_decoded_image_regions_axes_bounds_and_missing_hierarchy",
+          "evidence": {},
+          "gap": "图像对象层级、区域语义及完整上下左右方向映射没有确认规范；缺失层级只标记 missing，不自动识别。",
+          "needed": "提供区域层级/方向配置版本、目标角色和独立图像向量。"
+        }
+      ],
+      "residual_gaps": [
+        "图像对象层级、区域语义及完整上下左右方向映射没有确认规范；缺失层级只标记 missing，不自动识别。"
+      ]
+    },
+    {
+      "id": "70-04",
+      "title": "音频转换",
+      "source_line": 5715,
+      "status": "partial",
+      "checks": [
+        {
+          "id": "sample_rate_channels_spectrum_and_no_fft",
+          "description": "host-decoded audio parameters and per-sample channel/frequency fields retained; no duration or FFT fabricated",
+          "status": "passed",
+          "test_node": "tests/test_multimodal_70_acceptance.py::Multimodal70AcceptanceTests::test_70_04_audio_host_decoded_parameters_without_fft",
+          "evidence": {
+            "sample_rate": 16000,
+            "channels": [
+              "left",
+              "right"
+            ],
+            "spectrum_shape": [
+              8,
+              2
+            ],
+            "fft_performed": false
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "full_spectrum_bin_time_frequency_intensity_mapping",
+          "description": "spectrum frame parameters are audited but every host spectrum bin is not expanded into time/frequency/intensity units",
+          "status": "gap",
+          "test_node": "tests/test_multimodal_70_acceptance.py::Multimodal70AcceptanceTests::test_70_04_audio_host_decoded_parameters_without_fft",
+          "evidence": {},
+          "gap": "宿主二维频谱的逐 bin 坐标、强度、时间帧与声道完整映射及频率轴语义尚未固定；核心也未实现 FFT。",
+          "needed": "定义频谱 JSON 布局、轴/单位、精度和独立向量；若要求 FFT，另定算法、依赖和容差。"
+        }
+      ],
+      "residual_gaps": [
+        "宿主二维频谱的逐 bin 坐标、强度、时间帧与声道完整映射及频率轴语义尚未固定；核心也未实现 FFT。"
+      ]
+    },
+    {
+      "id": "70-05",
+      "title": "视频转换",
+      "source_line": 5728,
+      "status": "partial",
+      "checks": [
+        {
+          "id": "frames_timestamps_regions_batches_and_audio_rule",
+          "description": "frame number/time/space provenance and deterministic batch conversion tested; embedded samples rejected",
+          "status": "passed",
+          "test_node": "tests/test_multimodal_70_acceptance.py::Multimodal70AcceptanceTests::test_70_05_video_frames_batch_timestamp_and_audio_split",
+          "evidence": {
+            "frame_numbers": [
+              7,
+              8
+            ],
+            "timestamps": [
+              100,
+              200
+            ],
+            "audio_policy": "separate_decoded_audio_input_required"
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "inter_frame_motion_and_full_audio_video_sync",
+          "description": "no object identity/motion or audio-video timestamp synchronization is inferred",
+          "status": "gap",
+          "test_node": "tests/test_multimodal_70_acceptance.py::Multimodal70AcceptanceTests::test_70_05_video_frames_batch_timestamp_and_audio_split",
+          "evidence": {},
+          "gap": "帧间对象对应、运动向量、时间戳单位和音视频同步规则未定义；当前仅能追踪显式帧号/时间戳与独立音轨引用。",
+          "needed": "登记时间单位、跨帧对象身份、运动与同步规范及向量。"
+        }
+      ],
+      "residual_gaps": [
+        "帧间对象对应、运动向量、时间戳单位和音视频同步规则未定义；当前仅能追踪显式帧号/时间戳与独立音轨引用。"
+      ]
+    },
+    {
+      "id": "70-06",
+      "title": "分块边界与上下文",
+      "source_line": 5741,
+      "status": "partial",
+      "checks": [
+        {
+          "id": "four_modality_overlap_dedup_resume_and_recompute",
+          "description": "stable original pointers/coordinates, deterministic order, checkpoint hash and explicit recompute required tested",
+          "status": "passed",
+          "test_node": "tests/test_multimodal_70_acceptance.py::Multimodal70AcceptanceTests::test_70_06_all_chunk_kinds_overlap_resume_and_recompute",
+          "evidence": {
+            "modalities": [
+              "text",
+              "image",
+              "audio",
+              "video"
+            ],
+            "text_unicode": "甲😀乙丙丁",
+            "supplied_text_chunks": 4
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "semantic_cross_chunk_association_and_external_stream_checkpoint",
+          "description": "only adjacent input-order links are generated; arbitrary semantic/object associations and real stream recovery remain outside this JSON batch API",
+          "status": "gap",
+          "test_node": "tests/test_multimodal_70_acceptance.py::Multimodal70AcceptanceTests::test_70_06_all_chunk_kinds_overlap_resume_and_recompute",
+          "evidence": {},
+          "gap": "跨块语义关联、对象身份和真实流 API 的中断恢复未定义；当前检查点依赖调用方回传 prior_result。",
+          "needed": "定义跨块对象/语义关联、持久检查点所有权和流游标协议。"
+        }
+      ],
+      "residual_gaps": [
+        "跨块语义关联、对象身份和真实流 API 的中断恢复未定义；当前检查点依赖调用方回传 prior_result。"
+      ]
+    },
+    {
+      "id": "70-07",
+      "title": "方向与层级映射配置",
+      "source_line": 5754,
+      "status": "blocked",
+      "checks": [
+        {
+          "id": "auditable_explicit_axes_without_input_mutation",
+          "description": "axis policy/version, row/column order and frequency separation retained; original input unchanged",
+          "status": "passed",
+          "test_node": "tests/test_multimodal_70_acceptance.py::Multimodal70AcceptanceTests::test_70_07_versioned_axis_audit_and_blocked_full_direction_policy",
+          "evidence": {
+            "policy_version": "image-row-column-v1",
+            "frequency_status": "not_mapped_to_spatial_up_down",
+            "move": [
+              1,
+              0,
+              0
+            ]
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "complete_cross_modal_six_direction_and_high_dimension_rules",
+          "description": "full image/audio/video-to-six-direction versioned semantics and high-dimensional mappings are not specified",
+          "status": "blocked",
+          "test_node": "tests/test_multimodal_70_acceptance.py::Multimodal70AcceptanceTests::test_70_07_versioned_axis_audit_and_blocked_full_direction_policy",
+          "evidence": {},
+          "gap": "RESP-14 的采样/帧时间单位、跨模态轴、频率上下与空间上下关系、完整方向/层级版本及高维映射未定；不得把局部 row/column 或 XYZ 移动当作完整策略。",
+          "needed": "先登记完整版本化方向/层级规范、时间单位、高维规则与独立向量。"
+        }
+      ],
+      "residual_gaps": [
+        "RESP-14 的采样/帧时间单位、跨模态轴、频率上下与空间上下关系、完整方向/层级版本及高维映射未定；不得把局部 row/column 或 XYZ 移动当作完整策略。"
+      ]
+    },
+    {
+      "id": "70-08",
+      "title": "统一碰撞调用",
+      "source_line": 5767,
+      "status": "partial",
+      "checks": [
+        {
+          "id": "four_arithmetic_once_and_shared_prepare_merge_advance",
+          "description": "four exact-add vectors, text/audio 1D merge, image/video face prepare, ordered layer advance and replay passed",
+          "status": "passed",
+          "test_node": "tests/test_multimodal_70_acceptance.py::Multimodal70AcceptanceTests::test_70_08_four_modalities_one_arithmetic_and_shared_collision",
+          "evidence": {
+            "arithmetic": [
+              {
+                "modality": "text",
+                "result": [
+                  4,
+                  5
+                ],
+                "operations": 1
+              },
+              {
+                "modality": "image",
+                "result": [
+                  3,
+                  4
+                ],
+                "operations": 1
+              },
+              {
+                "modality": "audio",
+                "result": [
+                  6,
+                  7
+                ],
+                "operations": 1
+              },
+              {
+                "modality": "video",
+                "result": [
+                  12
+                ],
+                "operations": 1
+              }
+            ],
+            "trajectory_sequences": [
+              1
+            ],
+            "replay_events": 1
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "general_multidimensional_collision_formula",
+          "description": "the shared wrapper does not invent general 2D/3D collision; image/video only completed explicit face preparation",
+          "status": "gap",
+          "test_node": "tests/test_multimodal_70_acceptance.py::Multimodal70AcceptanceTests::test_70_08_four_modalities_one_arithmetic_and_shared_collision",
+          "evidence": {
+            "general_collision_status": "SPEC_REQUIRED",
+            "tested_scope": "explicit face preflight and 1D discrete merge/advance only"
+          },
+          "gap": "四类输入尚未全部证明同一推进/合并闭环：图像和视频只验证准备与来源，通用二维/三维相交、推进、合并公式未定义。",
+          "needed": "定义多维碰撞/层推进/合并公式、冲突策略和独立向量后，再验收四类完整闭环。"
+        }
+      ],
+      "residual_gaps": [
+        "四类输入尚未全部证明同一推进/合并闭环：图像和视频只验证准备与来源，通用二维/三维相交、推进、合并公式未定义。"
+      ]
+    },
+    {
+      "id": "70-09",
+      "title": "结果引用与导出结构",
+      "source_line": 5780,
+      "status": "partial",
+      "checks": [
+        {
+          "id": "summary_chunk_manifest_memory_refs_and_checkpoint",
+          "description": "three stored chunks read back by seq/id and hash-verified; inline and empty exports tested",
+          "status": "passed",
+          "test_node": "tests/test_multimodal_70_acceptance.py::Multimodal70AcceptanceTests::test_70_09_export_chunks_memory_refs_and_checkpoint",
+          "evidence": {
+            "chunk_count": 3,
+            "unit_count": 5,
+            "memory_refs": 3,
+            "checkpoint_present": true
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "lazy_pagination_and_peak_memory_claim",
+          "description": "the exporter still clones an already-materialized input result; no lazy source scan or peak-memory benchmark is claimed",
+          "status": "gap",
+          "test_node": "tests/test_multimodal_70_acceptance.py::Multimodal70AcceptanceTests::test_70_09_export_chunks_memory_refs_and_checkpoint",
+          "evidence": {},
+          "gap": "大结果惰性分页、避免展开已物化输入及峰值内存保证未实现/未测量；当前只是摘要、分块复制和存储引用。",
+          "needed": "增加基于存储游标的惰性读取、分页上限和内存基准，才能证明隐式内存不膨胀。"
+        }
+      ],
+      "residual_gaps": [
+        "大结果惰性分页、避免展开已物化输入及峰值内存保证未实现/未测量；当前只是摘要、分块复制和存储引用。"
+      ]
+    },
+    {
+      "id": "70-10",
+      "title": "多模态测试向量",
+      "source_line": 5793,
+      "status": "partial",
+      "checks": [
+        {
+          "id": "finite_empty_malformed_rate_axis_and_repeat_vectors",
+          "description": "four empty classes, ten malformed classes, two rates, arithmetic and deterministic replay executed",
+          "status": "passed",
+          "test_node": "tests/test_multimodal_70_acceptance.py::Multimodal70AcceptanceTests::test_70_10_vectors_errors_determinism_and_finite_numbers",
+          "evidence": {
+            "empty_counts": {
+              "text": 0,
+              "image": 0,
+              "audio": 0,
+              "video": 0
+            },
+            "error_codes": [
+              "SPAN_INVALID",
+              "TOKEN_TEXT_MISMATCH",
+              "PIXEL_INVALID",
+              "ARRAY_INVALID",
+              "ARRAY_INVALID",
+              "JSON_NON_FINITE",
+              "SAMPLE_RATE_INVALID",
+              "COORDINATE_OUT_OF_BOUNDS",
+              "SHAPE_INCOMPATIBLE",
+              "ENCODED_MEDIA_UNSUPPORTED"
+            ],
+            "repeat_identical": true
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "id": "exhaustive_corpus_and_float_arithmetic",
+          "description": "this is a finite synthetic acceptance matrix, not exhaustive fuzzing; floating samples are not silently rounded into exact integer arithmetic",
+          "status": "gap",
+          "test_node": "tests/test_multimodal_70_acceptance.py::Multimodal70AcceptanceTests::test_70_10_vectors_errors_determinism_and_finite_numbers",
+          "evidence": {},
+          "gap": "未覆盖任意损坏结构/全部尺寸组合，也未定义浮点精度与舍入；当前精确运算只接受整数或整数字符串。",
+          "needed": "扩充独立异常/边界向量，并在需要浮点运算时固定精度、NaN/Inf、容差与结果规范。"
+        }
+      ],
+      "residual_gaps": [
+        "未覆盖任意损坏结构/全部尺寸组合，也未定义浮点精度与舍入；当前精确运算只接受整数或整数字符串。"
+      ]
+    }
+  ],
+  "test_vectors": [
+    {
+      "id": "70-01-four-modality-coordinates",
+      "requirement_id": "70-01",
+      "input": [
+        {
+          "text": "甲乙",
+          "source_ref": "doc://1",
+          "record_id": "doc",
+          "record_version": 3,
+          "encoding": "unicode",
+          "checksum": "sha256:text",
+          "unit": "codepoint",
+          "time": {
+            "dimension": 1,
+            "shape": [
+              2
+            ],
+            "axes": [
+              "token"
+            ]
+          },
+          "space": null
+        },
+        {
+          "modality": "image",
+          "regions": [
+            {
+              "row": 1,
+              "column": 0,
+              "value": 7
+            }
+          ],
+          "space": {
+            "dimension": 2,
+            "shape": [
+              2,
+              2
+            ],
+            "axes": [
+              "row",
+              "column"
+            ],
+            "shape_axes": [
+              "row",
+              "column"
+            ]
+          },
+          "source_ref": "image://1",
+          "encoding": "host-decoded-rgb",
+          "checksum": "sha256:image"
+        },
+        {
+          "samples": [
+            4,
+            5
+          ],
+          "sample_rate": 8000,
+          "channels": 1,
+          "time": {
+            "dimension": 1,
+            "shape": [
+              2
+            ],
+            "axes": [
+              "sample_index"
+            ]
+          },
+          "source_ref": "audio://1",
+          "encoding": "host-decoded-pcm"
+        },
+        {
+          "frames": [
+            {
+              "frame": 7,
+              "timestamp": 125,
+              "regions": [
+                {
+                  "x": 2,
+                  "y": 3,
+                  "value": 10
+                }
+              ]
+            }
+          ],
+          "time": {
+            "dimension": 1,
+            "axes": [
+              "frame_number"
+            ]
+          },
+          "space": {
+            "dimension": 2,
+            "axes": [
+              "x",
+              "y"
+            ]
+          },
+          "frame_rate": 24,
+          "source_ref": "video://1",
+          "encoding": "host-decoded-frame"
+        }
+      ],
+      "expected": {
+        "coordinates": [
+          [
+            [
+              0
+            ],
+            [
+              1
+            ]
+          ],
+          [
+            [
+              1,
+              0
+            ]
+          ],
+          [
+            [
+              0
+            ],
+            [
+              1
+            ]
+          ],
+          [
+            [
+              7,
+              2,
+              3
+            ]
+          ]
+        ],
+        "six_slots": 6
+      },
+      "decoded_input_only": true
+    },
+    {
+      "id": "70-10-empty-and-malformed",
+      "requirement_id": "70-10",
+      "input": {
+        "empty_modalities": [
+          [
+            {
+              "text": ""
+            },
+            "text"
+          ],
+          [
+            {
+              "pixels": []
+            },
+            "image"
+          ],
+          [
+            {
+              "samples": []
+            },
+            "audio"
+          ],
+          [
+            {
+              "frames": []
+            },
+            "video"
+          ]
+        ],
+        "malformed": [
+          [
+            {
+              "text": "甲",
+              "tokens": [
+                {
+                  "text": "甲",
+                  "start": 0
+                }
+              ]
+            },
+            "SPAN_INVALID"
+          ],
+          [
+            {
+              "text": "甲",
+              "tokens": [
+                {
+                  "text": "乙",
+                  "start": 0,
+                  "end": 1
+                }
+              ]
+            },
+            "TOKEN_TEXT_MISMATCH"
+          ],
+          [
+            {
+              "pixels": [
+                [
+                  1
+                ]
+              ]
+            },
+            "PIXEL_INVALID"
+          ],
+          [
+            {
+              "samples": "bad"
+            },
+            "ARRAY_INVALID"
+          ],
+          [
+            {
+              "frames": [
+                {
+                  "regions": "bad"
+                }
+              ]
+            },
+            "ARRAY_INVALID"
+          ],
+          [
+            {
+              "samples": [
+                {
+                  "nonfinite_float": "NaN"
+                }
+              ]
+            },
+            "JSON_NON_FINITE"
+          ],
+          [
+            {
+              "samples": [
+                1
+              ],
+              "sample_rate": {
+                "nonfinite_float": "Infinity"
+              }
+            },
+            "SAMPLE_RATE_INVALID"
+          ],
+          [
+            {
+              "pixels": [
+                {
+                  "x": 9,
+                  "y": 0
+                }
+              ],
+              "space": {
+                "dimension": 2,
+                "shape": [
+                  2,
+                  2
+                ]
+              }
+            },
+            "COORDINATE_OUT_OF_BOUNDS"
+          ],
+          [
+            {
+              "text": "x",
+              "time": {
+                "dimension": 2,
+                "shape": [
+                  1
+                ]
+              }
+            },
+            "SHAPE_INCOMPATIBLE"
+          ],
+          [
+            {
+              "modality": "image",
+              "base64": "AA=="
+            },
+            "ENCODED_MEDIA_UNSUPPORTED"
+          ]
+        ]
+      },
+      "expected": {
+        "empty_counts": {
+          "text": 0,
+          "image": 0,
+          "audio": 0,
+          "video": 0
+        },
+        "error_codes": [
+          "SPAN_INVALID",
+          "TOKEN_TEXT_MISMATCH",
+          "PIXEL_INVALID",
+          "ARRAY_INVALID",
+          "ARRAY_INVALID",
+          "JSON_NON_FINITE",
+          "SAMPLE_RATE_INVALID",
+          "COORDINATE_OUT_OF_BOUNDS",
+          "SHAPE_INCOMPATIBLE",
+          "ENCODED_MEDIA_UNSUPPORTED"
+        ],
+        "arithmetic": [
+          4,
+          5
+        ]
+      },
+      "decoded_input_only": true
+    }
+  ],
+  "explicit_non_claims": [
+    "no media decoder, OCR, ASR, vision model, FFT or semantic inference was added",
+    "no physical duration, motion, causal, general 2D/3D collision or high-dimensional direction formula is claimed",
+    "chunk checkpoint state is supplied with prior_result; export input itself is already materialized JSON, not lazy media I/O"
+  ]
+}

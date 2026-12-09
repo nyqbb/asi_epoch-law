@@ -1,0 +1,694 @@
+{
+  "schema_version": "1.0.0",
+  "description": "P0 reusable contract examples. Each invalid case names the first deterministic issue's code and JSON Pointer.",
+  "cases": [
+    {
+      "schema": "envelope",
+      "valid": [
+        {
+          "name": "success-envelope",
+          "value": {
+            "schema_version": "1.0.0",
+            "kind": "task.result",
+            "id": "result-task-1-1",
+            "payload": {"tokens": []},
+            "extensions": {"task_id": "task-1"}
+          }
+        }
+      ],
+      "invalid": [
+        {
+          "name": "missing-extensions",
+          "value": {"schema_version": "1.0.0", "kind": "task.result", "id": "r1", "payload": {}},
+          "code": "REQUIRED_MISSING",
+          "path": "/extensions"
+        },
+        {
+          "name": "unknown-envelope-field",
+          "value": {"schema_version": "1.0.0", "kind": "task.result", "id": "r1", "payload": {}, "extensions": {}, "secret": "x"},
+          "code": "ADDITIONAL_PROPERTY",
+          "path": "/secret"
+        }
+      ]
+    },
+    {
+      "schema": "command-request",
+      "valid": [
+        {
+          "name": "query-command",
+          "value": {"schema_version": "1.0.0", "id": "req-1", "command": "task.get", "payload": {"task_id": "task-1"}, "extensions": {}}
+        }
+      ],
+      "invalid": [
+        {
+          "name": "command-empty",
+          "value": {"id": "req-1", "command": "", "payload": {}},
+          "code": "MIN_LENGTH",
+          "path": "/command"
+        },
+        {
+          "name": "request-unknown-field",
+          "value": {"id": "req-1", "command": "ping", "payload": {}, "unexpected": 1},
+          "code": "ADDITIONAL_PROPERTY",
+          "path": "/unexpected"
+        }
+      ]
+    },
+    {
+      "schema": "error",
+      "valid": [
+        {
+          "name": "validation-error",
+          "value": {
+            "code": "FIELD_REQUIRED",
+            "message": "missing required field: text",
+            "path": "/payload/text",
+            "retryable": false,
+            "human_required": false,
+            "missing": [],
+            "details": {"field": "text"}
+          }
+        },
+        {
+          "name": "classified-error",
+          "value": {
+            "code": "STORAGE_READ_FAILED",
+            "message": "temporary read failure",
+            "path": "/payload/storage",
+            "retryable": true,
+            "human_required": false,
+            "missing": [],
+            "details": {},
+            "classification": {"known": true, "category": "transient", "action": "bounded_retry_with_idempotency"}
+          }
+        }
+      ],
+      "invalid": [
+        {
+          "name": "retryable-must-be-boolean",
+          "value": {"code": "X", "message": "x", "path": "", "retryable": "false", "missing": [], "details": {}},
+          "code": "TYPE_MISMATCH",
+          "path": "/retryable"
+        }
+      ]
+    },
+    {
+      "schema": "error-envelope",
+      "valid": [
+        {
+          "name": "error-response",
+          "value": {
+            "schema_version": "1.0.0",
+            "kind": "error",
+            "id": "req-1",
+            "payload": {"error": {"code": "JSON_DUPLICATE_KEY", "message": "duplicate", "path": "/a", "retryable": false, "missing": [], "details": {}}},
+            "extensions": {}
+          }
+        }
+      ],
+      "invalid": [
+        {
+          "name": "error-kind-fixed",
+          "value": {
+            "schema_version": "1.0.0",
+            "kind": "ping",
+            "id": "req-1",
+            "payload": {"error": {"code": "X", "message": "x", "path": "", "retryable": false, "missing": [], "details": {}}},
+            "extensions": {}
+          },
+          "code": "CONST_MISMATCH",
+          "path": "/kind"
+        }
+      ]
+    },
+    {
+      "schema": "effect-request",
+      "valid": [
+        {
+          "name": "pending-external-effect",
+          "value": {
+            "effect_id": "effect-task-1-1",
+            "effect_type": "external.ai.request",
+            "task_id": "task-1",
+            "step_id": "step-1",
+            "status": "pending",
+            "idempotency_key": "idem-effect-1",
+            "details": {"capability": "openai.chat", "model_called": false}
+          }
+        },
+        {
+          "name": "unknown-effect-result",
+          "value": {
+            "effect_id": "effect-task-1-2",
+            "effect_type": "storage.append",
+            "task_id": "task-1",
+            "step_id": "step-1",
+            "status": "unknown",
+            "idempotency_key": "idem-effect-2",
+            "details": {},
+            "receipt_id": null
+          }
+        }
+      ],
+      "invalid": [
+        {
+          "name": "effect-idempotency-required",
+          "value": {"effect_id": "e1", "effect_type": "storage.read", "task_id": "t1", "step_id": "s1", "status": "pending", "details": {}},
+          "code": "REQUIRED_MISSING",
+          "path": "/idempotency_key"
+        },
+        {
+          "name": "effect-status-enum",
+          "value": {"effect_id": "e1", "effect_type": "storage.read", "task_id": "t1", "step_id": "s1", "status": "maybe", "idempotency_key": "i1", "details": {}},
+          "code": "ENUM_MISMATCH",
+          "path": "/status"
+        }
+      ]
+    },
+    {
+      "schema": "effect-receipt",
+      "valid": [
+        {
+          "name": "successful-effect-receipt",
+          "value": {
+            "schema_version": "1.0.0",
+            "kind": "effect.receipt",
+            "task_id": "task-1",
+            "receipt_id": "receipt-1",
+            "effect_id": "effect-1",
+            "effect_type": "external.understand",
+            "step_id": "step-1",
+            "status": "success",
+            "idempotency_key": "idem-effect-1",
+            "result": {"answer": 42},
+            "extensions": {}
+          }
+        },
+        {
+          "name": "unknown-effect-receipt-with-error",
+          "value": {
+            "task_id": "task-1",
+            "receipt_id": "receipt-unknown-1",
+            "effect_id": "effect-2",
+            "effect_type": "append",
+            "step_id": "step-1",
+            "status": "unknown",
+            "error": {"code": "EFFECT_RESULT_UNKNOWN", "message": "outcome unknown", "path": "/host"},
+            "extensions": {}
+          }
+        }
+      ],
+      "invalid": [
+        {
+          "name": "receipt-task-required",
+          "value": {"receipt_id": "r1", "effect_id": "e1", "effect_type": "search", "step_id": "s1", "status": "success"},
+          "code": "REQUIRED_MISSING",
+          "path": "/task_id"
+        },
+        {
+          "name": "receipt-status-enum",
+          "value": {"task_id": "t1", "receipt_id": "r1", "effect_id": "e1", "effect_type": "search", "step_id": "s1", "status": "maybe"},
+          "code": "ENUM_MISMATCH",
+          "path": "/status"
+        }
+      ]
+    },
+    {
+      "schema": "task-submit",
+      "valid": [
+        {
+          "name": "local-segmentation-submit",
+          "value": {"capability": "segment", "input": {"text": "苹果"}, "idempotency_key": "submit-1", "auto_execute": true}
+        },
+        {
+          "name": "external-submit-with-budget",
+          "value": {"capability": "openai.chat", "input": {"model": "m"}, "auto_execute": false, "budget": {"max_steps": 8}}
+        }
+      ],
+      "invalid": [
+        {
+          "name": "capability-required",
+          "value": {"input": {}},
+          "code": "REQUIRED_MISSING",
+          "path": "/capability"
+        },
+        {
+          "name": "submit-budget-field-unknown",
+          "value": {"capability": "ping", "budget": {"unlimited": true}},
+          "code": "ADDITIONAL_PROPERTY",
+          "path": "/budget/unlimited"
+        }
+      ]
+    },
+    {
+      "schema": "task",
+      "valid": [
+        {
+          "name": "waiting-task",
+          "value": {
+            "schema_version": "1.0.0",
+            "task_id": "task-1",
+            "root_task_id": "task-1",
+            "parent_task_id": null,
+            "step_id": "step-1",
+            "state": "waiting_external",
+            "capability": "openai.chat",
+            "input": {"model": "m"},
+            "priority": 0,
+            "idempotency_key": null,
+            "budget": {
+              "max_corrections_per_problem": 3,
+              "max_supplements": 3,
+              "max_external_effects": 3,
+              "max_total_corrections": 9,
+              "max_recomputed_steps": 30,
+              "max_steps": 100,
+              "max_effects": 20
+            },
+            "error": null,
+            "result": null,
+            "pending_effects": [],
+            "completed_effects": [],
+            "receipts": [],
+            "memory_refs": [],
+            "history": [],
+            "extensions": {}
+          }
+        }
+      ],
+      "invalid": [
+        {
+          "name": "task-state-enum",
+          "value": {
+            "task_id": "task-1",
+            "root_task_id": "task-1",
+            "state": "done-ish",
+            "capability": "ping",
+            "input": {},
+            "budget": {"max_corrections_per_problem": 3, "max_supplements": 3, "max_external_effects": 3, "max_total_corrections": 9, "max_recomputed_steps": 30, "max_steps": 100, "max_effects": 20}
+          },
+          "code": "ENUM_MISMATCH",
+          "path": "/state"
+        },
+        {
+          "name": "task-budget-unknown",
+          "value": {
+            "task_id": "task-1",
+            "root_task_id": "task-1",
+            "state": "queued",
+            "capability": "ping",
+            "input": {},
+            "budget": {"max_corrections_per_problem": 3, "max_supplements": 3, "max_external_effects": 3, "max_total_corrections": 9, "max_recomputed_steps": 30, "max_steps": 100, "max_effects": 20, "unlimited": true}
+          },
+          "code": "ADDITIONAL_PROPERTY",
+          "path": "/budget/unlimited"
+        }
+      ]
+    },
+    {
+      "schema": "storage-record",
+      "valid": [
+        {
+          "name": "generic-persisted-record-envelope",
+          "value": {
+            "schema_version": "1.0.0",
+            "kind": "knowledge.record",
+            "id": "knowledge-1",
+            "record_version": "1",
+            "source": "acceptance",
+            "validation_status": "active",
+            "received_seq": 1,
+            "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "payload": {"key": "苹果", "frequency": 3},
+            "extensions": {"storage": {"category": "knowledge"}}
+          }
+        }
+      ],
+      "invalid": [
+        {
+          "name": "generic-record-requires-sequence",
+          "value": {
+            "schema_version": "1.0.0",
+            "kind": "knowledge.record",
+            "id": "knowledge-1",
+            "record_version": "1",
+            "source": "acceptance",
+            "validation_status": "active",
+            "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "extensions": {}
+          },
+          "code": "REQUIRED_MISSING",
+          "path": "/received_seq"
+        }
+      ]
+    },
+    {
+      "schema": "knowledge-record",
+      "valid": [
+        {
+          "name": "active-knowledge-entry",
+          "value": {
+            "schema_version": "1.0.0",
+            "kind": "knowledge.record",
+            "id": "knowledge-1",
+            "record_version": "3",
+            "logical_key": "苹果",
+            "source": "manual-review",
+            "status": "active",
+            "payload": {"key": "苹果", "frequency": 12, "enabled": true},
+            "extensions": {"review_id": "review-1"}
+          }
+        }
+      ],
+      "invalid": [
+        {
+          "name": "knowledge-kind-fixed",
+          "value": {
+            "schema_version": "1.0.0",
+            "kind": "knowledge.candidate",
+            "id": "knowledge-1",
+            "record_version": "3",
+            "source": "manual-review",
+            "status": "active",
+            "payload": {"key": "苹果", "frequency": 12},
+            "extensions": {}
+          },
+          "code": "CONST_MISMATCH",
+          "path": "/kind"
+        }
+      ]
+    },
+    {
+      "schema": "rule-record",
+      "valid": [
+        {
+          "name": "priority-rule-set",
+          "value": {
+            "schema_version": "1.0.0",
+            "kind": "rule.record",
+            "id": "rule-set-1",
+            "record_version": "1.0.0",
+            "source": "rule-review",
+            "status": "valid",
+            "payload": {
+              "rule_set_id": "segment-rules-zh",
+              "profile_version": "1.0.0",
+              "rules": [{"rule_id": "r1", "layer": 1, "priority": 100, "match": {"text": "苹果"}, "action": {"token": "苹果"}}]
+            },
+            "extensions": {}
+          }
+        }
+      ],
+      "invalid": [
+        {
+          "name": "rule-set-needs-one-rule",
+          "value": {
+            "schema_version": "1.0.0",
+            "kind": "rule.record",
+            "id": "rule-set-1",
+            "record_version": "1.0.0",
+            "source": "rule-review",
+            "status": "valid",
+            "payload": {"rule_set_id": "empty", "rules": []},
+            "extensions": {}
+          },
+          "code": "MIN_ITEMS",
+          "path": "/payload/rules"
+        }
+      ]
+    },
+    {
+      "schema": "logic-record",
+      "valid": [
+        {
+          "name": "registered-logic-manifest",
+          "value": {
+            "schema_version": "1.0.0",
+            "kind": "logic.record",
+            "id": "logic-1:1.0.0",
+            "record_version": "1.0.0",
+            "source": "logic-registration",
+            "status": "valid",
+            "payload": {
+              "logic_id": "logic-1",
+              "version": "1.0.0",
+              "runtime": "python3",
+              "entrypoint": "run",
+              "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "dependencies": ["contracts"],
+              "permissions": ["pure_compute"],
+              "trust_required": true
+            },
+            "extensions": {}
+          }
+        }
+      ],
+      "invalid": [
+        {
+          "name": "logic-source-hash-required",
+          "value": {
+            "schema_version": "1.0.0",
+            "kind": "logic.record",
+            "id": "logic-1:1.0.0",
+            "record_version": "1.0.0",
+            "source": "logic-registration",
+            "status": "valid",
+            "payload": {
+              "logic_id": "logic-1",
+              "version": "1.0.0",
+              "runtime": "python3",
+              "entrypoint": "run",
+              "dependencies": [],
+              "permissions": []
+            },
+            "extensions": {}
+          },
+          "code": "REQUIRED_MISSING",
+          "path": "/payload/source_sha256"
+        }
+      ]
+    },
+    {
+      "schema": "memory-record",
+      "valid": [
+        {
+          "name": "segment-result-memory",
+          "value": {
+            "schema_version": "1.0.0",
+            "kind": "segment.result",
+            "id": "memory-1",
+            "payload": {"tokens": [{"text": "苹果", "start": 0, "end": 2}]},
+            "extensions": {"task_id": "task-1"},
+            "source": "execution"
+          }
+        }
+      ],
+      "invalid": [
+        {
+          "name": "memory-top-level-unknown",
+          "value": {
+            "schema_version": "1.0.0",
+            "kind": "segment.result",
+            "id": "memory-1",
+            "payload": {"tokens": []},
+            "extensions": {},
+            "unexpected": true
+          },
+          "code": "ADDITIONAL_PROPERTY",
+          "path": "/unexpected"
+        }
+      ]
+    },
+    {
+      "schema": "commit-log",
+      "valid": [
+        {
+          "name": "accepted-submission-fact",
+          "value": {
+            "schema_version": "1.0.0",
+            "kind": "task.submission_fact",
+            "submission_seq": 1,
+            "submission_id": "sub-000000000001",
+            "accepted": true,
+            "task_id": "task-1",
+            "message_id": "message-1",
+            "root_task_id": "task-1",
+            "queue": "message_queue",
+            "sequence": 1,
+            "reason": "accepted",
+            "source": "api",
+            "duplicate": false,
+            "extensions": {}
+          }
+        }
+      ],
+      "invalid": [
+        {
+          "name": "accepted-must-be-boolean",
+          "value": {
+            "schema_version": "1.0.0",
+            "kind": "task.submission_fact",
+            "submission_seq": 1,
+            "accepted": "yes",
+            "reason": "accepted",
+            "extensions": {}
+          },
+          "code": "TYPE_MISMATCH",
+          "path": "/accepted"
+        }
+      ]
+    },
+    {
+      "schema": "event-record",
+      "valid": [
+        {
+          "name": "task-state-transition-event",
+          "value": {
+            "schema_version": "1.0.0",
+            "event_id": "event-task-1-1",
+            "event_seq": 1,
+            "event_type": "task.state_transition",
+            "task_id": "task-1",
+            "message_id": "message-1",
+            "step_id": "step-1",
+            "attempt": 0,
+            "logical_time": 0,
+            "payload": {"from": "queued", "to": "running", "reason": "execution_started", "logical_sequence": 1},
+            "extensions": {}
+          }
+        }
+      ],
+      "invalid": [
+        {
+          "name": "event-sequence-positive",
+          "value": {
+            "schema_version": "1.0.0",
+            "event_id": "event-task-1-0",
+            "event_seq": 0,
+            "event_type": "task.state_transition",
+            "logical_time": 0,
+            "payload": {},
+            "extensions": {}
+          },
+          "code": "MINIMUM",
+          "path": "/event_seq"
+        }
+      ]
+    },
+    {
+      "schema": "spacetime-event",
+      "valid": [
+        {
+          "name": "hashed-trajectory-operation",
+          "value": {
+            "trajectory_id": "trajectory-1",
+            "sequence": 1,
+            "operation": "six.validate",
+            "payload": {"unit": {}},
+            "result": {"element_count": 6},
+            "previous_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+            "event_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "rule_versions": {"spacetime": "defined_1d_operations_v1"}
+          }
+        }
+      ],
+      "invalid": [
+        {
+          "name": "trajectory-hash-length",
+          "value": {
+            "trajectory_id": "trajectory-1",
+            "sequence": 1,
+            "operation": "six.validate",
+            "payload": {},
+            "result": {},
+            "previous_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+            "event_hash": "short"
+          },
+          "code": "MIN_LENGTH",
+          "path": "/event_hash"
+        }
+      ]
+    },
+    {
+      "schema": "spacetime-checkpoint",
+      "valid": [
+        {
+          "name": "trajectory-checkpoint",
+          "value": {
+            "checkpoint_id": "checkpoint-1",
+            "trajectory_id": "trajectory-1",
+            "sequence": 3,
+            "state": {"cursor": 3},
+            "state_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        }
+      ],
+      "invalid": [
+        {
+          "name": "checkpoint-state-hash-required",
+          "value": {
+            "checkpoint_id": "checkpoint-1",
+            "trajectory_id": "trajectory-1",
+            "sequence": 3,
+            "state": {"cursor": 3}
+          },
+          "code": "REQUIRED_MISSING",
+          "path": "/state_hash"
+        }
+      ]
+    },
+    {
+      "schema": "config",
+      "valid": [
+        {
+          "name": "partial-config",
+          "value": {"max_steps": 25, "organize_mode": "check_only"}
+        },
+        {
+          "name": "normalized-config",
+          "value": {
+            "schema_version": "1.0.0",
+            "storage_root": null,
+            "main_json_path": null,
+            "increment_jsonl_path": null,
+            "index_path": null,
+            "read_chunk_bytes": 65536,
+            "page_cache_entries": 128,
+            "max_json_bytes": 16777216,
+            "max_json_depth": 128,
+            "max_validation_errors": 100,
+            "max_steps": 100,
+            "max_effects": 20,
+            "max_recomputed_steps": 30,
+            "max_supplement_rounds": 3,
+            "max_external_requests": 3,
+            "max_corrections_per_problem": 3,
+            "max_total_correction_rounds": 9,
+            "retry_max_attempts": 3,
+            "retry_backoff_ms": 100,
+            "retry_max_backoff_ms": 5000,
+            "retry_unknown_effects": false,
+            "organize_mode": "check_only",
+            "organize_run_on_first_open": false,
+            "organize_lossless_only": true,
+            "unknown_fields": "reject"
+          }
+        }
+      ],
+      "invalid": [
+        {
+          "name": "zero-steps",
+          "value": {"max_steps": 0},
+          "code": "MINIMUM",
+          "path": "/max_steps"
+        },
+        {
+          "name": "unknown-config-field",
+          "value": {"unexpected": true},
+          "code": "ADDITIONAL_PROPERTY",
+          "path": "/unexpected"
+        }
+      ]
+    }
+  ]
+}

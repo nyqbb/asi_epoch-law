@@ -1,0 +1,339 @@
+{
+  "schema_version": "1.0.0",
+  "registry_version": "1.0.0",
+  "requirement_id": "00-02",
+  "scenario_id_rule": "LS-<DOMAIN>-<NNN> 是逻辑场景编号，不是父任务编号；步骤号只在场景内有序。",
+  "execution_note": "这些场景描述可验收的前置、输入、输出和失败分支；除 entrypoints.json 标记为 implemented 的入口外，不表示宿主适配器或全部父任务已经完成。",
+  "scenarios": [
+    {
+      "id": "LS-TEXT-001",
+      "title": "文本分词：词频选词、标点切断与精确偏移",
+      "category": "text",
+      "implementation_status": "python_and_zig_baseline_not_all_SEG_extensions",
+      "term_refs": ["TERM-TEXT-SPAN", "TERM-CANDIDATE", "TERM-SEGMENT-UNIT", "TERM-DICTIONARY-FREQUENCY", "TERM-DOCUMENT-FREQUENCY"],
+      "entrypoint_refs": ["EP-PY-SEGMENT", "EP-PY-TEXT-OFFSETS", "EP-ZIG-SEGMENT"],
+      "requirement_refs": ["00-02", "10-02", "30-07", "30-08", "30-11"],
+      "preconditions": [
+        "请求携带固定的词典与规则版本，或内联词典只用于本次确定性实验。",
+        "文本是已解码 Unicode 字符串；profile.normalization=none。",
+        "苹果词条 frequency=12，单字 苹 frequency=1、果 frequency=1；三者 language、word_type、corpus_id 相同。",
+        "标点采用已确定的简化口径，不需要语义断句模型。"
+      ],
+      "inputs": [
+        {"name": "text", "type": "string", "required": true, "example": "苹果。"},
+        {"name": "mode", "type": "string", "required": true, "example": "strict"},
+        {"name": "dictionary", "type": "array", "required": true, "example": [{"key": "苹果", "frequency": 12, "language": "zh", "word_type": "word", "corpus_id": "fixture"}, {"key": "苹", "frequency": 1, "language": "zh", "word_type": "char", "corpus_id": "fixture"}, {"key": "果", "frequency": 1, "language": "zh", "word_type": "char", "corpus_id": "fixture"}]},
+        {"name": "profile", "type": "object", "required": false, "example": {"unknown_mode": "char", "path_failure_policy": "unknown_fallback", "max_steps": 10000}}
+      ],
+      "expected_outputs": [
+        "tokens 依次包含 苹果 和 。；苹果 的区间为 start=0、end=2、length=2，。 的区间为 start=2、end=3、length=1。",
+        "每个 token.text 等于原始 text 的对应码点切片；utf8_start/utf8_end 可用于 UTF-8 文件定位。",
+        "苹果按同桶 rank_frequency 优先于单字候选；最终统计 document_frequency 在路径确定后进行。",
+        "结果记录实际规则版本、排序依据和警告；相同输入与快照重复执行得到相同 JSON 结果。"
+      ],
+      "effect_sequence": [
+        {"order": 1, "phase": "validate", "effect": "校验命令、文本长度、profile 和数值边界；不产生外部副作用。", "result": "形成已校验请求或稳定错误。"},
+        {"order": 2, "phase": "snapshot", "effect": "dictionary.lookup 批量读取本次所需键并固定 record_id/record_version。", "result": "得到命中、缺失和版本描述，不依赖宿主返回顺序。"},
+        {"order": 3, "phase": "segment", "effect": "生成全部合法候选，按词频主规则和稳定平局键选择；需要时按预算回缩。", "result": "形成有序最终单元与决策轨迹。"},
+        {"order": 4, "phase": "finalize", "effect": "执行连续性、偏移、计数和来源校验，随后统计最终文本词频。", "result": "返回结果、警告与待审核更新，不直接改写默认词典。"}
+      ],
+      "failure_paths": [
+        {"condition": "词条 frequency 显式缺失且采用默认基线。", "error_code": "FREQUENCY_MISSING", "behavior": "按 0 参与排序并产生警告，不伪造真实词频；strict 规则要求拒绝时按请求策略返回错误。"},
+        {"condition": "规则集声明第 4～7 层。", "error_code": "RULE_SET_INVALID", "behavior": "拒绝该未定义规则集并指向具体层，不静默忽略。"},
+        {"condition": "回缩次数超过 profile.max_backtracks。", "error_code": "BACKTRACK_LIMIT_REACHED", "behavior": "停止并报告预算位置，不返回伪完整结果。"},
+        {"condition": "start 大于 end 或越过文本长度。", "error_code": "SPAN_INVALID", "behavior": "拒绝区间并给出 /start 或 /end 的 JSON Pointer。"}
+      ],
+      "example_knowledge": [
+        {"kind": "knowledge.dictionary", "logical_key": "苹果", "record_id": "dict-apple-001", "record_version": "1.0.0", "payload": {"language": "zh", "word_type": "word", "corpus_id": "fixture", "frequency": 12, "source_ref": "fixture://dictionary/apple"}},
+        {"kind": "rule.symbol", "logical_key": "SYM-CN-PERIOD", "record_id": "rule-symbol-period", "record_version": "1.0.0", "payload": {"symbol": "。", "action": "single_unit_and_forced_boundary", "layer": 1}}
+      ]
+    },
+    {
+      "id": "LS-IMAGE-001",
+      "title": "图像：已解码区域映射到二维空间场景",
+      "category": "image",
+      "implementation_status": "deterministic_decoded_input_mapping_only",
+      "term_refs": ["TERM-SPACETIME", "TERM-COORDINATE", "TERM-SOURCE-REF", "TERM-CAPABILITY"],
+      "entrypoint_refs": ["EP-PY-MULTIMODAL-MAP"],
+      "requirement_refs": ["00-02", "70-01", "70-07"],
+      "preconditions": [
+        "输入不是 PNG/JPEG 等编码字节，而是宿主已解码的区域、像素或显式坐标。",
+        "space.dimension=2，space.shape=[2,2]，轴顺序显式声明为 [row,column]。",
+        "图像语义识别和自然语言方向映射尚未由本场景定义。"
+      ],
+      "inputs": [
+        {"name": "modality", "type": "string", "required": true, "example": "image"},
+        {"name": "space", "type": "object", "required": true, "example": {"dimension": 2, "shape": [2, 2], "axes": ["row", "column"]}},
+        {"name": "regions", "type": "array", "required": true, "example": [{"coordinate": [1, 0], "value": 0.75, "source_ref": "image-record-001#region-0"}]},
+        {"name": "source_ref", "type": "string", "required": true, "example": "image-record-001"}
+      ],
+      "expected_outputs": [
+        "输出 modality=image、固定六元素状态、space 维度/形状和一个坐标为 [1,0] 的单元。",
+        "source 保留 source_ref、输入 JSON Pointer 和区域序号；缺失的时间维度按 not_applicable 或显式 missing 标记，不填成 0。",
+        "映射只表达已提供的几何与强度，不宣称识别出物体、文字或因果关系。",
+        "输出可作为一次同维空间 guard/intersect 操作的 A 或 B 输入。"
+      ],
+      "effect_sequence": [
+        {"order": 1, "phase": "validate", "effect": "检查 modality、维度、shape 秩和坐标数值。", "result": "拒绝编码媒体、维度 0 和越界坐标。"},
+        {"order": 2, "phase": "map", "effect": "multimodal.map 为每个区域生成稳定 unit_ref、coordinate_record 和 source。", "result": "形成统一时空场景，不调用 OCR 或视觉模型。"},
+        {"order": 3, "phase": "optional_operation", "effect": "宿主显式发起一次同维同类型时空操作。", "result": "返回运算结果或缺失目标映射错误，并记录轨迹。"}
+      ],
+      "failure_paths": [
+        {"condition": "收到未解码的图像编码数据。", "error_code": "ENCODED_MEDIA_UNSUPPORTED", "behavior": "要求宿主先解码，核心不引入图像解码库。"},
+        {"condition": "坐标 [2,0] 超出 shape=[2,2]。", "error_code": "COORDINATE_OUT_OF_BOUNDS", "behavior": "拒绝该区域并指出坐标轴。"},
+        {"condition": "shape 长度与 dimension=2 不一致。", "error_code": "SHAPE_INCOMPATIBLE", "behavior": "拒绝场景，不根据数组嵌套层数推断维度。"}
+      ],
+      "example_knowledge": [
+        {"kind": "mapping.axis_policy", "logical_key": "image-row-column-v1", "record_id": "axis-image-001", "record_version": "1.0.0", "payload": {"modality": "image", "space_dimension": 2, "axis_order": ["row", "column"], "time_status": "not_applicable_unless_explicit"}},
+        {"kind": "source.image", "logical_key": "image-record-001", "record_id": "image-record-001", "record_version": "1.0.0", "payload": {"width": 2, "height": 2, "decoded": true, "checksum": "sha256:fixture-image"}}
+      ]
+    },
+    {
+      "id": "LS-AUDIO-001",
+      "title": "音频：已解码采样或频谱帧映射到一维时间",
+      "category": "audio",
+      "implementation_status": "deterministic_decoded_input_mapping_only",
+      "term_refs": ["TERM-SPACETIME", "TERM-COORDINATE", "TERM-SOURCE-REF", "TERM-FREQUENCY-MERGE"],
+      "entrypoint_refs": ["EP-PY-MULTIMODAL-MAP"],
+      "requirement_refs": ["00-02", "70-01", "70-07"],
+      "preconditions": [
+        "宿主已提供采样点、采样块或频谱帧的 JSON 表示；核心不解码 MP3/WAV。",
+        "time.dimension=1，sample_rate=16000；坐标是采样或帧索引，不自动换算成未声明单位的物理秒。",
+        "语音识别、说话人区分和语义理解不属于本基础场景。"
+      ],
+      "inputs": [
+        {"name": "modality", "type": "string", "required": true, "example": "audio"},
+        {"name": "sample_rate", "type": "number", "required": true, "example": 16000},
+        {"name": "time", "type": "object", "required": true, "example": {"dimension": 1, "axes": ["sample_index"]}},
+        {"name": "samples", "type": "array", "required": true, "example": [{"index": 0, "value": 0.1}, {"index": 1, "value": 0.2}]},
+        {"name": "source_ref", "type": "string", "required": true, "example": "audio-record-001"}
+      ],
+      "expected_outputs": [
+        "每个采样或帧生成一个时间单元，coordinate 为显式索引，source.input_path 指向原 JSON 数组元素。",
+        "sample_rate 原样保留，时间坐标单位明确为 sample_index；没有时长公式时不输出推断的 duration。",
+        "scene.time.cells 与输入采样顺序及索引一致，重复执行不依赖对象键顺序。",
+        "输出不包含自动转写文本；如需外部理解，必须另生成可审计的外部效果。"
+      ],
+      "effect_sequence": [
+        {"order": 1, "phase": "validate", "effect": "检查采样率为有限正数、时间维度和采样索引合法。", "result": "形成可映射输入或稳定错误。"},
+        {"order": 2, "phase": "map", "effect": "multimodal.map 保留 sample_rate、encoding、checksum 和来源。", "result": "输出一维时间场景。"},
+        {"order": 3, "phase": "handoff", "effect": "若需要语义转写，由任务引擎生成 external.ai 或宿主理解效果并等待回执。", "result": "原始音频场景不变，外部候选不自动成为正式知识。"}
+      ],
+      "failure_paths": [
+        {"condition": "sample_rate=0 或不是有限正数。", "error_code": "SAMPLE_RATE_INVALID", "behavior": "拒绝输入，不猜测采样率。"},
+        {"condition": "收到编码音频文件而非解码数据。", "error_code": "ENCODED_MEDIA_UNSUPPORTED", "behavior": "返回不兼容错误并要求宿主解码。"},
+        {"condition": "外部语音理解超时。", "error_code": "EXTERNAL_TIMEOUT", "behavior": "按幂等效果有限重试；达到外部效果预算后失败或等待人工，不伪造转写。"}
+      ],
+      "example_knowledge": [
+        {"kind": "mapping.axis_policy", "logical_key": "audio-sample-index-v1", "record_id": "axis-audio-001", "record_version": "1.0.0", "payload": {"modality": "audio", "time_dimension": 1, "axis_order": ["sample_index"], "duration_conversion": "not_defined_without_time_unit_policy"}},
+        {"kind": "source.audio", "logical_key": "audio-record-001", "record_id": "audio-record-001", "record_version": "1.0.0", "payload": {"sample_rate": 16000, "decoded": true, "channels": 1}}
+      ]
+    },
+    {
+      "id": "LS-VIDEO-001",
+      "title": "视频：帧序列与区域来源联合映射到时间和空间",
+      "category": "video",
+      "implementation_status": "deterministic_decoded_frame_mapping_only",
+      "term_refs": ["TERM-SPACETIME", "TERM-COORDINATE", "TERM-SOURCE-REF", "TERM-DIRECTION"],
+      "entrypoint_refs": ["EP-PY-MULTIMODAL-MAP"],
+      "requirement_refs": ["00-02", "70-01", "70-07"],
+      "preconditions": [
+        "frames 已由宿主解码；每个帧有显式 frame_number，区域有 row/column 坐标。",
+        "time.dimension=1 表示帧序号，space.dimension=2 表示图像区域；两者独立校验。",
+        "帧序号不是物理时长，视频运动方向和因果语义仍需单独的版本化规则。"
+      ],
+      "inputs": [
+        {"name": "modality", "type": "string", "required": true, "example": "video"},
+        {"name": "time", "type": "object", "required": true, "example": {"dimension": 1, "axes": ["frame_number"]}},
+        {"name": "space", "type": "object", "required": true, "example": {"dimension": 2, "axes": ["row", "column"]}},
+        {"name": "frames", "type": "array", "required": true, "example": [{"frame_number": 7, "width": 2, "height": 2, "regions": [{"coordinate": [0, 1], "value": 0.6}]}]},
+        {"name": "source_ref", "type": "string", "required": true, "example": "video-record-001"}
+      ],
+      "expected_outputs": [
+        "单元同时保留 frame_ref.frame_index/frame_number、空间坐标和输入区域路径。",
+        "scene.time.frame_numbers 至少包含 7；空间 shape 与每帧宽高校验一致。",
+        "缺失区域的时间或空间分量显式为 null，并带 missing/not_applicable 状态。",
+        "结果可回放来源映射；不会由相邻两帧自动推断物体运动或物理方向。"
+      ],
+      "effect_sequence": [
+        {"order": 1, "phase": "validate", "effect": "检查帧数组、帧号、宽高、区域坐标及 time/space 维度。", "result": "拒绝非法帧和越界区域。"},
+        {"order": 2, "phase": "map", "effect": "逐帧生成坐标记录，并把帧来源附加到每个区域。", "result": "输出同时具有时间和空间来源的场景。"},
+        {"order": 3, "phase": "operate", "effect": "在显式选择帧或区域后执行已定义的基础时空操作。", "result": "输出操作结果及轨迹；高维或语义方向未定义时返回 SPEC_REQUIRED。"}
+      ],
+      "failure_paths": [
+        {"condition": "区域坐标超出该帧 width/height。", "error_code": "COORDINATE_OUT_OF_BOUNDS", "behavior": "拒绝并指出 frame 与 coordinate 路径。"},
+        {"condition": "time 与 space 的 shape 秩分别不符合声明。", "error_code": "SHAPE_INCOMPATIBLE", "behavior": "分别报告 /time 或 /space，不做跨维广播。"},
+        {"condition": "请求未定义的高维方向或碰撞公式。", "error_code": "SPEC_REQUIRED", "behavior": "明确缺少的规范项，不返回伪造的碰撞或运动结论。"}
+      ],
+      "example_knowledge": [
+        {"kind": "mapping.axis_policy", "logical_key": "video-frame-row-column-v1", "record_id": "axis-video-001", "record_version": "1.0.0", "payload": {"modality": "video", "time_axis": "frame_number", "space_axis_order": ["row", "column"], "motion_inference": "not_defined"}},
+        {"kind": "source.video_frame", "logical_key": "video-record-001#7", "record_id": "video-record-001", "record_version": "1.0.0", "payload": {"frame_number": 7, "width": 2, "height": 2, "decoded": true}}
+      ]
+    },
+    {
+      "id": "LS-TASK-001",
+      "title": "本地任务处理：入队、执行、结果记忆与重复提交",
+      "category": "task",
+      "implementation_status": "python_queue_recovery_baseline",
+      "term_refs": ["TERM-TASK", "TERM-CAPABILITY", "TERM-EFFECT", "TERM-MEMORY", "TERM-VIEW"],
+      "entrypoint_refs": ["EP-PY-TASK-SUBMIT", "EP-PY-TASK-EXECUTE", "EP-PY-TASK-VIEW", "EP-PY-WORKER"],
+      "requirement_refs": ["00-02", "50-01", "50-23", "60-04"],
+      "preconditions": [
+        "调用方提供唯一 idempotency_key；相同键的请求内容一致。",
+        "capability=segment 且词典可由显式 input.dictionary 或指定存储快照提供。",
+        "任务预算允许一次执行和一次记忆追加；逻辑时间由调用方注入。"
+      ],
+      "inputs": [
+        {"name": "capability", "type": "string", "required": true, "example": "segment"},
+        {"name": "input", "type": "object", "required": true, "example": {"text": "苹果", "dictionary": [{"key": "苹果", "frequency": 3}]}},
+        {"name": "idempotency_key", "type": "string", "required": true, "example": "task-fixture-local-001"},
+        {"name": "budget", "type": "object", "required": false, "example": {"max_steps": 8, "max_external_effects": 0}}
+      ],
+      "expected_outputs": [
+        "首次提交返回 task_id 和 queued/ready 等可恢复状态；执行后状态为 succeeded。",
+        "结果保留原 kind/payload 并追加记忆，返回可回查的 memory_refs。",
+        "外部模型、搜索和人工效果计数均为 0；task.view 显示 succeeded、结果引用和允许的后续操作。",
+        "使用相同幂等键和相同内容重复提交返回同一 task_id；内容不同返回 IDEMPOTENCY_CONFLICT。"
+      ],
+      "effect_sequence": [
+        {"order": 1, "phase": "submit", "effect": "task.submit 校验并写入任务与消息，重复请求走幂等查询。", "result": "产生 task_id、message_id 和初始状态。"},
+        {"order": 2, "phase": "claim", "effect": "worker 或 task.execute 领取当前步骤并保存租约/逻辑序号。", "result": "状态进入 running，步数增加且可恢复。"},
+        {"order": 3, "phase": "compute", "effect": "调用本地 segment 能力，不发起网络或模型请求。", "result": "得到结构化分词结果或稳定缺失/校验错误。"},
+        {"order": 4, "phase": "commit", "effect": "追加原格式结果到记忆，再保存任务完成状态与 memory_ref。", "result": "崩溃后可依据提交阶段恢复，不重复追加同一结果。"}
+      ],
+      "failure_paths": [
+        {"condition": "相同 idempotency_key 携带不同 input。", "error_code": "IDEMPOTENCY_CONFLICT", "behavior": "拒绝覆盖原任务并要求使用新键或人工核对。"},
+        {"condition": "任务步数或执行预算耗尽。", "error_code": "TASK_STEP_BUDGET_EXCEEDED", "behavior": "进入 failed/terminated 的明确原因，不再调度下一步。"},
+        {"condition": "对已完成任务发起非法状态迁移。", "error_code": "TASK_STATE_TRANSITION_INVALID", "behavior": "拒绝迁移；重复成功执行返回已保存的同一结果。"},
+        {"condition": "task_id 不存在。", "error_code": "TASK_NOT_FOUND", "behavior": "返回稳定错误，不创建替代任务。"}
+      ],
+      "example_knowledge": [
+        {"kind": "capability", "logical_key": "segment", "record_id": "cap-segment-python", "record_version": "1.0.0", "payload": {"runtime": "python", "command": "segment", "effects": ["dictionary.lookup", "memory.append"], "external_model": false}},
+        {"kind": "dictionary.snapshot", "logical_key": "fixture-local-dictionary", "record_id": "dict-apple-001", "record_version": "1.0.0", "payload": {"key": "苹果", "frequency": 3}}
+      ]
+    },
+    {
+      "id": "LS-SUPPLEMENT-001",
+      "title": "外部补数：缺失知识挂起、补数回执后从原步骤重算",
+      "category": "external_supplement",
+      "implementation_status": "python_baseline_receipt_resume",
+      "term_refs": ["TERM-KNOWLEDGE", "TERM-EFFECT", "TERM-TASK", "TERM-NEW-WORD-CANDIDATE"],
+      "entrypoint_refs": ["EP-PY-TASK-EXECUTE", "EP-PY-TASK-RECEIPT", "EP-PY-QUEUE-VIEW"],
+      "requirement_refs": ["00-02", "25-06", "50-24", "50-25"],
+      "preconditions": [
+        "strict 分词任务缺少必需词条，错误包含明确 missing 项。",
+        "任务尚有补数预算，初始 max_supplements=3。",
+        "宿主补充的记录必须经过来源与 schema 校验，不能因回执声称有效就直接覆盖默认知识。"
+      ],
+      "inputs": [
+        {"name": "task", "type": "object", "required": true, "example": {"capability": "segment", "input": {"text": "苹果", "mode": "strict"}}},
+        {"name": "supplement_receipt", "type": "object", "required": true, "example": {"receipt_id": "supplement-receipt-001", "effect_id": "effect-supplement-001", "status": "supplemented", "knowledge_records": [{"key": "苹果", "frequency": 4, "source": "host-review-001"}]}},
+        {"name": "logical_time", "type": "integer", "required": false, "example": 100}
+      ],
+      "expected_outputs": [
+        "首次执行进入 waiting_supplement，并产生 knowledge.supplement 效果及 missing 列表。",
+        "合法且匹配当前 effect_id 的回执把任务重新排队，从原步骤重算而不是新建另一个 task_id。",
+        "重算成功后为 succeeded；补数记录保留来源、校验状态和版本，任务保存实际使用的知识版本。",
+        "重复 receipt_id 不重复推进；迟到的旧步骤回执只记录为 late/ignored。"
+      ],
+      "effect_sequence": [
+        {"order": 1, "phase": "detect_missing", "effect": "本地校验返回 KNOWLEDGE_REQUIRED/KNOWLEDGE_MISSING 和缺失键。", "result": "不执行无依据的猜测，进入补数分支。"},
+        {"order": 2, "phase": "request", "effect": "创建幂等 knowledge.supplement 效果并进入 waiting_supplement。", "result": "宿主获得缺失项、错误上下文和 effect_id。"},
+        {"order": 3, "phase": "receive", "effect": "task.receipt 校验 task_id、step_id、effect_id、receipt_id 和记录内容。", "result": "接受当前有效回执；重复或迟到回执不产生第二次副作用。"},
+        {"order": 4, "phase": "resume", "effect": "追加通过校验的候选/知识记录并重新排队原步骤。", "result": "使用固定的新版本重算，最终结果和记忆可回查。"}
+      ],
+      "failure_paths": [
+        {"condition": "补数记录非法、来源缺失或 schema 不符。", "error_code": "KNOWLEDGE_RECORDS_INVALID", "behavior": "不写入默认生效视图；返回字段错误并允许在同一问题预算内修正。"},
+        {"condition": "补数次数达到上限仍缺少必需知识。", "error_code": "TASK_BUDGET_EXHAUSTED", "behavior": "终止并保留最后缺失原因，不无限等待。"},
+        {"condition": "知识版本与当前规则或代码不兼容。", "error_code": "KNOWLEDGE_VERSION_INCOMPATIBLE", "behavior": "要求选择兼容版本或迁移，不混合不兼容快照。"},
+        {"condition": "外部写入结果未知。", "error_code": "EFFECT_RESULT_UNKNOWN", "behavior": "以同一幂等键查询或重试，不宣称补数已经成功。"}
+      ],
+      "example_knowledge": [
+        {"kind": "knowledge.missing_request", "logical_key": "苹果", "record_id": "missing-request-001", "record_version": "1.0.0", "payload": {"required": true, "language": "zh", "reason": "strict_dictionary_miss"}},
+        {"kind": "knowledge.supplement_candidate", "logical_key": "苹果", "record_id": "supplement-record-001", "record_version": "1.0.0", "payload": {"frequency": 4, "source_ref": "host-review-001", "validation_status": "pending_until_validated"}}
+      ]
+    },
+    {
+      "id": "LS-HUMAN-001",
+      "title": "人工确认：多候选指代澄清、有效决定与迟到响应",
+      "category": "human_confirmation",
+      "implementation_status": "python_waiting_and_receipt_baseline",
+      "term_refs": ["TERM-TASK", "TERM-EFFECT", "TERM-SOURCE-REF", "TERM-VIEW"],
+      "entrypoint_refs": ["EP-PY-REFERENCE-RESOLVE", "EP-PY-TASK-RECEIPT", "EP-PY-TASK-VIEW"],
+      "requirement_refs": ["00-02", "25-10", "50-24", "E2E-10"],
+      "preconditions": [
+        "用户原话为 把这个值加到第二项，上下文存在两个可匹配记录，目标第二项也有多个解释。",
+        "系统不得按数组顺序或哈希自行选择源记录或目标。",
+        "任务有有效 step_id 和 user.clarification effect_id，人工决定携带这些关联。"
+      ],
+      "inputs": [
+        {"name": "original_text", "type": "string", "required": true, "example": "把这个值加到第二项"},
+        {"name": "context_records", "type": "array", "required": true, "example": [{"record_id": "source-a", "record_version": "1.0.0", "value": 3}, {"record_id": "source-b", "record_version": "1.0.0", "value": 5}]},
+        {"name": "decision", "type": "object", "required": false, "example": {"receipt_id": "human-decision-001", "effect_id": "effect-human-001", "step_id": "step-001", "status": "clarification", "selected_record_id": "source-a", "selected_record_version": "1.0.0", "target_path": "/units/1"}}
+      ],
+      "expected_outputs": [
+        "澄清前返回 must_clarify=true、非空 question、candidate_refs 和 TARGET_AMBIGUOUS 或对应歧义码，executable=false。",
+        "任务进入 waiting_user，pending_effects 中包含 user.clarification；候选引用和用户原话进入审计上下文。",
+        "有效决定只解析到明确 record_id/version/target_path，随后恢复原步骤；拒绝或取消按决定状态结束或等待修正。",
+        "重复决定不重复执行，旧 step_id 的决定被标记 late 或拒绝；任务视图不会显示不存在的已确认目标。"
+      ],
+      "effect_sequence": [
+        {"order": 1, "phase": "resolve", "effect": "reference.resolve 只根据显式上下文生成候选和原话区间。", "result": "多候选或目标不明时生成澄清问题，不产生执行效果。"},
+        {"order": 2, "phase": "ask", "effect": "任务创建 user.clarification 效果并进入 waiting_user。", "result": "宿主收到问题、候选和 effect_id。"},
+        {"order": 3, "phase": "decide", "effect": "task.receipt 校验决定、步骤、效果和幂等键。", "result": "接受当前确认、拒绝或取消；重复与过期响应不推进。"},
+        {"order": 4, "phase": "resume", "effect": "把明确选择合并为输入补丁并重新排队。", "result": "后续运算只使用用户确认的记录版本和目标。"}
+      ],
+      "failure_paths": [
+        {"condition": "未获得决定却尝试执行歧义目标。", "error_code": "HUMAN_DECISION_REQUIRED", "behavior": "保持 waiting_user，不自动选择候选。"},
+        {"condition": "确认中的 record_id/version 或 target_path 不存在。", "error_code": "TARGET_NOT_FOUND", "behavior": "拒绝该决定并请求重新选择，不猜测近似记录。"},
+        {"condition": "相同决定 ID 对应不同选择内容。", "error_code": "IDEMPOTENCY_CONFLICT", "behavior": "保留首次决定并要求新的决定 ID 或人工冲突处理。"},
+        {"condition": "人工取消当前效果。", "error_code": "EFFECT_CANCELLED", "behavior": "按取消语义停止当前步骤并保存状态，不继续调用外部能力。"}
+      ],
+      "example_knowledge": [
+        {"kind": "memory.reference", "logical_key": "source-a", "record_id": "source-a", "record_version": "1.0.0", "payload": {"value": 3, "memory_ref": "memory-seq-001"}},
+        {"kind": "memory.reference", "logical_key": "source-b", "record_id": "source-b", "record_version": "1.0.0", "payload": {"value": 5, "memory_ref": "memory-seq-002"}},
+        {"kind": "interaction.clarification_policy", "logical_key": "ambiguous-reference-v1", "record_id": "policy-clarify-001", "record_version": "1.0.0", "payload": {"multiple_candidates": "must_clarify", "target_not_found": "no_guess", "late_receipt": "ignore_or_reject_with_audit"}}
+      ]
+    },
+    {
+      "id": "LS-EXTERNAL-AI-001",
+      "title": "外部智能：模型候选只进入待校验区，回执未知不谎报成功",
+      "category": "external_ai",
+      "implementation_status": "python_effect_boundary_only_no_model_call",
+      "term_refs": ["TERM-EFFECT", "TERM-TASK", "TERM-KNOWLEDGE", "TERM-MEMORY"],
+      "entrypoint_refs": ["EP-PY-OPENAI-ENQUEUE", "EP-PY-PROMPT-RENDER", "EP-PY-TASK-RECEIPT"],
+      "requirement_refs": ["00-02", "50-09", "50-10", "50-26"],
+      "preconditions": [
+        "提示词 PR-01～PR-16 已注册并使用固定版本；请求不包含 api_key 等秘密字段。",
+        "任务引擎只生成 external.ai.request，不在核心内调用 HTTP、SDK 或真实模型。",
+        "模型输出是待校验候选，必须保留 prompt/model/input/output 哈希和来源。"
+      ],
+      "inputs": [
+        {"name": "openai_request", "type": "object", "required": true, "example": {"model": "host-configured-model", "messages": [{"role": "user", "content": "为未知词条提供候选，不得直接写入词典。"}]}},
+        {"name": "receipt", "type": "object", "required": false, "example": {"receipt_id": "ai-receipt-001", "effect_id": "effect-ai-001", "status": "success", "result": {"candidates": [{"text": "苹果", "frequency_evidence": "not_supplied"}]}}}
+      ],
+      "expected_outputs": [
+        "openai.enqueue 转换为任务并返回 waiting_external 和待决效果，model_called=false。",
+        "宿主回执通过结构校验后，结果按原格式进入记忆；候选不会自动成为默认知识、规则或代码。",
+        "任务记录提示词版本、模型标识、输入/输出哈希和 effect/receipt 关联。",
+        "超时、限流或结果未知时按幂等键处理；达到预算后停止并给出真实状态。"
+      ],
+      "effect_sequence": [
+        {"order": 1, "phase": "prepare", "effect": "prompt.render 校验变量与输出 schema，openai.request 生成不含密钥的宿主请求。", "result": "得到固定版本提示词和待提交请求。"},
+        {"order": 2, "phase": "enqueue", "effect": "openai.enqueue 创建 auto_execute=false 的任务。", "result": "核心不发起网络调用，只产生 external.ai.request。"},
+        {"order": 3, "phase": "receive", "effect": "宿主提交模型回执，task.receipt 校验当前步骤与幂等性。", "result": "保存候选结果或错误，不直接修改正式知识。"},
+        {"order": 4, "phase": "validate_candidate", "effect": "后续确定性校验或人工审核决定候选是否可追加。", "result": "只有通过审核并显式启用的记录才进入默认视图。"}
+      ],
+      "failure_paths": [
+        {"condition": "请求包含 api_key、authorization 等秘密字段。", "error_code": "SECRET_FIELD_FORBIDDEN", "behavior": "拒绝入队；密钥由宿主安全配置处理。"},
+        {"condition": "模型输出不是约定 JSON 或缺少来源。", "error_code": "KNOWLEDGE_RECORDS_INVALID", "behavior": "只保存错误和原始候选，不执行其中的指令或代码。"},
+        {"condition": "外部调用超时但可能已产生结果。", "error_code": "EXTERNAL_TIMEOUT", "behavior": "使用相同 effect_id 做有界幂等重试或查询，不重复创建任务。"},
+        {"condition": "外部效果达到次数上限。", "error_code": "EXTERNAL_EFFECT_LIMIT", "behavior": "终止或等待人工，不无限重试。"}
+      ],
+      "example_knowledge": [
+        {"kind": "prompt.registry_entry", "logical_key": "PR-02", "record_id": "prompt-PR-02", "record_version": "1.0.0", "payload": {"path": "shared/prompts/PR-02/1.0.0.json", "output_kind": "knowledge.lexical_candidates", "auto_activate": false}},
+        {"kind": "external.candidate", "logical_key": "ai-candidate-001", "record_id": "ai-candidate-001", "record_version": "1.0.0", "payload": {"source_effect_id": "effect-ai-001", "validation_status": "pending", "model_called_by_core": false}}
+      ]
+    }
+  ]
+}

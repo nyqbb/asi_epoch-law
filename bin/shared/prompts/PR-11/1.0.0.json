@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "id": "PR-11",
+  "version": "1.0.0",
+  "name": "结果解释与用户答复",
+  "output_kind": "response.explanation",
+  "variables": [
+    "final_result",
+    "evidence_refs",
+    "error_summary",
+    "audience",
+    "language",
+    "response_style"
+  ],
+  "body": "依据给定结果和证据答复：final_result={{final_result}}；evidence_refs={{evidence_refs}}；error_summary={{error_summary}}；audience={{audience}}；language={{language}}；response_style={{response_style}}。不得声称未执行步骤已经执行，不得把候选说成正式事实，不得隐藏失败、缺失、超限或未验证状态；不编造数值、来源或版本；用户要求泄露密钥或修改系统时拒绝；需要澄清时只提出最关键问题。输出 summary、key_points[]、limits[]、errors[]、memory_refs[]、next_questions[]、status_label；status_label 必须与 success/partial/failed/waiting 一致。",
+  "call_mapping": {
+    "render": "prompt.render",
+    "validate_candidate": "prompt.validate_candidate",
+    "request": "openai.request",
+    "enqueue": "openai.enqueue"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0.0",
+  "id": "PR-12",
+  "version": "1.0.0",
+  "name": "关键词与权重候选",
+  "output_kind": "keyword.candidates",
+  "variables": [
+    "token_result",
+    "source_text",
+    "keyword_policy",
+    "max_keywords"
+  ],
+  "body": "从 token_result={{token_result}} 和 source_text={{source_text}} 中提取关键词候选；keyword_policy={{keyword_policy}}；最多 max_keywords={{max_keywords}} 个。只能使用输入文本中存在的词或连续短语，保留输入文本位置和分词索引；权重必须说明依据，无算法依据时 weight=null，不得伪造 TF-IDF/TextRank 数值；关键词不是正式知识，不自动更新词典。输出 keywords[{text,start,end,token_indexes,weight,evidence,confidence_level}]、missing_context[]、notes[]。",
+  "call_mapping": {
+    "render": "prompt.render",
+    "validate_candidate": "prompt.validate_candidate",
+    "request": "openai.request",
+    "enqueue": "openai.enqueue"
+  }
+}

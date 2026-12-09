@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "id": "PR-03",
+  "version": "1.0.0",
+  "name": "时空六变量知识补全",
+  "output_kind": "spacetime.knowledge_candidates",
+  "variables": [
+    "spacetime_slots",
+    "dimension_info",
+    "existing_scene",
+    "source_material",
+    "six_element_definitions",
+    "coordinate_policy"
+  ],
+  "body": "整理时空知识候选：spacetime_slots={{spacetime_slots}}；dimension_info={{dimension_info}}；existing_scene={{existing_scene}}；source_material={{source_material}}；six_element_definitions={{six_element_definitions}}；coordinate_policy={{coordinate_policy}}。每个单元只能有六个元素：时间基数、时间系数、时间范围、空间基数、空间系数、空间范围；维度和坐标只用于定位，不是新增变量；无依据分量返回 null 和 missing_reason，不得用 0 冒充；名词、情感、程度或层级不能自动换算数值；方向不明确时列出候选，不得自行定义单位、量纲或公式。输出 units[{unit_ref,time_base,time_coefficient,time_range,space_base,space_coefficient,space_range}]，每项含 value、unit、evidence_pointer、status；另输出 dimension、shape、coordinate_candidates[]、missing_slots[]、ambiguities[]、sources[]。",
+  "call_mapping": {
+    "render": "prompt.render",
+    "validate_candidate": "prompt.validate_candidate",
+    "request": "openai.request",
+    "enqueue": "openai.enqueue"
+  }
+}

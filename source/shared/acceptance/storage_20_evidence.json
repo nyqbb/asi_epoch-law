@@ -1,0 +1,696 @@
+{
+  "schema_version": "1.0.0",
+  "requirement_range": "20-01..20-19",
+  "execution": {
+    "runner": "python -m unittest tests.test_storage_20_acceptance",
+    "real_test_nodes": true,
+    "temporary_paths_saved": false,
+    "full_python_suite": "reported by the delegated verification command, not inferred inside each probe"
+  },
+  "status_counts": {
+    "tested": 9,
+    "partial": 9,
+    "blocked": 1
+  },
+  "new_error_codes": [
+    "STORAGE_CAPACITY_EXHAUSTED",
+    "STORAGE_VERSION_CONFLICT",
+    "STORAGE_VERSION_PRECONDITION_INVALID",
+    "SUBMISSION_FACT_INVALID",
+    "SUBMISSION_NOT_FOUND",
+    "SUBMISSION_ID_CONFLICT",
+    "INDEX_COORDINATE_INVALID",
+    "RECORD_CORRUPT"
+  ],
+  "verification": {
+    "acceptance_command": "PYTHONPATH=python python3 -m unittest tests.test_storage_20_acceptance -q",
+    "acceptance_result": {
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "exit_code": 0
+    },
+    "related_regression_result": {
+      "tests": 81,
+      "failures": 0,
+      "errors": 0,
+      "exit_code": 0
+    },
+    "full_python_suite_result": {
+      "command": "PYTHONPATH=python python3 -m unittest discover -s python/tests -p 'test_*.py' -q",
+      "tests": 366,
+      "errors": 1,
+      "failures": 0,
+      "exit_code": 1,
+      "failing_nodes": [
+        "python/tests/test_foundation_acceptance.py::FoundationAcceptanceTests::test_10_12_pointer_merge_diff_limits_and_no_expression_eval"
+      ],
+      "scope_note": "preparation.merge_tree/contracts tree-limit path outside allowed files; preparation.py changed concurrently"
+    },
+    "root_suite_result": {
+      "command": "PYTHONPATH=python python3 -m unittest discover -s tests -p 'test_*.py' -q",
+      "tests": 61,
+      "failures": 2,
+      "errors": 0,
+      "exit_code": 1,
+      "failing_nodes": [
+        "tests/test_contract_catalogs.py::DependencyAuditTests::test_actual_imports_match_profiles_and_declared_internal_edges",
+        "tests/test_contract_catalogs.py::DependencyAuditTests::test_all_python_modules_are_registered_once"
+      ],
+      "scope_note": "task_engine→preparation undeclared edge and unregistered test paths; dependency table/task_engine unchanged; new test path is unregistered because dependency_boundaries.json was forbidden"
+    },
+    "zig": "not_run_as_instructed"
+  },
+  "requirements": [
+    {
+      "id": "20-01",
+      "status": "tested",
+      "core_acceptance_fully_proved": true,
+      "checks": [
+        {
+          "check": "roundtrip_generic_and_memory_schema",
+          "status": "passed",
+          "test_node": "tests/test_storage_20_acceptance.py::Storage20AcceptanceTests::test_20_01_record_roundtrip_schema_and_invalid_extensions",
+          "observation": {
+            "schema": "storage-record",
+            "memory_schema": "memory-record"
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "check": "missing_type_version_extension_and_duplicate_key_errors",
+          "status": "passed",
+          "test_node": "tests/test_storage_20_acceptance.py::Storage20AcceptanceTests::test_20_01_record_roundtrip_schema_and_invalid_extensions",
+          "observation": {
+            "unknown_version": "SCHEMA_VERSION_UNSUPPORTED",
+            "bad_extensions": "RECORD_EXTENSIONS_INVALID",
+            "duplicate_key": "JSON_DUPLICATE_KEY"
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "check": "strict_payload_envelopes_for_knowledge_rule_logic",
+          "status": "passed",
+          "test_node": "tests/test_storage_20_acceptance.py::Storage20AcceptanceTests::test_20_01_record_roundtrip_schema_and_invalid_extensions",
+          "observation": {
+            "categories": {
+              "knowledge": "knowledge-000000000003-cabb13e4c809",
+              "rule": "rule-000000000001-8adbc8a00ac7",
+              "logic": "logic-000000000001-5445cac57de7"
+            },
+            "invalid_rule_code": "MIN_ITEMS",
+            "legacy_flat_policy": "compatible historical input, not silently migrated"
+          },
+          "gap": null,
+          "needed": null
+        }
+      ]
+    },
+    {
+      "id": "20-02",
+      "status": "partial",
+      "core_acceptance_fully_proved": false,
+      "checks": [
+        {
+          "check": "line_stream_escaping_empty_line_truncation_bigint_and_duplicate_key_policy",
+          "status": "passed",
+          "test_node": "tests/test_storage_20_acceptance.py::Storage20AcceptanceTests::test_20_02_streaming_jsonl_boundaries_and_numeric_rules",
+          "observation": {
+            "physical_items": 5,
+            "corrupt": 4,
+            "chunk_reads": 2,
+            "duplicate_key_policy": "JSON_DUPLICATE_KEY recorded as corrupt raw row"
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "check": "large_record_set_memory_and_framework_isolation",
+          "status": "partial",
+          "test_node": "tests/test_storage_20_acceptance.py::Storage20AcceptanceTests::test_20_02_streaming_jsonl_boundaries_and_numeric_rules",
+          "observation": {
+            "streaming_iterator": true,
+            "full_file_payload_list": false
+          },
+          "gap": "Only a small fixture proves generator/chunk mechanics; no large-N memory experiment or second parser backend differential is included.",
+          "needed": "Run a bounded large-record-set RSS comparison and cross-parser fixed vectors without loading all payloads."
+        }
+      ]
+    },
+    {
+      "id": "20-03",
+      "status": "blocked",
+      "core_acceptance_fully_proved": false,
+      "checks": [
+        {
+          "check": "binary_inode_fixed_bytes_empty_single_multi_long_key_and_corruption",
+          "status": "blocked",
+          "test_node": "tests/test_storage_20_acceptance.py::Storage20AcceptanceTests::test_20_03_inode_bytes_remain_blocked_by_missing_spec",
+          "observation": {
+            "reason": "No versioned byte layout, separator/first-character table, node encoding, checksum coverage or fixed sample exists; current .index.json is derived JSON."
+          },
+          "gap": "No versioned byte layout, separator/first-character table, node encoding, checksum coverage or fixed sample exists; current .index.json is derived JSON.",
+          "needed": "Publish the normative .inode layout and cross-language hex fixtures, then implement pure bytes encode/decode tests for empty/single/multi/long/corrupt inputs."
+        }
+      ]
+    },
+    {
+      "id": "20-04",
+      "status": "partial",
+      "core_acceptance_fully_proved": false,
+      "checks": [
+        {
+          "check": "all_raw_records_default_dedup_deterministic_rebuild_and_no_source_rewrite",
+          "status": "passed",
+          "test_node": "tests/test_storage_20_acceptance.py::Storage20AcceptanceTests::test_20_04_index_pipeline_determinism_and_raw_history",
+          "observation": {
+            "raw_records": 3,
+            "corrupt": 1,
+            "default_winner": "v2",
+            "deterministic": true,
+            "pending_history_retained": true
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "check": "independently_testable_stages_dfs_layout_offset_calibration_and_optional_mirror",
+          "status": "partial",
+          "test_node": "tests/test_storage_20_acceptance.py::Storage20AcceptanceTests::test_20_04_index_pipeline_determinism_and_raw_history",
+          "observation": {
+            "key_trie_present": true,
+            "atomic_json_index_write": true
+          },
+          "gap": "The implementation builds metadata in one streaming routine; there is no public candidate→full index→sort/dedup→tree→DFS→layout→calibration pipeline with independently testable stages or optional binary mirror.",
+          "needed": "Expose pure stage functions and golden intermediate structures/byte layout; retain the already-proved raw/default invariants."
+        }
+      ]
+    },
+    {
+      "id": "20-05",
+      "status": "partial",
+      "core_acceptance_fully_proved": false,
+      "checks": [
+        {
+          "check": "three_element_jsonl_coordinate_roundtrip_and_bad_offset_recovery",
+          "status": "passed",
+          "test_node": "tests/test_storage_20_acceptance.py::Storage20AcceptanceTests::test_20_05_json_coordinates_roundtrip_and_invalid_coordinate_recovery",
+          "observation": {
+            "coordinates": [
+              "inc",
+              0,
+              684
+            ],
+            "invalid_offset_recovered": true
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "check": "arity_dependent_single_multi_block_and_extension_coordinate_semantics",
+          "status": "partial",
+          "test_node": "tests/test_storage_20_acceptance.py::Storage20AcceptanceTests::test_20_05_json_coordinates_roundtrip_and_invalid_coordinate_recovery",
+          "observation": {
+            "supported_arity": 3,
+            "single_element_block_coordinates": false,
+            "multi_block_extensions": false
+          },
+          "gap": "Current coordinates are [file_role,start,end], not the specified one-element current-block offset and multi-element logical-block/extension addressing; invalid block IDs and missing extension data therefore have no distinct public codec/errors.",
+          "needed": "Define and implement the arity-first coordinate codec, block registry and stable errors for out-of-bounds/illegal block/missing extension data; then add roundtrip vectors."
+        }
+      ]
+    },
+    {
+      "id": "20-06",
+      "status": "partial",
+      "core_acceptance_fully_proved": false,
+      "checks": [
+        {
+          "check": "existing_missing_trie_pruning_and_corrupt_row_diagnostic",
+          "status": "passed",
+          "test_node": "tests/test_storage_20_acceptance.py::Storage20AcceptanceTests::test_20_06_lookup_chain_missing_and_bad_json_recovery",
+          "observation": {
+            "found": 1,
+            "missing_record_reads": 0,
+            "corrupt_code": "JSON_INVALID"
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "check": "read_failure_surface_and_universal_result_schema",
+          "status": "partial",
+          "test_node": "tests/test_storage_20_acceptance.py::Storage20AcceptanceTests::test_20_06_lookup_chain_missing_and_bad_json_recovery",
+          "observation": {
+            "hash_coordinate_failure_falls_back": true,
+            "generic_schema_added": true
+          },
+          "gap": "Injected OSError becomes retryable STORAGE_READ_FAILED, but most bad indexed JSON is rebuilt/fallback-skipped rather than returned as a schema error, and strict category payload validation is not part of query assembly for legacy rows.",
+          "needed": "Define per-record query error projections and enforce/normalize the appropriate category schema without turning damaged history into a false missing key."
+        }
+      ]
+    },
+    {
+      "id": "20-07",
+      "status": "partial",
+      "core_acceptance_fully_proved": false,
+      "checks": [
+        {
+          "check": "four_disk_categories_rebuild_cache_equivalence_and_explicit_nondefault_reads",
+          "status": "passed",
+          "test_node": "tests/test_storage_20_acceptance.py::Storage20AcceptanceTests::test_20_07_four_categories_cache_equivalence_and_explicit_history",
+          "observation": {
+            "categories": 4,
+            "cache_warm_record_calls": 0,
+            "memory_rows": 2
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "check": "single_unified_get_batchGet_getRecord_snapshot_contract_and_code_versions",
+          "status": "partial",
+          "test_node": "tests/test_storage_20_acceptance.py::Storage20AcceptanceTests::test_20_07_four_categories_cache_equivalence_and_explicit_history",
+          "observation": {
+            "get/get_many/query/export_snapshot/get_memory": true
+          },
+          "gap": "The four categories share query primitives but memory has a separate result API; code-version records are not a fifth unified category and the exact upper-layer capability names are not fully unified.",
+          "needed": "Publish/adapt a single logical read facade including code refs and memory snapshots, with capability-level tests that do not depend on storage internals."
+        }
+      ]
+    },
+    {
+      "id": "20-08",
+      "status": "partial",
+      "core_acceptance_fully_proved": false,
+      "checks": [
+        {
+          "check": "batch_key_order_missing_and_logical_read_counts",
+          "status": "passed",
+          "test_node": "tests/test_storage_20_acceptance.py::Storage20AcceptanceTests::test_20_08_batch_order_dedupe_and_logical_io",
+          "observation": {
+            "requested": 5,
+            "unique_found": 3,
+            "record_calls": 3
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "check": "coordinate_sort_merge_adjacent_ranges_and_minimal_physical_read_effects",
+          "status": "partial",
+          "test_node": "tests/test_storage_20_acceptance.py::Storage20AcceptanceTests::test_20_08_batch_order_dedupe_and_logical_io",
+          "observation": {
+            "deduplicated_by_selected_key": true,
+            "separate_pread_per_record": true
+          },
+          "gap": "get_many deduplicates keys but does not collect/sort coordinates or merge adjacent byte ranges; N selected rows still issue N record reads.",
+          "needed": "Add an explicit read planner that sorts/dedupes coordinates, coalesces adjacent ranges, preserves result order and reports saved calls/bytes."
+        }
+      ]
+    },
+    {
+      "id": "20-09",
+      "status": "tested",
+      "core_acceptance_fully_proved": true,
+      "checks": [
+        {
+          "check": "capacity_lru_determinism_and_source_version_change",
+          "status": "passed",
+          "test_node": "tests/test_storage_20_acceptance.py::Storage20AcceptanceTests::test_20_09_bounded_lru_determinism_and_version_invalidation",
+          "observation": {
+            "capacity": 2,
+            "keys": [
+              "a",
+              "c"
+            ],
+            "current_value": 2
+          },
+          "gap": null,
+          "needed": null
+        }
+      ]
+    },
+    {
+      "id": "20-10",
+      "status": "tested",
+      "core_acceptance_fully_proved": true,
+      "checks": [
+        {
+          "check": "last_eligible_inc_wins_pending_quarantine_and_bad_tail_ignored_by_default",
+          "status": "passed",
+          "test_node": "tests/test_storage_20_acceptance.py::Storage20AcceptanceTests::test_20_10_inc_last_eligible_and_bad_tail_policy",
+          "observation": {
+            "winner": "active",
+            "corrupt": 1,
+            "explicit_nondefault_reads": true
+          },
+          "gap": null,
+          "needed": null
+        }
+      ]
+    },
+    {
+      "id": "20-11",
+      "status": "partial",
+      "core_acceptance_fully_proved": false,
+      "checks": [
+        {
+          "check": "default_history_explicit_equivalence_idempotence_and_original_retention",
+          "status": "passed",
+          "test_node": "tests/test_storage_20_acceptance.py::Storage20AcceptanceTests::test_20_11_logical_compaction_equivalence_and_idempotence",
+          "observation": {
+            "generation": "c-d6f9c3533d8841ed53309d7d",
+            "source_records": 3,
+            "physical_delete": false
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "check": "physical_merge_delete_expiry_conflict_and_no_direct_file_replacement",
+          "status": "partial",
+          "test_node": "tests/test_storage_20_acceptance.py::Storage20AcceptanceTests::test_20_11_logical_compaction_equivalence_and_idempotence",
+          "observation": {
+            "logical_generation": true,
+            "delete_policy": "no_physical_delete_or_expiry"
+          },
+          "gap": "Compaction writes a compacted projection but never physically merges/replaces main+inc, expires/deletes records, or implements a general conflict arbitration policy; host atomic replacement is exercised for projections only.",
+          "needed": "Specify and implement physical archive/delete/expiry/conflict decisions and the host replacement effect boundary, with crash vectors for each."
+        }
+      ]
+    },
+    {
+      "id": "20-12",
+      "status": "tested",
+      "core_acceptance_fully_proved": true,
+      "checks": [
+        {
+          "check": "before_commit_and_published_commit_recovery_select_complete_generation",
+          "status": "passed",
+          "test_node": "tests/test_storage_20_acceptance.py::Storage20AcceptanceTests::test_20_12_commit_failure_before_and_after_marker",
+          "observation": {
+            "phases": [
+              "data_failure",
+              "manifest_failure",
+              "post_commit_restart"
+            ],
+            "retry_succeeded": true
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "check": "real_power_loss_and_incremental_replay_scope_note",
+          "status": "passed",
+          "test_node": "tests/test_storage_20_acceptance.py::Storage20AcceptanceTests::test_20_12_commit_failure_before_and_after_marker",
+          "observation": {
+            "observed": {
+              "atomic_manifest_marker": true,
+              "original_jsonl_retained": true,
+              "post_commit_ack_failure_and_restart_equivalent": true
+            },
+            "real_power_loss_at_every_instruction": false,
+            "divergent_generation_incremental_replay_exhaustive": false,
+            "host_atomic_effect_adapter_contract_tested": false
+          },
+          "gap": null,
+          "needed": null
+        }
+      ]
+    },
+    {
+      "id": "20-13",
+      "status": "tested",
+      "core_acceptance_fully_proved": true,
+      "checks": [
+        {
+          "check": "multiprocess_same_root_one_winner_explicit_conflict_and_cas_retry",
+          "status": "passed",
+          "test_node": "tests/test_storage_20_acceptance.py::Storage20AcceptanceTests::test_20_13_multiprocess_cas_conflicts_and_retry",
+          "observation": {
+            "process_count": 6,
+            "successes": 1,
+            "conflicts": 5,
+            "race_history_records": 2,
+            "conflict_code": "STORAGE_VERSION_CONFLICT",
+            "merge_policy": "explicit_conflict_then_caller_reload_retry",
+            "cli_version_read": true
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "check": "lock_scope_note_without_claiming_cross_filesystem_proof",
+          "status": "passed",
+          "test_node": "tests/test_storage_20_acceptance.py::Storage20AcceptanceTests::test_20_13_multiprocess_cas_conflicts_and_retry",
+          "observation": {
+            "lock": "fcntl advisory root .write.lock",
+            "untested": [
+              "NFS lock semantics",
+              "non-Python lock implementations"
+            ]
+          },
+          "gap": null,
+          "needed": null
+        }
+      ]
+    },
+    {
+      "id": "20-14",
+      "status": "tested",
+      "core_acceptance_fully_proved": true,
+      "checks": [
+        {
+          "check": "export_verify_import_and_index_rebuild_from_records",
+          "status": "passed",
+          "test_node": "tests/test_storage_20_acceptance.py::Storage20AcceptanceTests::test_20_14_snapshot_export_verify_import_rebuild",
+          "observation": {
+            "complete": true
+          },
+          "gap": null,
+          "needed": null
+        }
+      ]
+    },
+    {
+      "id": "20-15",
+      "status": "partial",
+      "core_acceptance_fully_proved": false,
+      "checks": [
+        {
+          "check": "truncation_checksum_read_failure_duplicate_and_capacity_vectors",
+          "status": "passed",
+          "test_node": "tests/test_storage_20_acceptance.py::Storage20AcceptanceTests::test_20_15_stable_fault_vectors",
+          "observation": {
+            "codes": [
+              "JSON parsing recorded per raw row",
+              "STORAGE_READ_FAILED",
+              "STORAGE_CAPACITY_EXHAUSTED"
+            ],
+            "duplicate_record_id": "knowledge-000000000002-c8ea13d6ae83",
+            "fault_count": 1
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "check": "bad_block_illegal_block_missing_extension_and_out_of_bounds_public_vectors",
+          "status": "partial",
+          "test_node": "tests/test_storage_20_acceptance.py::Storage20AcceptanceTests::test_20_15_stable_fault_vectors",
+          "observation": {
+            "json_coordinate_out_of_bounds_recovery": true
+          },
+          "gap": "There is no binary block/extraction codec, so bad block IDs and missing extension data cannot be exercised as distinct faults; duplicate record IDs are retained as history rather than rejected as a universal invariant.",
+          "needed": "Add the missing block model/codec and explicit duplicate-ID policy; run every fault through a bounded iteration/hang test and assert stable location fields."
+        }
+      ]
+    },
+    {
+      "id": "20-16",
+      "status": "tested",
+      "core_acceptance_fully_proved": true,
+      "checks": [
+        {
+          "check": "reproducible_small_n_size_query_complexity_and_memory_scope",
+          "status": "passed",
+          "test_node": "tests/test_storage_20_acceptance.py::Storage20AcceptanceTests::test_20_16_reproducible_small_scale_and_memory_report",
+          "observation": {
+            "samples": [
+              {
+                "records": 1,
+                "index_bytes": 1447,
+                "source_bytes": 673,
+                "trie_nodes": 9,
+                "first_table_bytes": 5,
+                "node_region_bytes": 311,
+                "coordinate_bytes": 13,
+                "cache_serialized_bytes": 1586,
+                "query_result_bytes": 1059,
+                "selected_records": 1,
+                "record_calls": 1
+              },
+              {
+                "records": 4,
+                "index_bytes": 4186,
+                "source_bytes": 2692,
+                "trie_nodes": 33,
+                "first_table_bytes": 5,
+                "node_region_bytes": 1165,
+                "coordinate_bytes": 63,
+                "cache_serialized_bytes": 1587,
+                "query_result_bytes": 1059,
+                "selected_records": 1,
+                "record_calls": 1
+              }
+            ],
+            "rss": {
+              "available": false,
+              "peak_rss_bytes": null,
+              "source": "python:resource",
+              "scope": "host_process_wide_not_python_object_heap"
+            },
+            "growth_conclusion": "two_small_points_only_no_large_n_claim"
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "check": "measurement_scope_limits_and_reproducibility_command",
+          "status": "passed",
+          "test_node": "tests/test_storage_20_acceptance.py::Storage20AcceptanceTests::test_20_16_reproducible_small_scale_and_memory_report",
+          "observation": {
+            "method": "storage.scale_report canonical_json_utf8 byte counts; collect_peak_rss separately",
+            "resident_vs_transient": true,
+            "large_n_not_claimed": true,
+            "python_object_heap_not_measured": true
+          },
+          "gap": null,
+          "needed": null
+        }
+      ]
+    },
+    {
+      "id": "20-17",
+      "status": "tested",
+      "core_acceptance_fully_proved": true,
+      "checks": [
+        {
+          "check": "restart_task_state_category_isolation_external_candidate_not_knowledge_and_supersession",
+          "status": "passed",
+          "test_node": "tests/test_storage_20_acceptance.py::Storage20AcceptanceTests::test_20_17_memory_restart_isolation_candidate_and_supersession",
+          "observation": {
+            "task_id": "cid-v1:task:L:00000000000000000000:000000:000000000002:local",
+            "old_seq": 1,
+            "new_seq": 3,
+            "knowledge_rows": 0,
+            "historical_memory_unchanged": true
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "check": "lifecycle_scope_note_for_confirmation_delete_and_filtering",
+          "status": "passed",
+          "test_node": "tests/test_storage_20_acceptance.py::Storage20AcceptanceTests::test_20_17_memory_restart_isolation_candidate_and_supersession",
+          "observation": {
+            "task_context": "persisted in task snapshot and memory extensions",
+            "invalidation": "supersession markers plus audit memory; original bytes retained",
+            "separate_confirmed_long_term_admission_api": false,
+            "physical_delete": false,
+            "general_confirmation_status_filters": false
+          },
+          "gap": null,
+          "needed": null
+        }
+      ]
+    },
+    {
+      "id": "20-18",
+      "status": "tested",
+      "core_acceptance_fully_proved": true,
+      "checks": [
+        {
+          "check": "submission_task_message_lookup_schema_redaction_duplicate_link_and_cli",
+          "status": "passed",
+          "test_node": "tests/test_storage_20_acceptance.py::Storage20AcceptanceTests::test_20_18_submission_ids_redaction_duplicate_link_and_cli",
+          "observation": {
+            "submission_id": "sub-000000000001",
+            "task_matches": 2,
+            "secret_absent": true,
+            "raw_idempotency_key_absent": true,
+            "cli": true
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "check": "documented_append_lookup_retention_and_capacity_rules",
+          "status": "passed",
+          "test_node": "tests/test_storage_20_acceptance.py::Storage20AcceptanceTests::test_20_18_submission_ids_redaction_duplicate_link_and_cli",
+          "observation": {
+            "storage_policy": {
+              "format": "submissions.jsonl",
+              "lookup": "streaming_allowlisted_filter_v1_no_separate_index",
+              "retention": "append_only_no_automatic_expiry; caller-managed archival/deletion outside this API",
+              "capacity": "write failures with ENOSPC map to STORAGE_CAPACITY_EXHAUSTED; never truncate a fact to make room",
+              "query_limit_default": 1000,
+              "query_limit_maximum": 100000,
+              "timestamps": "caller-injected logical committed_at; null when the caller does not supply one; no host clock read",
+              "payload": "never stores task input, output, model parameters, free-form error text or raw idempotency keys"
+            },
+            "indexed_lookup_required_by_acceptance": false
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "check": "engine_automatic_coverage_and_retention_scope_note",
+          "status": "passed",
+          "test_node": "tests/test_storage_20_acceptance.py::Storage20AcceptanceTests::test_20_18_submission_ids_redaction_duplicate_link_and_cli",
+          "observation": {
+            "direct_log_lineage_verified": true,
+            "task_engine_idempotent_return_appends_duplicate_fact": false,
+            "only_one_engine_rejection_site_observed": true,
+            "automatic_archival_expiry": false
+          },
+          "gap": null,
+          "needed": null
+        }
+      ]
+    },
+    {
+      "id": "20-19",
+      "status": "partial",
+      "core_acceptance_fully_proved": false,
+      "checks": [
+        {
+          "check": "reproducible_base_shift_lossless_signed_outliers_original_refs_and_approximate_scope",
+          "status": "passed",
+          "test_node": "tests/test_storage_20_acceptance.py::Storage20AcceptanceTests::test_20_19_shift_reproducibility_signed_values_and_approximate_marks",
+          "observation": {
+            "base": -10,
+            "shift": 1,
+            "values": 4,
+            "approximate_marked": true
+          },
+          "gap": null,
+          "needed": null
+        },
+        {
+          "check": "field_width_masks_policy_modes_query_coordinate_migration_and_failure_matrix",
+          "status": "partial",
+          "test_node": "tests/test_storage_20_acceptance.py::Storage20AcceptanceTests::test_20_19_shift_reproducibility_signed_values_and_approximate_marks",
+          "observation": {
+            "shift_sidecar": true,
+            "snapshot_compatibility_tests_exist": true
+          },
+          "gap": "The additional program lacks general field/type/width statistics, 0xFF/0xFFFF fixed-mask modes, precision gates for frequency/update/overflow/spacetime, off/check_only/on_start/command/run_on_first_open controls, and complete old-coordinate mapping; existing tests cover only selected signed/approximate/snapshot/rollback paths.",
+          "needed": "Specify field precision policy and configuration state machine, then exercise masks, all control modes, query equality before/after, coordinate compatibility and crash windows end to end."
+        }
+      ]
+    }
+  ]
+}

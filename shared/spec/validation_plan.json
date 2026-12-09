@@ -1,0 +1,210 @@
+{
+  "schema_version": "1.0.0",
+  "plan_version": "1.0.0",
+  "requirement_id": "00-12",
+  "execution_status": "planned_not_benchmarked",
+  "result_policy": "四个实验均允许得出通过、部分通过、未通过或假设不成立；现有单元测试通过不等于规模、性能或调度假设已被实验证实。",
+  "common_controls": [
+    "固定输入、随机种子不适用；输入顺序和宿主返回顺序作为显式变量。",
+    "每轮记录规则/词典/配置/代码版本、逻辑步数、候选数、回溯数、I/O 次数、峰值缓存条目和宿主进程实测峰值内存。",
+    "对照与实验组使用同一数据、同一精确数值策略和同一停止预算；超出预算记为未通过，不得截断后宣称完整成功。",
+    "所有输出先做 schema 与不变量校验，再比较结果；错误结果也必须稳定可重放。"
+  ],
+  "experiments": [
+    {
+      "id": "EXP-INDEX-001",
+      "title": "低内存选择性索引是否减少读取且不牺牲记录完整性",
+      "hypothesis": "在万级 JSONL 记录、少量精确查询和一个损坏尾块的场景下，有效坐标索引能让默认查询只读取命中记录，并保持原始/历史/损坏记录可重建、可回查；峰值缓存有界。",
+      "status": "planned",
+      "requirement_refs": ["00-12", "00-05", "00-10", "20-08", "20-16"],
+      "minimal_input": {
+        "records": 10000,
+        "record_layout": "10000 条 knowledge JSONL 记录：9000 条 valid/active、500 条历史版本、300 条 pending、199 条驳回或隔离记录、1 条损坏尾记录；同一 logical_key 至少有连续三个版本。",
+        "queries": ["精确读取最新有效版本 100 次", "按 record_id/version 显式读取历史版本 20 次", "默认视图查询不存在键 20 次", "include_corrupt=true 查询损坏记录 1 次"],
+        "fault": "删除索引后重建一次，再注入陈旧索引和半个尾记录各一次。",
+        "value_fixtures": ["至少 10 个 frequency 大于 2^53-1 的十进制字符串", "包含中文、Emoji 和转义换行的来源字段"]
+      },
+      "control": {
+        "id": "CTRL-INDEX-FULL-SCAN",
+        "method": "对同一 JSONL 从文件头逐行扫描并解析每条记录，不使用坐标索引；查询结果集合与实验组逐项比较。",
+        "variables": ["读取字节数", "解析记录数", "I/O 次数", "进程峰值 RSS", "查询延迟仅作宿主相关辅助指标"]
+      },
+      "procedure": [
+        {"step": 1, "action": "写入固定记录并计算原始文件 sha256，保存损坏尾块位置。"},
+        {"step": 2, "action": "冷缓存构建索引，记录读取与写入；删除 .inode 后仅用原始 JSONL 重建。"},
+        {"step": 3, "action": "依次执行固定查询序列，比较命中记录、版本、错误和内存。"},
+        {"step": 4, "action": "在索引陈旧、损坏和源文件追加后重复查询，验证重建与原记录保留。"}
+      ],
+      "pass_conditions": [
+        "实验组与全量扫描对照返回相同记录集合、版本、默认视图和损坏诊断，且原始文件 sha256 未被索引操作改变。",
+        "有效索引查询解析的非命中记录数为 0；总缓存条目不超过配置上限 128，索引可由 JSONL 完整重建。",
+        "所有查询和故障轮次在 max_logical_steps 内结束，峰值 RSS 有实测记录；不得把页缓存数组大小当作进程 RSS。",
+        "重复构建与查询产生相同坐标、记录顺序和错误码。"
+      ],
+      "failure_conditions": [
+        "遗漏历史、待审核、损坏或显式版本记录，或默认视图被 pending/损坏记录覆盖。",
+        "为回答精确查询仍需解析全部 JSONL，且没有明确的全扫描回退原因。",
+        "索引损坏导致原始记录被删除、不可读或无法重建。",
+        "超过步数/I/O/内存预算，或实验结果无法跨轮次复现。"
+      ],
+      "step_limit": {
+        "max_logical_steps": 200000,
+        "max_records_scanned": 200000,
+        "max_index_rebuilds": 3,
+        "max_query_iterations": 141,
+        "max_wall_clock_seconds_note": "墙钟时间只作为辅助报告，不作为跨语言通过条件；如宿主强制超时，必须同时报告已完成步数。"
+      },
+      "negative_conclusion": "若坐标命中仍引发全文件扫描或内存随全量记录无界增长，则否定“当前索引降低选择性查询成本”的假设，保留全扫描正确性基线并先修复布局/缓存，不扩大数据规模掩盖问题。",
+      "evidence_to_save": ["输入 sha256 与记录分布", "查询序列", "每条命令的 I/O/计数/步数", "宿主 RSS 测量方法", "索引重建前后坐标", "失败首个差异字段"]
+    },
+    {
+      "id": "EXP-SEG-001",
+      "title": "词频主导分词消歧与稳定平局是否可重放且有界",
+      "hypothesis": "在长词低频、短词高频、词频相同、缺失和跨桶五类歧义上，保留全部合法候选并按 rank_frequency 与稳定平局键选择，可得到与需求一致的路径；打乱词典和宿主返回顺序不改变结果，回溯不会失控。",
+      "status": "planned",
+      "requirement_refs": ["00-12", "00-10", "30-08", "30-09", "EX-SEG-013", "EX-SEG-026"],
+      "minimal_input": {
+        "texts": [
+          {"text": "苹果", "purpose": "长词 frequency=2，单字 苹/果 frequency=20，验证最长不直接取胜。"},
+          {"text": "甲乙", "purpose": "两个等频等长候选，使用稳定键和 rule_id 决胜。"},
+          {"text": "未知字", "purpose": "frequency=null 的缺失候选与两个连续未登录字。"},
+          {"text": "丙丁", "purpose": "language/word_type/corpus_id 不同的跨桶候选。"},
+          {"text": "，。！", "purpose": "三个独立标点并切断词典候选。"},
+          {"text": "严格路径失败", "purpose": "strict 模式需要一次或多次回缩才能找到完整可行路径。"}
+        ],
+        "dictionary_size": "每个文本至少保留长词、短词、重复同文同长度项和缺失词频项；总词条不少于 20 但不超过 128。",
+        "profile": {"normalization": "none", "unknown_mode": "char", "max_steps": 10000, "max_backtracks": 100, "max_candidates_per_position": 128, "cross_bucket_policy": "error"},
+        "frequency_policy": {"mode": "raw_within_bucket", "on_overflow": "error", "maximum": "18446744073709551615"}
+      },
+      "control": {
+        "id": "CTRL-SEG-LONGEST",
+        "method": "对照 A 为每位置只保留最长候选；对照 B 为按输入/哈希顺序打破同频平局。两者只用于证明差异和顺序敏感性，不替代已确定的词频主规则。",
+        "variables": ["最终 token 序列", "rank_frequency 与排序键", "候选数/回溯数/步数", "警告与错误码", "输出字节哈希"]
+      },
+      "procedure": [
+        {"step": 1, "action": "冻结词典、规则、profile 和测试向量，并计算内容哈希。"},
+        {"step": 2, "action": "分别运行词频基线、最长优先和依赖返回顺序的对照，保存每个位置的候选与排序键。"},
+        {"step": 3, "action": "对同一输入执行至少 100 次词典顺序旋转和 100 次重复调用，比较最终 JSON。"},
+        {"step": 4, "action": "注入缺失、跨桶、溢出和超过回溯预算的路径，核对稳定错误而非伪完整结果。"}
+      ],
+      "pass_conditions": [
+        "苹果选择由 rank_frequency 决定而非长度；等频、缺失和跨桶结果分别符合 SEG-D05、D09、D16，所有原始词频与警告保留。",
+        "100 次顺序旋转和 100 次重复执行的 tokens、offset、排序轨迹及错误完全一致。",
+        "每个最终字符区间连续且无重叠，token.text 与原文切片一致；废弃候选不出现在最终路径。",
+        "正常向量不超过 10000 步和 100 次回溯；超限用例返回 BACKTRACK_LIMIT_REACHED 或对应预算错误并停止。"
+      ],
+      "failure_conditions": [
+        "最长候选绕过词频直接决定结果，或宿主/词典顺序改变最终选择。",
+        "缺失词频被写成伪造的真实统计，跨桶未声明可比规则却使用浮点归一化。",
+        "出现文本覆盖缺口、重叠、错误 UTF-8 偏移或重复候选被当成不同词。",
+        "循环、无界候选扩张或超过预算后仍返回伪完整结果。"
+      ],
+      "step_limit": {
+        "max_logical_steps_per_text": 10000,
+        "max_backtracks_per_text": 100,
+        "max_candidates_per_position": 128,
+        "max_order_permutations": 100,
+        "max_repetitions": 100
+      },
+      "negative_conclusion": "若词频主规则在严格路径上导致不可接受的回溯或无法消歧，应记录具体失败语料和计数，提出新版本化路径策略；不得偷偷恢复最长优先或宣称全局评分已验证。",
+      "evidence_to_save": ["六条以上固定输入及期望", "候选集合与逐项排序键", "词典/规则/配置版本", "顺序旋转结果哈希", "步数/回溯/候选峰值", "失败路径的首个错误位置"]
+    },
+    {
+      "id": "EXP-SPACETIME-001",
+      "title": "同维时空相交与推进是否和穷举单元对照一致且有界",
+      "hypothesis": "对已声明 1D/2D 坐标和形状的场景，显式边界检查、同维同类型守卫及按排序单元计算的相交/推进结果可与独立穷举对照一致，并产生可重放轨迹；无需从数组嵌套层数猜维度。",
+      "status": "planned",
+      "requirement_refs": ["00-12", "00-06", "00-10", "40-03", "40-07", "40-12"],
+      "minimal_input": {
+        "scene_a": {"time_dimension": 1, "space_dimension": 1, "cells": [{"coordinate": [0], "value": 1}, {"coordinate": [1], "value": 2}, {"coordinate": [2], "value": 3}]},
+        "scene_b": {"time_dimension": 1, "space_dimension": 1, "cells": [{"coordinate": [2], "value": 4}, {"coordinate": [3], "value": 5}]},
+        "scene_c": {"time_dimension": 1, "space_dimension": 1, "cells": [{"coordinate": [3], "value": 6}]},
+        "operation_cases": ["A∩B 应只含公共坐标 2", "A∩C 应为空公共单元集", "A 沿 +1 推进一格后坐标为 1、2、3", "2D 坐标 [1,0] 与 [1,0] 相交", "缺显式跨维映射的 1D→2D 请求必须等待目标"],
+        "budget": {"max_cells_per_scene": 1000, "max_steps": 5000}
+      },
+      "control": {
+        "id": "CTRL-SPACETIME-BRUTE-FORCE",
+        "method": "独立实现笛卡尔积逐坐标相等比较和逐单元位移，不使用排序、索引或提前剪枝；与正式操作的结果、错误和来源集合比较。",
+        "variables": ["公共单元集合", "推进后坐标", "错误码与 JSON Pointer", "比较次数/步数", "轨迹序号和重放哈希"]
+      },
+      "procedure": [
+        {"step": 1, "action": "冻结坐标集合、轴顺序、缺失值和边界语义；六元素始终保持六个槽位。"},
+        {"step": 2, "action": "运行 guard、intersect、move 和一次 trajectory.record/replay。"},
+        {"step": 3, "action": "用穷举对照逐项比较，并打乱输入单元顺序重复执行。"},
+        {"step": 4, "action": "注入异维、shape 不匹配、越界、缺目标映射和超过单元预算的场景。"}
+      ],
+      "pass_conditions": [
+        "A∩B、A∩C 和推进结果与穷举对照完全一致，输入顺序不影响输出；每个结果保留 source 和 coordinate。",
+        "所有单元无论维度多少均只有固定六元素；跨维无显式目标时返回 CROSS_DIMENSION_TARGET_REQUIRED，不自动广播。",
+        "轨迹从同一初始状态重放得到相同结果，步数、比较次数和中间状态可审计。",
+        "每轮不超过 5000 个逻辑步和 1000 个单元；超限稳定停止。"
+      ],
+      "failure_conditions": [
+        "相交结果依赖输入顺序、重复坐标或宿主对象遍历顺序。",
+        "把缺失坐标当 0、从数组层数推断维度，或未经确认执行跨维/高维碰撞公式。",
+        "推进后来源丢失、坐标越界、轨迹无法重放或重复应用同一步骤。",
+        "比较次数失控、超过预算仍返回部分结果却标记为完整成功。"
+      ],
+      "step_limit": {
+        "max_logical_steps_per_case": 5000,
+        "max_cells_per_scene": 1000,
+        "max_trajectory_events": 5000,
+        "max_replays": 10
+      },
+      "negative_conclusion": "若排序/索引算法与穷举不一致或来源无法保留，则否定该优化假设并回退到有界穷举；高维或连续区域公式未确认时明确记为未验证，不从离散单元实验外推。",
+      "evidence_to_save": ["A/B/C 场景及形状", "穷举对照结果", "操作与轨迹 JSON", "维度/错误向量", "比较次数和峰值状态大小"]
+    },
+    {
+      "id": "EXP-SCHED-001",
+      "title": "本地优先调度是否减少外部效果且保持补数、人工和幂等语义",
+      "hypothesis": "对本地分词、可补数、外部智能和重复提交混合任务，先尝试已声明的本地能力可在不绕过等待/审批的前提下减少外部模型调用与重复效果，并在固定步数内完成或进入正确等待状态。",
+      "status": "planned",
+      "requirement_refs": ["00-12", "50-01", "50-09", "50-23", "50-24", "E2E-04", "E2E-05", "E2E-10"],
+      "minimal_input": {
+        "tasks": [
+          {"count": 3, "capability": "segment", "input": {"text": "苹果", "dictionary": [{"key": "苹果", "frequency": 3}]}, "expected": "succeeded 且零外部效果"},
+          {"count": 1, "capability": "segment", "input": {"text": "苹果", "mode": "strict"}, "expected": "waiting_supplement，补数回执后原 task_id 重算"},
+          {"count": 1, "capability": "openai.chat", "input": {"messages": [{"role": "user", "content": "生成候选"}]}, "expected": "waiting_external 且仅一个 external.ai.request"},
+          {"count": 1, "capability": "reference.resolve", "input": {"original_text": "把这个值加到第二项", "context_records": [{"record_id": "a"}, {"record_id": "b"}]}, "expected": "must_clarify，不自动选择"}
+        ],
+        "duplicates": "对每个任务以相同 idempotency_key 重提两次，并重放同一 receipt_id 两次、旧 step_id 回执一次。",
+        "logical_time": "从 100 开始，由测试显式推进到租约到期；禁止读取系统时钟。",
+        "budget": {"max_steps_per_task": 20, "max_supplements": 3, "max_external_effects": 3, "max_corrections_per_problem": 3}
+      },
+      "control": {
+        "id": "CTRL-SCHED-EXTERNAL-FIRST",
+        "method": "对照调度把所有能力优先路由到外部执行器，使用相同任务、回执和预算；统计外部效果、等待时长（逻辑步数）、重复副作用和最终状态。",
+        "variables": ["external_effects 计数", "supplement/user/external 等待次数", "总逻辑步数与租约恢复次数", "重复记忆/效果数", "最终任务状态与 memory_refs"]
+      },
+      "procedure": [
+        {"step": 1, "action": "初始化隔离存储和逻辑时钟，按固定优先级提交六个任务及重复请求。"},
+        {"step": 2, "action": "worker 逐个领取并执行；遇到缺失、外部或歧义时保存 effect 和等待状态。"},
+        {"step": 3, "action": "注入一次合法补数、一次合法人工选择、一次外部成功和全部重复/迟到回执。"},
+        {"step": 4, "action": "重启 TaskEngine 模拟进程恢复，领取到期消息并核对快照、队列和记忆。"},
+        {"step": 5, "action": "用 external-first 对照重放，比较效果数、步数和结果。"}
+      ],
+      "pass_conditions": [
+        "三个本地任务均成功且外部模型/搜索/人工效果为 0；外部智能任务只有一个幂等外部请求。",
+        "补数与人工任务在未收到有效当前回执前不继续执行；有效回执后从原步骤恢复，重复和迟到回执不增加记忆或效果。",
+        "重启和租约恢复不破坏 task_id、状态、待决效果或幂等结果；总步数低于 step_limit。",
+        "相对 external-first 对照，外部效果数不增加且本地任务外部效果为 0；若未减少总效果，必须如实记为部分假设不成立。"
+      ],
+      "failure_conditions": [
+        "本地能力被不必要地发送给模型，或核心实际发起网络/模型调用。",
+        "缺失知识或歧义未等待就猜测执行，人工拒绝后仍继续副作用。",
+        "重复提交、重复回执或崩溃恢复造成重复记忆、重复效果或非法状态迁移。",
+        "任务无限循环、超过步数/外部效果/补数预算，或达到上限仍保持运行而没有明确错误。"
+      ],
+      "step_limit": {
+        "max_total_logical_steps": 1000,
+        "max_steps_per_task": 20,
+        "max_worker_messages": 100,
+        "max_recovery_passes": 5,
+        "max_supplement_rounds_per_task": 3,
+        "max_external_effects_per_task": 3
+      },
+      "negative_conclusion": "若本地优先没有减少外部效果或导致更多恢复步骤，应报告具体任务分布和计数，调整能力路由或批量策略；不得把少量样例的逻辑步数直接宣称为真实吞吐或成本下降。",
+      "evidence_to_save": ["任务与幂等键清单", "消息/任务/效果/回执事件序列", "逻辑时钟和租约输入", "重启前后快照", "记忆追加序号", "实验组与对照表"]
+    }
+  ]
+}

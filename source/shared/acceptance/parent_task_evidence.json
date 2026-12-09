@@ -1,0 +1,67 @@
+{
+  "schema_version": "parent-task-evidence-v2",
+  "supersedes": "initial conservative inventory pass from 2026-12-06 earlier session",
+  "inventory": "shared/task_inventory.json",
+  "summary": {
+    "date": "2026-12-06",
+    "parent_status_counts": {
+      "tested": 56,
+      "implemented_unverified": 85,
+      "blocked_spec": 13
+    },
+    "evidence_files": [
+      "shared/acceptance/foundation_evidence.json",
+      "shared/acceptance/storage_20_evidence.json",
+      "shared/acceptance/preparation_25_evidence.json",
+      "shared/acceptance/segmentation_30_evidence.json",
+      "shared/acceptance/spacetime_40_evidence.json",
+      "shared/acceptance/task_50_evidence.json",
+      "shared/acceptance/composition_60_evidence.json",
+      "shared/acceptance/multimodal_70_evidence.json",
+      "shared/acceptance/view_90_evidence.json",
+      "shared/acceptance/e2e_coverage.json"
+    ],
+    "e2e_full_pass_count": 24,
+    "e2e_partial_count": 0,
+    "e2e_covered_checks": "167/167",
+    "test_snapshot": {
+      "python_tests": 432,
+      "root_acceptance_tests": 200,
+      "zig_build_test": "pass",
+      "cross_language_vectors": "34/34 common declared fields",
+      "date": "2026-12-06"
+    },
+    "important_limit": "tested仅指对应证据中的窄范围条款；真实模型/HTTP/搜索、媒体解码、跨主机协调、规模性能及未定义高维公式不等于完成。"
+  },
+  "authority": "Each parent tests/evidence/notes points to its group evidence; no global claim of full system completion.",
+  "groups": [
+    "shared/acceptance/foundation_evidence.json",
+    "shared/acceptance/storage_20_evidence.json",
+    "shared/acceptance/preparation_25_evidence.json",
+    "shared/acceptance/segmentation_30_evidence.json",
+    "shared/acceptance/spacetime_40_evidence.json",
+    "shared/acceptance/task_50_evidence.json",
+    "shared/acceptance/composition_60_evidence.json",
+    "shared/acceptance/multimodal_70_evidence.json",
+    "shared/acceptance/view_90_evidence.json",
+    "shared/acceptance/e2e_coverage.json"
+  ],
+  "original_keys_preserved_for_audit": [
+    "captured_at",
+    "commands",
+    "conservative_downgrades",
+    "counts",
+    "coverage_snapshot",
+    "final_inventory_sha256",
+    "inventory_source_sha256",
+    "known_stale_registry_text",
+    "original_inventory_sha256",
+    "parent_total",
+    "schema_version",
+    "scope",
+    "source_inventory",
+    "special_counts",
+    "status_rule",
+    "validation"
+  ]
+}

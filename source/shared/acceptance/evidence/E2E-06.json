@@ -1,0 +1,4222 @@
+{
+  "coverage_summary": {
+    "covered_check_count": 6,
+    "full_pass": true,
+    "missing_check_count": 0,
+    "primary_covered_check_count": 2,
+    "supplemental_covered_check_count": 4
+  },
+  "covered_checks": [
+    "retry_classification",
+    "permanent_failure_terminal",
+    "backoff_timeout_persistent_loop",
+    "common.full_id_version_event_sequence",
+    "common.repeat_output_error_effect_memory_recovery",
+    "common.90_03_saved_evidence_bundle"
+  ],
+  "differences": [],
+  "double_run_inputs": {
+    "initial_state": "empty temporary directory after fresh setUp",
+    "method": "test_e2e_06_retry_and_terminal_limit",
+    "observed_call_count": [
+      26,
+      26
+    ],
+    "primary_saved_bundle_summary": {
+      "covered_checks": [
+        "retry_classification",
+        "permanent_failure_terminal",
+        "common.full_id_version_event_sequence",
+        "common.repeat_output_error_effect_memory_recovery",
+        "common.90_03_saved_evidence_bundle"
+      ],
+      "differences": {},
+      "input_keys": [
+        "classifications",
+        "invalid_input"
+      ],
+      "missing_checks": [
+        "backoff_timeout_persistent_loop"
+      ],
+      "repeat_match": true,
+      "scenario": "E2E-06"
+    },
+    "run_count": 2
+  },
+  "effect_sequence": [
+    {
+      "cid-v1:task:L:00000000000000000010:000000:000000000002:local": {
+        "completed": [],
+        "pending": []
+      }
+    },
+    {
+      "cid-v1:task:L:00000000000000000010:000000:000000000002:local": {
+        "completed": [],
+        "pending": []
+      }
+    }
+  ],
+  "errors": [
+    {
+      "asserted_stable_errors": [],
+      "unexpected_exception": null
+    },
+    {
+      "asserted_stable_errors": [],
+      "unexpected_exception": null
+    }
+  ],
+  "event_chain_projection": {
+    "evidence": "shared/acceptance/evidence/lineage/E2E-06.json",
+    "node": "python/tests/test_e2e_lineage_final.py::E2ELineageFinalTests::test_e2e06_lineage_retry_due_and_success",
+    "policy": "Scenarios 04, 07, 10, 13, 15, 18, 19 and 21 retain the gate from their primary real task/receipt chain; scenarios 01, 02, 03, 05, 06, 08, 09, 11, 12, 14, 16, 17, 20, 22, 23 and 24 each declare a scenario-specific supplemental lineage node. Existing capability-only supplemental tests were audited and were not treated as complete lineage evidence. Generic queued smoke tasks do not qualify.",
+    "source": "scenario_specific_supplemental_lineage"
+  },
+  "fresh_double_run": {
+    "captured_categories": [
+      "tasks",
+      "message_queue",
+      "execution_queue",
+      "receipts",
+      "knowledge",
+      "rule",
+      "logic",
+      "memory",
+      "snapshots",
+      "shift_groups",
+      "spacetime_trajectory/checkpoints/sessions",
+      "logic_registry_calls/versions",
+      "submissions",
+      "raw_file_hashes",
+      "outputs",
+      "asserted_errors",
+      "observations",
+      "recovery"
+    ],
+    "complete_state_capture": true,
+    "difference_paths_note": "at most first 100 paths per aspect; digests cover the full values",
+    "differences": {},
+    "empty_initial_state_digests_equal": true,
+    "fresh_instances": 2,
+    "independent_setUp": true,
+    "initial_empty_state_digest": "eac093429cf311b83ed01ae4a83c7bba161cac0ce8efb013715e94e3f4f150f4",
+    "match": true,
+    "normalization": {
+      "allowed": [
+        "replace each temporary state root with <STATE_ROOT>",
+        "replace project root with <PROJECT_ROOT>",
+        "replace <TEMP_PATH> with <TEMP_PATH>",
+        "replace .restore-backup-<random> with .restore-backup-<RANDOM>",
+        "redact credential-valued fields and sk-* test secrets"
+      ],
+      "identifier_or_clock_normalization": false,
+      "semantic_values_ignored": false
+    },
+    "normalized_index_policy": "rebuildable *.index.json byte-cache snapshots excluded; their source records and query projections are captured fully",
+    "post_scenario_clone_used": false,
+    "pre_tearDown_capture": true,
+    "protocol_version": "fresh-e2e-double-run-v1",
+    "root_policy": "The same absolute temporary path is deleted and recreated for each fresh instance, then cleaned; this keeps persisted storage.root-containing hashes directly comparable without normalizing semantic hash values",
+    "runs": [
+      {
+        "capture_before_tearDown": true,
+        "capture_error": null,
+        "failure": null,
+        "initial_empty_state_digest": "eac093429cf311b83ed01ae4a83c7bba161cac0ce8efb013715e94e3f4f150f4",
+        "instance": "fresh-E2EAcceptanceTests-06",
+        "method_passed": true,
+        "setUp_passed": true,
+        "tearDown_passed": true,
+        "test_method": "test_e2e_06_retry_and_terminal_limit"
+      },
+      {
+        "capture_before_tearDown": true,
+        "capture_error": null,
+        "failure": null,
+        "initial_empty_state_digest": "eac093429cf311b83ed01ae4a83c7bba161cac0ce8efb013715e94e3f4f150f4",
+        "instance": "fresh-E2EAcceptanceTests-06",
+        "method_passed": true,
+        "setUp_passed": true,
+        "tearDown_passed": true,
+        "test_method": "test_e2e_06_retry_and_terminal_limit"
+      }
+    ],
+    "same_test_method": "test_e2e_06_retry_and_terminal_limit"
+  },
+  "inputs": {
+    "classifications": [
+      {
+        "action": "bounded_retry_with_idempotency",
+        "category": "transient",
+        "code": "STORAGE_READ_FAILED",
+        "correctable": false,
+        "human_required": false,
+        "known": true,
+        "retryable": true,
+        "waiting_required": false
+      },
+      {
+        "action": "stop",
+        "category": "permanent",
+        "code": "JSON_INVALID",
+        "correctable": false,
+        "human_required": false,
+        "known": true,
+        "retryable": false,
+        "waiting_required": false
+      },
+      {
+        "action": "human_review",
+        "category": "unknown",
+        "code": "E2E_UNKNOWN_FUTURE_CODE",
+        "correctable": false,
+        "human_required": true,
+        "known": false,
+        "retryable": false,
+        "waiting_required": false
+      }
+    ],
+    "invalid_input": {
+      "a": {
+        "time": {
+          "dimension": 1,
+          "values": "bad"
+        }
+      },
+      "b": {
+        "time": {
+          "dimension": 1,
+          "values": 3
+        }
+      },
+      "side": "time"
+    }
+  },
+  "known_differences": [],
+  "memory": [
+    {
+      "category": "memory",
+      "corrupt_count": 0,
+      "corrupt_records": [],
+      "count": 0,
+      "default_pointer_changed": false,
+      "index_used": true,
+      "jsonl_lines_scanned": 0,
+      "record_reads": 0,
+      "records": [],
+      "scanned_lines": 0,
+      "view": "all"
+    },
+    {
+      "category": "memory",
+      "corrupt_count": 0,
+      "corrupt_records": [],
+      "count": 0,
+      "default_pointer_changed": false,
+      "index_used": true,
+      "jsonl_lines_scanned": 0,
+      "record_reads": 0,
+      "records": [],
+      "scanned_lines": 0,
+      "view": "all"
+    }
+  ],
+  "missing_checks": [],
+  "observations": [
+    [
+      {
+        "args": [
+          "STORAGE_READ_FAILED"
+        ],
+        "kwargs": {},
+        "method": "classify_error",
+        "observation_index": 1,
+        "owner": "builtins.module",
+        "result": {
+          "action": "bounded_retry_with_idempotency",
+          "category": "transient",
+          "code": "STORAGE_READ_FAILED",
+          "correctable": false,
+          "human_required": false,
+          "known": true,
+          "retryable": true,
+          "waiting_required": false
+        }
+      },
+      {
+        "args": [
+          "JSON_INVALID"
+        ],
+        "kwargs": {},
+        "method": "classify_error",
+        "observation_index": 2,
+        "owner": "builtins.module",
+        "result": {
+          "action": "stop",
+          "category": "permanent",
+          "code": "JSON_INVALID",
+          "correctable": false,
+          "human_required": false,
+          "known": true,
+          "retryable": false,
+          "waiting_required": false
+        }
+      },
+      {
+        "args": [
+          "E2E_UNKNOWN_FUTURE_CODE"
+        ],
+        "kwargs": {},
+        "method": "classify_error",
+        "observation_index": 3,
+        "owner": "builtins.module",
+        "result": {
+          "action": "human_review",
+          "category": "unknown",
+          "code": "E2E_UNKNOWN_FUTURE_CODE",
+          "correctable": false,
+          "human_required": true,
+          "known": false,
+          "retryable": false,
+          "waiting_required": false
+        }
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "TaskEngine"
+          },
+          {
+            "capability": "add",
+            "input": {
+              "a": {
+                "time": {
+                  "dimension": 1,
+                  "values": "bad"
+                }
+              },
+              "b": {
+                "time": {
+                  "dimension": 1,
+                  "values": 3
+                }
+              },
+              "side": "time"
+            }
+          }
+        ],
+        "kwargs": {},
+        "method": "submit_task",
+        "observation_index": 4,
+        "owner": "superintelligence.task_engine.TaskEngine",
+        "result": {
+          "applied": false,
+          "budget": {
+            "max_corrections_per_problem": 3,
+            "max_effects": 20,
+            "max_external_effects": 3,
+            "max_recomputed_steps": 30,
+            "max_steps": 100,
+            "max_supplements": 3,
+            "max_total_corrections": 9
+          },
+          "capability": "add",
+          "completed_effects": [],
+          "completed_steps": [],
+          "content_fingerprint": "c69cefa56a7ea1a5e25111ea0147d9fb9b76bdb8d95b1d1058e34c69d3fa40d9",
+          "counts": {
+            "correction_attempts": 0,
+            "effects": 0,
+            "external_effects": 0,
+            "recomputed_steps": 0,
+            "supplement_attempts": 0,
+            "total_steps": 1
+          },
+          "created_sequence": 1,
+          "duplicate": false,
+          "error": {
+            "code": "NUMBER_INVALID",
+            "details": {},
+            "message": "left is not a decimal integer",
+            "missing": [],
+            "path": "/payload/b/time/values",
+            "retryable": false
+          },
+          "execution_message_id": "cid-v1:message:L:00000000000000000010:000000:000000000004:local",
+          "extensions": {
+            "active_correction_id": null,
+            "current_attempt_status": "failed",
+            "event_log_digest": "30906bbc0f2e6c86fba1ea0b9a1f42454c94ad15f40ea814a32f1fa04f56a9f2",
+            "event_log_positions": [
+              1,
+              2,
+              3
+            ],
+            "event_position": 3,
+            "execution_message_uid": "cid-v1:message:L:00000000000000000010:000000:000000000005:local",
+            "identity": {
+              "host": "local",
+              "id_version": "cid-v1",
+              "logical_time": 10,
+              "parent_step_id": null,
+              "parent_step_uid": null,
+              "parent_task_uid": null,
+              "root_task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "run_id": "run-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+              "step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+              "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "trajectory_id": "trajectory-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "trajectory_uid": "cid-v1:trajectory:L:00000000000000000010:000000:000000000002:local"
+            },
+            "invalidated_memory_records": [],
+            "latest_step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+            "logic_ref": null,
+            "memory_ref_records": [],
+            "message_uid": "cid-v1:message:L:00000000000000000010:000000:000000000003:local",
+            "parent_step_id": null,
+            "parent_step_uid": null,
+            "parent_task_uid": null,
+            "preparation_enabled": false,
+            "result_version": null,
+            "root_task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "run_id": "run-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+            "step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+            "step_version": null,
+            "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "trajectory_id": "trajectory-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "trajectory_uid": "cid-v1:trajectory:L:00000000000000000010:000000:000000000002:local",
+            "versions": {}
+          },
+          "history": [
+            {
+              "from": "received",
+              "logical_sequence": 1,
+              "message_id": null,
+              "reason": "task accepted",
+              "to": "queued"
+            },
+            {
+              "from": "queued",
+              "logical_sequence": 2,
+              "message_id": null,
+              "reason": "local execution started",
+              "to": "running"
+            },
+            {
+              "from": "running",
+              "logical_sequence": 3,
+              "message_id": null,
+              "reason": "local deterministic execution failed",
+              "to": "failed"
+            }
+          ],
+          "idempotency_key": null,
+          "input": {
+            "a": {
+              "time": {
+                "dimension": 1,
+                "values": "bad"
+              }
+            },
+            "b": {
+              "time": {
+                "dimension": 1,
+                "values": 3
+              }
+            },
+            "side": "time"
+          },
+          "invalidated_memory_refs": [],
+          "last_correction_fingerprint": null,
+          "latest_step": "step-1",
+          "memory_refs": [],
+          "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000002:local",
+          "openai": null,
+          "parent_task_id": null,
+          "pending_effects": [],
+          "pending_result_memory_id": null,
+          "problem_attempts": {},
+          "receipts": [],
+          "request_id": null,
+          "result": null,
+          "result_refs": [],
+          "result_status": null,
+          "root_task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+          "schema_version": "1.0.0",
+          "state": "failed",
+          "step_checkpoints": {},
+          "step_id": "step-1",
+          "task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+          "task_type": "add",
+          "terminal_error": {
+            "code": "NUMBER_INVALID",
+            "details": {},
+            "message": "left is not a decimal integer",
+            "missing": [],
+            "path": "/payload/b/time/values",
+            "retryable": false
+          },
+          "terminal_reason": "NUMBER_INVALID"
+        }
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "TaskEngine"
+          },
+          "cid-v1:task:L:00000000000000000010:000000:000000000002:local"
+        ],
+        "kwargs": {},
+        "method": "get_task",
+        "observation_index": 5,
+        "owner": "superintelligence.task_engine.TaskEngine",
+        "result": {
+          "__read_projection_digest__": "b9dd72626a8d49062d05a1ac844c4b64c9b6a53c6a64121fdf590cbbfdd6db81",
+          "full_projection_retained_in": "authoritative final state/files",
+          "semantic_summary": {
+            "completed_effects": [],
+            "completed_steps": [],
+            "counts": {
+              "correction_attempts": 0,
+              "effects": 0,
+              "external_effects": 0,
+              "recomputed_steps": 0,
+              "supplement_attempts": 0,
+              "total_steps": 1
+            },
+            "error": {
+              "code": "NUMBER_INVALID",
+              "details": {},
+              "message": "left is not a decimal integer",
+              "missing": [],
+              "path": "/payload/b/time/values",
+              "retryable": false
+            },
+            "memory_refs": [],
+            "pending_effects": [],
+            "result": null,
+            "state": "failed",
+            "task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "terminal_error": {
+              "code": "NUMBER_INVALID",
+              "details": {},
+              "message": "left is not a decimal integer",
+              "missing": [],
+              "path": "/payload/b/time/values",
+              "retryable": false
+            },
+            "terminal_reason": "NUMBER_INVALID"
+          }
+        }
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "RecordStore"
+          },
+          "memory"
+        ],
+        "kwargs": {
+          "limit": 0,
+          "view": "all"
+        },
+        "method": "query",
+        "observation_index": 6,
+        "owner": "superintelligence.storage.RecordStore",
+        "result": {
+          "__read_projection_digest__": "e8f07e7b98b343b842437172f8dfc3ce86eb8d621dc438b3cce6446b2e72852c",
+          "full_projection_retained_in": "authoritative final state/files",
+          "semantic_summary": {
+            "category": "memory",
+            "count": 0
+          }
+        }
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "TaskEngine"
+          },
+          "cid-v1:task:L:00000000000000000010:000000:000000000002:local"
+        ],
+        "kwargs": {},
+        "method": "get_task",
+        "observation_index": 7,
+        "owner": "superintelligence.task_engine.TaskEngine",
+        "result": {
+          "__read_projection_digest__": "b9dd72626a8d49062d05a1ac844c4b64c9b6a53c6a64121fdf590cbbfdd6db81",
+          "full_projection_retained_in": "authoritative final state/files",
+          "semantic_summary": {
+            "completed_effects": [],
+            "completed_steps": [],
+            "counts": {
+              "correction_attempts": 0,
+              "effects": 0,
+              "external_effects": 0,
+              "recomputed_steps": 0,
+              "supplement_attempts": 0,
+              "total_steps": 1
+            },
+            "error": {
+              "code": "NUMBER_INVALID",
+              "details": {},
+              "message": "left is not a decimal integer",
+              "missing": [],
+              "path": "/payload/b/time/values",
+              "retryable": false
+            },
+            "memory_refs": [],
+            "pending_effects": [],
+            "result": null,
+            "state": "failed",
+            "task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "terminal_error": {
+              "code": "NUMBER_INVALID",
+              "details": {},
+              "message": "left is not a decimal integer",
+              "missing": [],
+              "path": "/payload/b/time/values",
+              "retryable": false
+            },
+            "terminal_reason": "NUMBER_INVALID"
+          }
+        }
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "TaskEngine"
+          },
+          "missing-e2e06"
+        ],
+        "error": {
+          "code": "TASK_NOT_FOUND",
+          "details": {},
+          "message": "task does not exist",
+          "missing": [],
+          "path": "/payload/task_id",
+          "retryable": false
+        },
+        "kwargs": {},
+        "method": "get_task",
+        "observation_index": 8,
+        "owner": "superintelligence.task_engine.TaskEngine"
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "TaskEngine"
+          },
+          "cid-v1:task:L:00000000000000000010:000000:000000000002:local"
+        ],
+        "kwargs": {},
+        "method": "get_task",
+        "observation_index": 9,
+        "owner": "superintelligence.task_engine.TaskEngine",
+        "result": {
+          "__read_projection_digest__": "b9dd72626a8d49062d05a1ac844c4b64c9b6a53c6a64121fdf590cbbfdd6db81",
+          "full_projection_retained_in": "authoritative final state/files",
+          "semantic_summary": {
+            "completed_effects": [],
+            "completed_steps": [],
+            "counts": {
+              "correction_attempts": 0,
+              "effects": 0,
+              "external_effects": 0,
+              "recomputed_steps": 0,
+              "supplement_attempts": 0,
+              "total_steps": 1
+            },
+            "error": {
+              "code": "NUMBER_INVALID",
+              "details": {},
+              "message": "left is not a decimal integer",
+              "missing": [],
+              "path": "/payload/b/time/values",
+              "retryable": false
+            },
+            "memory_refs": [],
+            "pending_effects": [],
+            "result": null,
+            "state": "failed",
+            "task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "terminal_error": {
+              "code": "NUMBER_INVALID",
+              "details": {},
+              "message": "left is not a decimal integer",
+              "missing": [],
+              "path": "/payload/b/time/values",
+              "retryable": false
+            },
+            "terminal_reason": "NUMBER_INVALID"
+          }
+        }
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "RecordStore"
+          },
+          "memory"
+        ],
+        "kwargs": {
+          "limit": 0,
+          "view": "all"
+        },
+        "method": "query",
+        "observation_index": 10,
+        "owner": "superintelligence.storage.RecordStore",
+        "result": {
+          "__read_projection_digest__": "e8f07e7b98b343b842437172f8dfc3ce86eb8d621dc438b3cce6446b2e72852c",
+          "full_projection_retained_in": "authoritative final state/files",
+          "semantic_summary": {
+            "category": "memory",
+            "count": 0
+          }
+        }
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "RecordStore"
+          },
+          "knowledge"
+        ],
+        "kwargs": {
+          "include_corrupt": true,
+          "limit": 0,
+          "view": "all"
+        },
+        "method": "query",
+        "observation_index": 11,
+        "owner": "superintelligence.storage.RecordStore",
+        "result": {
+          "__read_projection_digest__": "86217664f85e3f08c898f30d291cde40a3c8b8b6a146f176979f9e2af99b997d",
+          "full_projection_retained_in": "authoritative final state/files",
+          "semantic_summary": {
+            "category": "knowledge",
+            "count": 0
+          }
+        }
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "RecordStore"
+          },
+          "rule"
+        ],
+        "kwargs": {
+          "include_corrupt": true,
+          "limit": 0,
+          "view": "all"
+        },
+        "method": "query",
+        "observation_index": 12,
+        "owner": "superintelligence.storage.RecordStore",
+        "result": {
+          "__read_projection_digest__": "31c3c50dcf4e918f98889f133ac4729218268bb3bdeea2580223c23233532a7c",
+          "full_projection_retained_in": "authoritative final state/files",
+          "semantic_summary": {
+            "category": "rule",
+            "count": 0
+          }
+        }
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "RecordStore"
+          },
+          "logic"
+        ],
+        "kwargs": {
+          "include_corrupt": true,
+          "limit": 0,
+          "view": "all"
+        },
+        "method": "query",
+        "observation_index": 13,
+        "owner": "superintelligence.storage.RecordStore",
+        "result": {
+          "__read_projection_digest__": "e5e68fdff049e40587a49b060254d216a7f3c71d39b22af2b9c61b67d35e6cbc",
+          "full_projection_retained_in": "authoritative final state/files",
+          "semantic_summary": {
+            "category": "logic",
+            "count": 0
+          }
+        }
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "RecordStore"
+          }
+        ],
+        "kwargs": {},
+        "method": "submission_facts",
+        "observation_index": 14,
+        "owner": "superintelligence.storage.RecordStore",
+        "result": [
+          {
+            "accepted": true,
+            "committed_at": null,
+            "extensions": {},
+            "kind": "task.submission_fact",
+            "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000002:local",
+            "queue": "message_queue",
+            "reason": "accepted",
+            "root_task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "schema_version": "1.0.0",
+            "sequence": 1,
+            "source": "api",
+            "submission_id": "sub-000000000001",
+            "submission_seq": 1,
+            "task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local"
+          }
+        ]
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "TaskEngine"
+          },
+          "message_queue"
+        ],
+        "kwargs": {},
+        "method": "queue_view",
+        "observation_index": 15,
+        "owner": "superintelligence.task_engine.TaskEngine",
+        "result": {
+          "__read_projection_digest__": "e571a8b46a3339dfb6a966e2af144a5717dffedc9cd5cc39c1447e3fc7db60cc",
+          "full_projection_retained_in": "authoritative final state/files",
+          "semantic_summary": {
+            "acked_count": 0,
+            "count": 1,
+            "event_seq": 1,
+            "leased_count": 0,
+            "queue": "message_queue",
+            "ready_count": 1
+          }
+        }
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "TaskEngine"
+          },
+          "execution_queue"
+        ],
+        "kwargs": {},
+        "method": "queue_view",
+        "observation_index": 16,
+        "owner": "superintelligence.task_engine.TaskEngine",
+        "result": {
+          "__read_projection_digest__": "5167bd0276de5d1aa54f97c01f54ecc5997be5e831ac300e4bbe00d390ea36cd",
+          "full_projection_retained_in": "authoritative final state/files",
+          "semantic_summary": {
+            "acked_count": 0,
+            "count": 1,
+            "event_seq": 1,
+            "leased_count": 0,
+            "queue": "execution_queue",
+            "ready_count": 1
+          }
+        }
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "TaskEngine"
+          },
+          "cid-v1:task:L:00000000000000000010:000000:000000000002:local"
+        ],
+        "kwargs": {},
+        "method": "get_task",
+        "observation_index": 17,
+        "owner": "superintelligence.task_engine.TaskEngine",
+        "result": {
+          "__read_projection_digest__": "b9dd72626a8d49062d05a1ac844c4b64c9b6a53c6a64121fdf590cbbfdd6db81",
+          "full_projection_retained_in": "authoritative final state/files",
+          "semantic_summary": {
+            "completed_effects": [],
+            "completed_steps": [],
+            "counts": {
+              "correction_attempts": 0,
+              "effects": 0,
+              "external_effects": 0,
+              "recomputed_steps": 0,
+              "supplement_attempts": 0,
+              "total_steps": 1
+            },
+            "error": {
+              "code": "NUMBER_INVALID",
+              "details": {},
+              "message": "left is not a decimal integer",
+              "missing": [],
+              "path": "/payload/b/time/values",
+              "retryable": false
+            },
+            "memory_refs": [],
+            "pending_effects": [],
+            "result": null,
+            "state": "failed",
+            "task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "terminal_error": {
+              "code": "NUMBER_INVALID",
+              "details": {},
+              "message": "left is not a decimal integer",
+              "missing": [],
+              "path": "/payload/b/time/values",
+              "retryable": false
+            },
+            "terminal_reason": "NUMBER_INVALID"
+          }
+        }
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "TaskEngine"
+          },
+          "missing-e2e06"
+        ],
+        "error": {
+          "code": "TASK_NOT_FOUND",
+          "details": {},
+          "message": "task does not exist",
+          "missing": [],
+          "path": "/payload/task_id",
+          "retryable": false
+        },
+        "kwargs": {},
+        "method": "get_task",
+        "observation_index": 18,
+        "owner": "superintelligence.task_engine.TaskEngine"
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "TaskEngine"
+          },
+          "cid-v1:task:L:00000000000000000010:000000:000000000002:local"
+        ],
+        "kwargs": {},
+        "method": "get_task",
+        "observation_index": 19,
+        "owner": "superintelligence.task_engine.TaskEngine",
+        "result": {
+          "__read_projection_digest__": "b9dd72626a8d49062d05a1ac844c4b64c9b6a53c6a64121fdf590cbbfdd6db81",
+          "full_projection_retained_in": "authoritative final state/files",
+          "semantic_summary": {
+            "completed_effects": [],
+            "completed_steps": [],
+            "counts": {
+              "correction_attempts": 0,
+              "effects": 0,
+              "external_effects": 0,
+              "recomputed_steps": 0,
+              "supplement_attempts": 0,
+              "total_steps": 1
+            },
+            "error": {
+              "code": "NUMBER_INVALID",
+              "details": {},
+              "message": "left is not a decimal integer",
+              "missing": [],
+              "path": "/payload/b/time/values",
+              "retryable": false
+            },
+            "memory_refs": [],
+            "pending_effects": [],
+            "result": null,
+            "state": "failed",
+            "task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "terminal_error": {
+              "code": "NUMBER_INVALID",
+              "details": {},
+              "message": "left is not a decimal integer",
+              "missing": [],
+              "path": "/payload/b/time/values",
+              "retryable": false
+            },
+            "terminal_reason": "NUMBER_INVALID"
+          }
+        }
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "RecordStore"
+          },
+          "memory"
+        ],
+        "kwargs": {
+          "limit": 0,
+          "view": "all"
+        },
+        "method": "query",
+        "observation_index": 20,
+        "owner": "superintelligence.storage.RecordStore",
+        "result": {
+          "__read_projection_digest__": "e8f07e7b98b343b842437172f8dfc3ce86eb8d621dc438b3cce6446b2e72852c",
+          "full_projection_retained_in": "authoritative final state/files",
+          "semantic_summary": {
+            "category": "memory",
+            "count": 0
+          }
+        }
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "RecordStore"
+          },
+          "knowledge"
+        ],
+        "kwargs": {
+          "include_corrupt": true,
+          "limit": 0,
+          "view": "all"
+        },
+        "method": "query",
+        "observation_index": 21,
+        "owner": "superintelligence.storage.RecordStore",
+        "result": {
+          "__read_projection_digest__": "86217664f85e3f08c898f30d291cde40a3c8b8b6a146f176979f9e2af99b997d",
+          "full_projection_retained_in": "authoritative final state/files",
+          "semantic_summary": {
+            "category": "knowledge",
+            "count": 0
+          }
+        }
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "RecordStore"
+          },
+          "rule"
+        ],
+        "kwargs": {
+          "include_corrupt": true,
+          "limit": 0,
+          "view": "all"
+        },
+        "method": "query",
+        "observation_index": 22,
+        "owner": "superintelligence.storage.RecordStore",
+        "result": {
+          "__read_projection_digest__": "31c3c50dcf4e918f98889f133ac4729218268bb3bdeea2580223c23233532a7c",
+          "full_projection_retained_in": "authoritative final state/files",
+          "semantic_summary": {
+            "category": "rule",
+            "count": 0
+          }
+        }
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "RecordStore"
+          },
+          "logic"
+        ],
+        "kwargs": {
+          "include_corrupt": true,
+          "limit": 0,
+          "view": "all"
+        },
+        "method": "query",
+        "observation_index": 23,
+        "owner": "superintelligence.storage.RecordStore",
+        "result": {
+          "__read_projection_digest__": "e5e68fdff049e40587a49b060254d216a7f3c71d39b22af2b9c61b67d35e6cbc",
+          "full_projection_retained_in": "authoritative final state/files",
+          "semantic_summary": {
+            "category": "logic",
+            "count": 0
+          }
+        }
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "RecordStore"
+          }
+        ],
+        "kwargs": {},
+        "method": "submission_facts",
+        "observation_index": 24,
+        "owner": "superintelligence.storage.RecordStore",
+        "result": [
+          {
+            "accepted": true,
+            "committed_at": null,
+            "extensions": {},
+            "kind": "task.submission_fact",
+            "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000002:local",
+            "queue": "message_queue",
+            "reason": "accepted",
+            "root_task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "schema_version": "1.0.0",
+            "sequence": 1,
+            "source": "api",
+            "submission_id": "sub-000000000001",
+            "submission_seq": 1,
+            "task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local"
+          }
+        ]
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "TaskEngine"
+          },
+          "message_queue"
+        ],
+        "kwargs": {},
+        "method": "queue_view",
+        "observation_index": 25,
+        "owner": "superintelligence.task_engine.TaskEngine",
+        "result": {
+          "__read_projection_digest__": "e571a8b46a3339dfb6a966e2af144a5717dffedc9cd5cc39c1447e3fc7db60cc",
+          "full_projection_retained_in": "authoritative final state/files",
+          "semantic_summary": {
+            "acked_count": 0,
+            "count": 1,
+            "event_seq": 1,
+            "leased_count": 0,
+            "queue": "message_queue",
+            "ready_count": 1
+          }
+        }
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "TaskEngine"
+          },
+          "execution_queue"
+        ],
+        "kwargs": {},
+        "method": "queue_view",
+        "observation_index": 26,
+        "owner": "superintelligence.task_engine.TaskEngine",
+        "result": {
+          "__read_projection_digest__": "5167bd0276de5d1aa54f97c01f54ecc5997be5e831ac300e4bbe00d390ea36cd",
+          "full_projection_retained_in": "authoritative final state/files",
+          "semantic_summary": {
+            "acked_count": 0,
+            "count": 1,
+            "event_seq": 1,
+            "leased_count": 0,
+            "queue": "execution_queue",
+            "ready_count": 1
+          }
+        }
+      }
+    ],
+    [
+      {
+        "args": [
+          "STORAGE_READ_FAILED"
+        ],
+        "kwargs": {},
+        "method": "classify_error",
+        "observation_index": 1,
+        "owner": "builtins.module",
+        "result": {
+          "action": "bounded_retry_with_idempotency",
+          "category": "transient",
+          "code": "STORAGE_READ_FAILED",
+          "correctable": false,
+          "human_required": false,
+          "known": true,
+          "retryable": true,
+          "waiting_required": false
+        }
+      },
+      {
+        "args": [
+          "JSON_INVALID"
+        ],
+        "kwargs": {},
+        "method": "classify_error",
+        "observation_index": 2,
+        "owner": "builtins.module",
+        "result": {
+          "action": "stop",
+          "category": "permanent",
+          "code": "JSON_INVALID",
+          "correctable": false,
+          "human_required": false,
+          "known": true,
+          "retryable": false,
+          "waiting_required": false
+        }
+      },
+      {
+        "args": [
+          "E2E_UNKNOWN_FUTURE_CODE"
+        ],
+        "kwargs": {},
+        "method": "classify_error",
+        "observation_index": 3,
+        "owner": "builtins.module",
+        "result": {
+          "action": "human_review",
+          "category": "unknown",
+          "code": "E2E_UNKNOWN_FUTURE_CODE",
+          "correctable": false,
+          "human_required": true,
+          "known": false,
+          "retryable": false,
+          "waiting_required": false
+        }
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "TaskEngine"
+          },
+          {
+            "capability": "add",
+            "input": {
+              "a": {
+                "time": {
+                  "dimension": 1,
+                  "values": "bad"
+                }
+              },
+              "b": {
+                "time": {
+                  "dimension": 1,
+                  "values": 3
+                }
+              },
+              "side": "time"
+            }
+          }
+        ],
+        "kwargs": {},
+        "method": "submit_task",
+        "observation_index": 4,
+        "owner": "superintelligence.task_engine.TaskEngine",
+        "result": {
+          "applied": false,
+          "budget": {
+            "max_corrections_per_problem": 3,
+            "max_effects": 20,
+            "max_external_effects": 3,
+            "max_recomputed_steps": 30,
+            "max_steps": 100,
+            "max_supplements": 3,
+            "max_total_corrections": 9
+          },
+          "capability": "add",
+          "completed_effects": [],
+          "completed_steps": [],
+          "content_fingerprint": "c69cefa56a7ea1a5e25111ea0147d9fb9b76bdb8d95b1d1058e34c69d3fa40d9",
+          "counts": {
+            "correction_attempts": 0,
+            "effects": 0,
+            "external_effects": 0,
+            "recomputed_steps": 0,
+            "supplement_attempts": 0,
+            "total_steps": 1
+          },
+          "created_sequence": 1,
+          "duplicate": false,
+          "error": {
+            "code": "NUMBER_INVALID",
+            "details": {},
+            "message": "left is not a decimal integer",
+            "missing": [],
+            "path": "/payload/b/time/values",
+            "retryable": false
+          },
+          "execution_message_id": "cid-v1:message:L:00000000000000000010:000000:000000000004:local",
+          "extensions": {
+            "active_correction_id": null,
+            "current_attempt_status": "failed",
+            "event_log_digest": "30906bbc0f2e6c86fba1ea0b9a1f42454c94ad15f40ea814a32f1fa04f56a9f2",
+            "event_log_positions": [
+              1,
+              2,
+              3
+            ],
+            "event_position": 3,
+            "execution_message_uid": "cid-v1:message:L:00000000000000000010:000000:000000000005:local",
+            "identity": {
+              "host": "local",
+              "id_version": "cid-v1",
+              "logical_time": 10,
+              "parent_step_id": null,
+              "parent_step_uid": null,
+              "parent_task_uid": null,
+              "root_task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "run_id": "run-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+              "step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+              "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "trajectory_id": "trajectory-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "trajectory_uid": "cid-v1:trajectory:L:00000000000000000010:000000:000000000002:local"
+            },
+            "invalidated_memory_records": [],
+            "latest_step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+            "logic_ref": null,
+            "memory_ref_records": [],
+            "message_uid": "cid-v1:message:L:00000000000000000010:000000:000000000003:local",
+            "parent_step_id": null,
+            "parent_step_uid": null,
+            "parent_task_uid": null,
+            "preparation_enabled": false,
+            "result_version": null,
+            "root_task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "run_id": "run-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+            "step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+            "step_version": null,
+            "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "trajectory_id": "trajectory-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "trajectory_uid": "cid-v1:trajectory:L:00000000000000000010:000000:000000000002:local",
+            "versions": {}
+          },
+          "history": [
+            {
+              "from": "received",
+              "logical_sequence": 1,
+              "message_id": null,
+              "reason": "task accepted",
+              "to": "queued"
+            },
+            {
+              "from": "queued",
+              "logical_sequence": 2,
+              "message_id": null,
+              "reason": "local execution started",
+              "to": "running"
+            },
+            {
+              "from": "running",
+              "logical_sequence": 3,
+              "message_id": null,
+              "reason": "local deterministic execution failed",
+              "to": "failed"
+            }
+          ],
+          "idempotency_key": null,
+          "input": {
+            "a": {
+              "time": {
+                "dimension": 1,
+                "values": "bad"
+              }
+            },
+            "b": {
+              "time": {
+                "dimension": 1,
+                "values": 3
+              }
+            },
+            "side": "time"
+          },
+          "invalidated_memory_refs": [],
+          "last_correction_fingerprint": null,
+          "latest_step": "step-1",
+          "memory_refs": [],
+          "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000002:local",
+          "openai": null,
+          "parent_task_id": null,
+          "pending_effects": [],
+          "pending_result_memory_id": null,
+          "problem_attempts": {},
+          "receipts": [],
+          "request_id": null,
+          "result": null,
+          "result_refs": [],
+          "result_status": null,
+          "root_task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+          "schema_version": "1.0.0",
+          "state": "failed",
+          "step_checkpoints": {},
+          "step_id": "step-1",
+          "task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+          "task_type": "add",
+          "terminal_error": {
+            "code": "NUMBER_INVALID",
+            "details": {},
+            "message": "left is not a decimal integer",
+            "missing": [],
+            "path": "/payload/b/time/values",
+            "retryable": false
+          },
+          "terminal_reason": "NUMBER_INVALID"
+        }
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "TaskEngine"
+          },
+          "cid-v1:task:L:00000000000000000010:000000:000000000002:local"
+        ],
+        "kwargs": {},
+        "method": "get_task",
+        "observation_index": 5,
+        "owner": "superintelligence.task_engine.TaskEngine",
+        "result": {
+          "__read_projection_digest__": "b9dd72626a8d49062d05a1ac844c4b64c9b6a53c6a64121fdf590cbbfdd6db81",
+          "full_projection_retained_in": "authoritative final state/files",
+          "semantic_summary": {
+            "completed_effects": [],
+            "completed_steps": [],
+            "counts": {
+              "correction_attempts": 0,
+              "effects": 0,
+              "external_effects": 0,
+              "recomputed_steps": 0,
+              "supplement_attempts": 0,
+              "total_steps": 1
+            },
+            "error": {
+              "code": "NUMBER_INVALID",
+              "details": {},
+              "message": "left is not a decimal integer",
+              "missing": [],
+              "path": "/payload/b/time/values",
+              "retryable": false
+            },
+            "memory_refs": [],
+            "pending_effects": [],
+            "result": null,
+            "state": "failed",
+            "task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "terminal_error": {
+              "code": "NUMBER_INVALID",
+              "details": {},
+              "message": "left is not a decimal integer",
+              "missing": [],
+              "path": "/payload/b/time/values",
+              "retryable": false
+            },
+            "terminal_reason": "NUMBER_INVALID"
+          }
+        }
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "RecordStore"
+          },
+          "memory"
+        ],
+        "kwargs": {
+          "limit": 0,
+          "view": "all"
+        },
+        "method": "query",
+        "observation_index": 6,
+        "owner": "superintelligence.storage.RecordStore",
+        "result": {
+          "__read_projection_digest__": "e8f07e7b98b343b842437172f8dfc3ce86eb8d621dc438b3cce6446b2e72852c",
+          "full_projection_retained_in": "authoritative final state/files",
+          "semantic_summary": {
+            "category": "memory",
+            "count": 0
+          }
+        }
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "TaskEngine"
+          },
+          "cid-v1:task:L:00000000000000000010:000000:000000000002:local"
+        ],
+        "kwargs": {},
+        "method": "get_task",
+        "observation_index": 7,
+        "owner": "superintelligence.task_engine.TaskEngine",
+        "result": {
+          "__read_projection_digest__": "b9dd72626a8d49062d05a1ac844c4b64c9b6a53c6a64121fdf590cbbfdd6db81",
+          "full_projection_retained_in": "authoritative final state/files",
+          "semantic_summary": {
+            "completed_effects": [],
+            "completed_steps": [],
+            "counts": {
+              "correction_attempts": 0,
+              "effects": 0,
+              "external_effects": 0,
+              "recomputed_steps": 0,
+              "supplement_attempts": 0,
+              "total_steps": 1
+            },
+            "error": {
+              "code": "NUMBER_INVALID",
+              "details": {},
+              "message": "left is not a decimal integer",
+              "missing": [],
+              "path": "/payload/b/time/values",
+              "retryable": false
+            },
+            "memory_refs": [],
+            "pending_effects": [],
+            "result": null,
+            "state": "failed",
+            "task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "terminal_error": {
+              "code": "NUMBER_INVALID",
+              "details": {},
+              "message": "left is not a decimal integer",
+              "missing": [],
+              "path": "/payload/b/time/values",
+              "retryable": false
+            },
+            "terminal_reason": "NUMBER_INVALID"
+          }
+        }
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "TaskEngine"
+          },
+          "missing-e2e06"
+        ],
+        "error": {
+          "code": "TASK_NOT_FOUND",
+          "details": {},
+          "message": "task does not exist",
+          "missing": [],
+          "path": "/payload/task_id",
+          "retryable": false
+        },
+        "kwargs": {},
+        "method": "get_task",
+        "observation_index": 8,
+        "owner": "superintelligence.task_engine.TaskEngine"
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "TaskEngine"
+          },
+          "cid-v1:task:L:00000000000000000010:000000:000000000002:local"
+        ],
+        "kwargs": {},
+        "method": "get_task",
+        "observation_index": 9,
+        "owner": "superintelligence.task_engine.TaskEngine",
+        "result": {
+          "__read_projection_digest__": "b9dd72626a8d49062d05a1ac844c4b64c9b6a53c6a64121fdf590cbbfdd6db81",
+          "full_projection_retained_in": "authoritative final state/files",
+          "semantic_summary": {
+            "completed_effects": [],
+            "completed_steps": [],
+            "counts": {
+              "correction_attempts": 0,
+              "effects": 0,
+              "external_effects": 0,
+              "recomputed_steps": 0,
+              "supplement_attempts": 0,
+              "total_steps": 1
+            },
+            "error": {
+              "code": "NUMBER_INVALID",
+              "details": {},
+              "message": "left is not a decimal integer",
+              "missing": [],
+              "path": "/payload/b/time/values",
+              "retryable": false
+            },
+            "memory_refs": [],
+            "pending_effects": [],
+            "result": null,
+            "state": "failed",
+            "task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "terminal_error": {
+              "code": "NUMBER_INVALID",
+              "details": {},
+              "message": "left is not a decimal integer",
+              "missing": [],
+              "path": "/payload/b/time/values",
+              "retryable": false
+            },
+            "terminal_reason": "NUMBER_INVALID"
+          }
+        }
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "RecordStore"
+          },
+          "memory"
+        ],
+        "kwargs": {
+          "limit": 0,
+          "view": "all"
+        },
+        "method": "query",
+        "observation_index": 10,
+        "owner": "superintelligence.storage.RecordStore",
+        "result": {
+          "__read_projection_digest__": "e8f07e7b98b343b842437172f8dfc3ce86eb8d621dc438b3cce6446b2e72852c",
+          "full_projection_retained_in": "authoritative final state/files",
+          "semantic_summary": {
+            "category": "memory",
+            "count": 0
+          }
+        }
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "RecordStore"
+          },
+          "knowledge"
+        ],
+        "kwargs": {
+          "include_corrupt": true,
+          "limit": 0,
+          "view": "all"
+        },
+        "method": "query",
+        "observation_index": 11,
+        "owner": "superintelligence.storage.RecordStore",
+        "result": {
+          "__read_projection_digest__": "86217664f85e3f08c898f30d291cde40a3c8b8b6a146f176979f9e2af99b997d",
+          "full_projection_retained_in": "authoritative final state/files",
+          "semantic_summary": {
+            "category": "knowledge",
+            "count": 0
+          }
+        }
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "RecordStore"
+          },
+          "rule"
+        ],
+        "kwargs": {
+          "include_corrupt": true,
+          "limit": 0,
+          "view": "all"
+        },
+        "method": "query",
+        "observation_index": 12,
+        "owner": "superintelligence.storage.RecordStore",
+        "result": {
+          "__read_projection_digest__": "31c3c50dcf4e918f98889f133ac4729218268bb3bdeea2580223c23233532a7c",
+          "full_projection_retained_in": "authoritative final state/files",
+          "semantic_summary": {
+            "category": "rule",
+            "count": 0
+          }
+        }
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "RecordStore"
+          },
+          "logic"
+        ],
+        "kwargs": {
+          "include_corrupt": true,
+          "limit": 0,
+          "view": "all"
+        },
+        "method": "query",
+        "observation_index": 13,
+        "owner": "superintelligence.storage.RecordStore",
+        "result": {
+          "__read_projection_digest__": "e5e68fdff049e40587a49b060254d216a7f3c71d39b22af2b9c61b67d35e6cbc",
+          "full_projection_retained_in": "authoritative final state/files",
+          "semantic_summary": {
+            "category": "logic",
+            "count": 0
+          }
+        }
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "RecordStore"
+          }
+        ],
+        "kwargs": {},
+        "method": "submission_facts",
+        "observation_index": 14,
+        "owner": "superintelligence.storage.RecordStore",
+        "result": [
+          {
+            "accepted": true,
+            "committed_at": null,
+            "extensions": {},
+            "kind": "task.submission_fact",
+            "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000002:local",
+            "queue": "message_queue",
+            "reason": "accepted",
+            "root_task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "schema_version": "1.0.0",
+            "sequence": 1,
+            "source": "api",
+            "submission_id": "sub-000000000001",
+            "submission_seq": 1,
+            "task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local"
+          }
+        ]
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "TaskEngine"
+          },
+          "message_queue"
+        ],
+        "kwargs": {},
+        "method": "queue_view",
+        "observation_index": 15,
+        "owner": "superintelligence.task_engine.TaskEngine",
+        "result": {
+          "__read_projection_digest__": "e571a8b46a3339dfb6a966e2af144a5717dffedc9cd5cc39c1447e3fc7db60cc",
+          "full_projection_retained_in": "authoritative final state/files",
+          "semantic_summary": {
+            "acked_count": 0,
+            "count": 1,
+            "event_seq": 1,
+            "leased_count": 0,
+            "queue": "message_queue",
+            "ready_count": 1
+          }
+        }
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "TaskEngine"
+          },
+          "execution_queue"
+        ],
+        "kwargs": {},
+        "method": "queue_view",
+        "observation_index": 16,
+        "owner": "superintelligence.task_engine.TaskEngine",
+        "result": {
+          "__read_projection_digest__": "5167bd0276de5d1aa54f97c01f54ecc5997be5e831ac300e4bbe00d390ea36cd",
+          "full_projection_retained_in": "authoritative final state/files",
+          "semantic_summary": {
+            "acked_count": 0,
+            "count": 1,
+            "event_seq": 1,
+            "leased_count": 0,
+            "queue": "execution_queue",
+            "ready_count": 1
+          }
+        }
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "TaskEngine"
+          },
+          "cid-v1:task:L:00000000000000000010:000000:000000000002:local"
+        ],
+        "kwargs": {},
+        "method": "get_task",
+        "observation_index": 17,
+        "owner": "superintelligence.task_engine.TaskEngine",
+        "result": {
+          "__read_projection_digest__": "b9dd72626a8d49062d05a1ac844c4b64c9b6a53c6a64121fdf590cbbfdd6db81",
+          "full_projection_retained_in": "authoritative final state/files",
+          "semantic_summary": {
+            "completed_effects": [],
+            "completed_steps": [],
+            "counts": {
+              "correction_attempts": 0,
+              "effects": 0,
+              "external_effects": 0,
+              "recomputed_steps": 0,
+              "supplement_attempts": 0,
+              "total_steps": 1
+            },
+            "error": {
+              "code": "NUMBER_INVALID",
+              "details": {},
+              "message": "left is not a decimal integer",
+              "missing": [],
+              "path": "/payload/b/time/values",
+              "retryable": false
+            },
+            "memory_refs": [],
+            "pending_effects": [],
+            "result": null,
+            "state": "failed",
+            "task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "terminal_error": {
+              "code": "NUMBER_INVALID",
+              "details": {},
+              "message": "left is not a decimal integer",
+              "missing": [],
+              "path": "/payload/b/time/values",
+              "retryable": false
+            },
+            "terminal_reason": "NUMBER_INVALID"
+          }
+        }
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "TaskEngine"
+          },
+          "missing-e2e06"
+        ],
+        "error": {
+          "code": "TASK_NOT_FOUND",
+          "details": {},
+          "message": "task does not exist",
+          "missing": [],
+          "path": "/payload/task_id",
+          "retryable": false
+        },
+        "kwargs": {},
+        "method": "get_task",
+        "observation_index": 18,
+        "owner": "superintelligence.task_engine.TaskEngine"
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "TaskEngine"
+          },
+          "cid-v1:task:L:00000000000000000010:000000:000000000002:local"
+        ],
+        "kwargs": {},
+        "method": "get_task",
+        "observation_index": 19,
+        "owner": "superintelligence.task_engine.TaskEngine",
+        "result": {
+          "__read_projection_digest__": "b9dd72626a8d49062d05a1ac844c4b64c9b6a53c6a64121fdf590cbbfdd6db81",
+          "full_projection_retained_in": "authoritative final state/files",
+          "semantic_summary": {
+            "completed_effects": [],
+            "completed_steps": [],
+            "counts": {
+              "correction_attempts": 0,
+              "effects": 0,
+              "external_effects": 0,
+              "recomputed_steps": 0,
+              "supplement_attempts": 0,
+              "total_steps": 1
+            },
+            "error": {
+              "code": "NUMBER_INVALID",
+              "details": {},
+              "message": "left is not a decimal integer",
+              "missing": [],
+              "path": "/payload/b/time/values",
+              "retryable": false
+            },
+            "memory_refs": [],
+            "pending_effects": [],
+            "result": null,
+            "state": "failed",
+            "task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "terminal_error": {
+              "code": "NUMBER_INVALID",
+              "details": {},
+              "message": "left is not a decimal integer",
+              "missing": [],
+              "path": "/payload/b/time/values",
+              "retryable": false
+            },
+            "terminal_reason": "NUMBER_INVALID"
+          }
+        }
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "RecordStore"
+          },
+          "memory"
+        ],
+        "kwargs": {
+          "limit": 0,
+          "view": "all"
+        },
+        "method": "query",
+        "observation_index": 20,
+        "owner": "superintelligence.storage.RecordStore",
+        "result": {
+          "__read_projection_digest__": "e8f07e7b98b343b842437172f8dfc3ce86eb8d621dc438b3cce6446b2e72852c",
+          "full_projection_retained_in": "authoritative final state/files",
+          "semantic_summary": {
+            "category": "memory",
+            "count": 0
+          }
+        }
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "RecordStore"
+          },
+          "knowledge"
+        ],
+        "kwargs": {
+          "include_corrupt": true,
+          "limit": 0,
+          "view": "all"
+        },
+        "method": "query",
+        "observation_index": 21,
+        "owner": "superintelligence.storage.RecordStore",
+        "result": {
+          "__read_projection_digest__": "86217664f85e3f08c898f30d291cde40a3c8b8b6a146f176979f9e2af99b997d",
+          "full_projection_retained_in": "authoritative final state/files",
+          "semantic_summary": {
+            "category": "knowledge",
+            "count": 0
+          }
+        }
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "RecordStore"
+          },
+          "rule"
+        ],
+        "kwargs": {
+          "include_corrupt": true,
+          "limit": 0,
+          "view": "all"
+        },
+        "method": "query",
+        "observation_index": 22,
+        "owner": "superintelligence.storage.RecordStore",
+        "result": {
+          "__read_projection_digest__": "31c3c50dcf4e918f98889f133ac4729218268bb3bdeea2580223c23233532a7c",
+          "full_projection_retained_in": "authoritative final state/files",
+          "semantic_summary": {
+            "category": "rule",
+            "count": 0
+          }
+        }
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "RecordStore"
+          },
+          "logic"
+        ],
+        "kwargs": {
+          "include_corrupt": true,
+          "limit": 0,
+          "view": "all"
+        },
+        "method": "query",
+        "observation_index": 23,
+        "owner": "superintelligence.storage.RecordStore",
+        "result": {
+          "__read_projection_digest__": "e5e68fdff049e40587a49b060254d216a7f3c71d39b22af2b9c61b67d35e6cbc",
+          "full_projection_retained_in": "authoritative final state/files",
+          "semantic_summary": {
+            "category": "logic",
+            "count": 0
+          }
+        }
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "RecordStore"
+          }
+        ],
+        "kwargs": {},
+        "method": "submission_facts",
+        "observation_index": 24,
+        "owner": "superintelligence.storage.RecordStore",
+        "result": [
+          {
+            "accepted": true,
+            "committed_at": null,
+            "extensions": {},
+            "kind": "task.submission_fact",
+            "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000002:local",
+            "queue": "message_queue",
+            "reason": "accepted",
+            "root_task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "schema_version": "1.0.0",
+            "sequence": 1,
+            "source": "api",
+            "submission_id": "sub-000000000001",
+            "submission_seq": 1,
+            "task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local"
+          }
+        ]
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "TaskEngine"
+          },
+          "message_queue"
+        ],
+        "kwargs": {},
+        "method": "queue_view",
+        "observation_index": 25,
+        "owner": "superintelligence.task_engine.TaskEngine",
+        "result": {
+          "__read_projection_digest__": "e571a8b46a3339dfb6a966e2af144a5717dffedc9cd5cc39c1447e3fc7db60cc",
+          "full_projection_retained_in": "authoritative final state/files",
+          "semantic_summary": {
+            "acked_count": 0,
+            "count": 1,
+            "event_seq": 1,
+            "leased_count": 0,
+            "queue": "message_queue",
+            "ready_count": 1
+          }
+        }
+      },
+      {
+        "args": [
+          {
+            "__non_json_argument_type__": "TaskEngine"
+          },
+          "execution_queue"
+        ],
+        "kwargs": {},
+        "method": "queue_view",
+        "observation_index": 26,
+        "owner": "superintelligence.task_engine.TaskEngine",
+        "result": {
+          "__read_projection_digest__": "5167bd0276de5d1aa54f97c01f54ecc5997be5e831ac300e4bbe00d390ea36cd",
+          "full_projection_retained_in": "authoritative final state/files",
+          "semantic_summary": {
+            "acked_count": 0,
+            "count": 1,
+            "event_seq": 1,
+            "leased_count": 0,
+            "queue": "execution_queue",
+            "ready_count": 1
+          }
+        }
+      }
+    ]
+  ],
+  "outputs": [
+    {
+      "mutating_and_probe_outputs": [
+        {
+          "error": null,
+          "method": "classify_error",
+          "observation_index": 1,
+          "result": {
+            "action": "bounded_retry_with_idempotency",
+            "category": "transient",
+            "code": "STORAGE_READ_FAILED",
+            "correctable": false,
+            "human_required": false,
+            "known": true,
+            "retryable": true,
+            "waiting_required": false
+          }
+        },
+        {
+          "error": null,
+          "method": "classify_error",
+          "observation_index": 2,
+          "result": {
+            "action": "stop",
+            "category": "permanent",
+            "code": "JSON_INVALID",
+            "correctable": false,
+            "human_required": false,
+            "known": true,
+            "retryable": false,
+            "waiting_required": false
+          }
+        },
+        {
+          "error": null,
+          "method": "classify_error",
+          "observation_index": 3,
+          "result": {
+            "action": "human_review",
+            "category": "unknown",
+            "code": "E2E_UNKNOWN_FUTURE_CODE",
+            "correctable": false,
+            "human_required": true,
+            "known": false,
+            "retryable": false,
+            "waiting_required": false
+          }
+        },
+        {
+          "error": null,
+          "method": "submit_task",
+          "observation_index": 4,
+          "result": {
+            "applied": false,
+            "budget": {
+              "max_corrections_per_problem": 3,
+              "max_effects": 20,
+              "max_external_effects": 3,
+              "max_recomputed_steps": 30,
+              "max_steps": 100,
+              "max_supplements": 3,
+              "max_total_corrections": 9
+            },
+            "capability": "add",
+            "completed_effects": [],
+            "completed_steps": [],
+            "content_fingerprint": "c69cefa56a7ea1a5e25111ea0147d9fb9b76bdb8d95b1d1058e34c69d3fa40d9",
+            "counts": {
+              "correction_attempts": 0,
+              "effects": 0,
+              "external_effects": 0,
+              "recomputed_steps": 0,
+              "supplement_attempts": 0,
+              "total_steps": 1
+            },
+            "created_sequence": 1,
+            "duplicate": false,
+            "error": {
+              "code": "NUMBER_INVALID",
+              "details": {},
+              "message": "left is not a decimal integer",
+              "missing": [],
+              "path": "/payload/b/time/values",
+              "retryable": false
+            },
+            "execution_message_id": "cid-v1:message:L:00000000000000000010:000000:000000000004:local",
+            "extensions": {
+              "active_correction_id": null,
+              "current_attempt_status": "failed",
+              "event_log_digest": "30906bbc0f2e6c86fba1ea0b9a1f42454c94ad15f40ea814a32f1fa04f56a9f2",
+              "event_log_positions": [
+                1,
+                2,
+                3
+              ],
+              "event_position": 3,
+              "execution_message_uid": "cid-v1:message:L:00000000000000000010:000000:000000000005:local",
+              "identity": {
+                "host": "local",
+                "id_version": "cid-v1",
+                "logical_time": 10,
+                "parent_step_id": null,
+                "parent_step_uid": null,
+                "parent_task_uid": null,
+                "root_task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+                "run_id": "run-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+                "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+                "step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+                "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+                "trajectory_id": "trajectory-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+                "trajectory_uid": "cid-v1:trajectory:L:00000000000000000010:000000:000000000002:local"
+              },
+              "invalidated_memory_records": [],
+              "latest_step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+              "logic_ref": null,
+              "memory_ref_records": [],
+              "message_uid": "cid-v1:message:L:00000000000000000010:000000:000000000003:local",
+              "parent_step_id": null,
+              "parent_step_uid": null,
+              "parent_task_uid": null,
+              "preparation_enabled": false,
+              "result_version": null,
+              "root_task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "run_id": "run-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+              "step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+              "step_version": null,
+              "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "trajectory_id": "trajectory-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "trajectory_uid": "cid-v1:trajectory:L:00000000000000000010:000000:000000000002:local",
+              "versions": {}
+            },
+            "history": [
+              {
+                "from": "received",
+                "logical_sequence": 1,
+                "message_id": null,
+                "reason": "task accepted",
+                "to": "queued"
+              },
+              {
+                "from": "queued",
+                "logical_sequence": 2,
+                "message_id": null,
+                "reason": "local execution started",
+                "to": "running"
+              },
+              {
+                "from": "running",
+                "logical_sequence": 3,
+                "message_id": null,
+                "reason": "local deterministic execution failed",
+                "to": "failed"
+              }
+            ],
+            "idempotency_key": null,
+            "input": {
+              "a": {
+                "time": {
+                  "dimension": 1,
+                  "values": "bad"
+                }
+              },
+              "b": {
+                "time": {
+                  "dimension": 1,
+                  "values": 3
+                }
+              },
+              "side": "time"
+            },
+            "invalidated_memory_refs": [],
+            "last_correction_fingerprint": null,
+            "latest_step": "step-1",
+            "memory_refs": [],
+            "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000002:local",
+            "openai": null,
+            "parent_task_id": null,
+            "pending_effects": [],
+            "pending_result_memory_id": null,
+            "problem_attempts": {},
+            "receipts": [],
+            "request_id": null,
+            "result": null,
+            "result_refs": [],
+            "result_status": null,
+            "root_task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "schema_version": "1.0.0",
+            "state": "failed",
+            "step_checkpoints": {},
+            "step_id": "step-1",
+            "task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "task_type": "add",
+            "terminal_error": {
+              "code": "NUMBER_INVALID",
+              "details": {},
+              "message": "left is not a decimal integer",
+              "missing": [],
+              "path": "/payload/b/time/values",
+              "retryable": false
+            },
+            "terminal_reason": "NUMBER_INVALID"
+          }
+        }
+      ],
+      "probe_report": {
+        "assertion_groups": 5,
+        "evidence": "python/tests/test_e2e_acceptance.py::E2EAcceptanceTests::test_e2e_06_retry_and_terminal_limit",
+        "matrix_covered_checks": [
+          "retry_classification",
+          "permanent_failure_terminal",
+          "backoff_timeout_persistent_loop",
+          "common.full_id_version_event_sequence",
+          "common.repeat_output_error_effect_memory_recovery",
+          "common.90_03_saved_evidence_bundle"
+        ],
+        "matrix_missing_checks": [],
+        "primary_covered_checks": [
+          "common.90_03_saved_evidence_bundle",
+          "common.full_id_version_event_sequence",
+          "common.repeat_output_error_effect_memory_recovery",
+          "permanent_failure_terminal",
+          "retry_classification"
+        ],
+        "primary_missing_checks": [
+          "backoff_timeout_persistent_loop"
+        ],
+        "scenario": "E2E-06",
+        "supplemental_test_nodes": [
+          "python/tests/test_e2e_lineage_final.py::E2ELineageFinalTests::test_e2e06_lineage_retry_due_and_success",
+          "python/tests/test_e2e_task_final.py::TaskFinalE2ETests::test_e2e06_backoff_cap_persistent_timeout_and_terminal_audit"
+        ]
+      },
+      "saved_bundle_summary": {
+        "covered_checks": [
+          "retry_classification",
+          "permanent_failure_terminal",
+          "common.full_id_version_event_sequence",
+          "common.repeat_output_error_effect_memory_recovery",
+          "common.90_03_saved_evidence_bundle"
+        ],
+        "differences": {},
+        "input_keys": [
+          "classifications",
+          "invalid_input"
+        ],
+        "missing_checks": [
+          "backoff_timeout_persistent_loop"
+        ],
+        "repeat_match": true,
+        "scenario": "E2E-06"
+      },
+      "scenario_return": null,
+      "stderr": "",
+      "stdout": "not_captured; probe_report_and_api_outputs_are_saved"
+    },
+    {
+      "mutating_and_probe_outputs": [
+        {
+          "error": null,
+          "method": "classify_error",
+          "observation_index": 1,
+          "result": {
+            "action": "bounded_retry_with_idempotency",
+            "category": "transient",
+            "code": "STORAGE_READ_FAILED",
+            "correctable": false,
+            "human_required": false,
+            "known": true,
+            "retryable": true,
+            "waiting_required": false
+          }
+        },
+        {
+          "error": null,
+          "method": "classify_error",
+          "observation_index": 2,
+          "result": {
+            "action": "stop",
+            "category": "permanent",
+            "code": "JSON_INVALID",
+            "correctable": false,
+            "human_required": false,
+            "known": true,
+            "retryable": false,
+            "waiting_required": false
+          }
+        },
+        {
+          "error": null,
+          "method": "classify_error",
+          "observation_index": 3,
+          "result": {
+            "action": "human_review",
+            "category": "unknown",
+            "code": "E2E_UNKNOWN_FUTURE_CODE",
+            "correctable": false,
+            "human_required": true,
+            "known": false,
+            "retryable": false,
+            "waiting_required": false
+          }
+        },
+        {
+          "error": null,
+          "method": "submit_task",
+          "observation_index": 4,
+          "result": {
+            "applied": false,
+            "budget": {
+              "max_corrections_per_problem": 3,
+              "max_effects": 20,
+              "max_external_effects": 3,
+              "max_recomputed_steps": 30,
+              "max_steps": 100,
+              "max_supplements": 3,
+              "max_total_corrections": 9
+            },
+            "capability": "add",
+            "completed_effects": [],
+            "completed_steps": [],
+            "content_fingerprint": "c69cefa56a7ea1a5e25111ea0147d9fb9b76bdb8d95b1d1058e34c69d3fa40d9",
+            "counts": {
+              "correction_attempts": 0,
+              "effects": 0,
+              "external_effects": 0,
+              "recomputed_steps": 0,
+              "supplement_attempts": 0,
+              "total_steps": 1
+            },
+            "created_sequence": 1,
+            "duplicate": false,
+            "error": {
+              "code": "NUMBER_INVALID",
+              "details": {},
+              "message": "left is not a decimal integer",
+              "missing": [],
+              "path": "/payload/b/time/values",
+              "retryable": false
+            },
+            "execution_message_id": "cid-v1:message:L:00000000000000000010:000000:000000000004:local",
+            "extensions": {
+              "active_correction_id": null,
+              "current_attempt_status": "failed",
+              "event_log_digest": "30906bbc0f2e6c86fba1ea0b9a1f42454c94ad15f40ea814a32f1fa04f56a9f2",
+              "event_log_positions": [
+                1,
+                2,
+                3
+              ],
+              "event_position": 3,
+              "execution_message_uid": "cid-v1:message:L:00000000000000000010:000000:000000000005:local",
+              "identity": {
+                "host": "local",
+                "id_version": "cid-v1",
+                "logical_time": 10,
+                "parent_step_id": null,
+                "parent_step_uid": null,
+                "parent_task_uid": null,
+                "root_task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+                "run_id": "run-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+                "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+                "step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+                "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+                "trajectory_id": "trajectory-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+                "trajectory_uid": "cid-v1:trajectory:L:00000000000000000010:000000:000000000002:local"
+              },
+              "invalidated_memory_records": [],
+              "latest_step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+              "logic_ref": null,
+              "memory_ref_records": [],
+              "message_uid": "cid-v1:message:L:00000000000000000010:000000:000000000003:local",
+              "parent_step_id": null,
+              "parent_step_uid": null,
+              "parent_task_uid": null,
+              "preparation_enabled": false,
+              "result_version": null,
+              "root_task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "run_id": "run-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+              "step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+              "step_version": null,
+              "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "trajectory_id": "trajectory-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "trajectory_uid": "cid-v1:trajectory:L:00000000000000000010:000000:000000000002:local",
+              "versions": {}
+            },
+            "history": [
+              {
+                "from": "received",
+                "logical_sequence": 1,
+                "message_id": null,
+                "reason": "task accepted",
+                "to": "queued"
+              },
+              {
+                "from": "queued",
+                "logical_sequence": 2,
+                "message_id": null,
+                "reason": "local execution started",
+                "to": "running"
+              },
+              {
+                "from": "running",
+                "logical_sequence": 3,
+                "message_id": null,
+                "reason": "local deterministic execution failed",
+                "to": "failed"
+              }
+            ],
+            "idempotency_key": null,
+            "input": {
+              "a": {
+                "time": {
+                  "dimension": 1,
+                  "values": "bad"
+                }
+              },
+              "b": {
+                "time": {
+                  "dimension": 1,
+                  "values": 3
+                }
+              },
+              "side": "time"
+            },
+            "invalidated_memory_refs": [],
+            "last_correction_fingerprint": null,
+            "latest_step": "step-1",
+            "memory_refs": [],
+            "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000002:local",
+            "openai": null,
+            "parent_task_id": null,
+            "pending_effects": [],
+            "pending_result_memory_id": null,
+            "problem_attempts": {},
+            "receipts": [],
+            "request_id": null,
+            "result": null,
+            "result_refs": [],
+            "result_status": null,
+            "root_task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "schema_version": "1.0.0",
+            "state": "failed",
+            "step_checkpoints": {},
+            "step_id": "step-1",
+            "task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "task_type": "add",
+            "terminal_error": {
+              "code": "NUMBER_INVALID",
+              "details": {},
+              "message": "left is not a decimal integer",
+              "missing": [],
+              "path": "/payload/b/time/values",
+              "retryable": false
+            },
+            "terminal_reason": "NUMBER_INVALID"
+          }
+        }
+      ],
+      "probe_report": {
+        "assertion_groups": 5,
+        "evidence": "python/tests/test_e2e_acceptance.py::E2EAcceptanceTests::test_e2e_06_retry_and_terminal_limit",
+        "matrix_covered_checks": [
+          "retry_classification",
+          "permanent_failure_terminal",
+          "backoff_timeout_persistent_loop",
+          "common.full_id_version_event_sequence",
+          "common.repeat_output_error_effect_memory_recovery",
+          "common.90_03_saved_evidence_bundle"
+        ],
+        "matrix_missing_checks": [],
+        "primary_covered_checks": [
+          "common.90_03_saved_evidence_bundle",
+          "common.full_id_version_event_sequence",
+          "common.repeat_output_error_effect_memory_recovery",
+          "permanent_failure_terminal",
+          "retry_classification"
+        ],
+        "primary_missing_checks": [
+          "backoff_timeout_persistent_loop"
+        ],
+        "scenario": "E2E-06",
+        "supplemental_test_nodes": [
+          "python/tests/test_e2e_lineage_final.py::E2ELineageFinalTests::test_e2e06_lineage_retry_due_and_success",
+          "python/tests/test_e2e_task_final.py::TaskFinalE2ETests::test_e2e06_backoff_cap_persistent_timeout_and_terminal_audit"
+        ]
+      },
+      "saved_bundle_summary": {
+        "covered_checks": [
+          "retry_classification",
+          "permanent_failure_terminal",
+          "common.full_id_version_event_sequence",
+          "common.repeat_output_error_effect_memory_recovery",
+          "common.90_03_saved_evidence_bundle"
+        ],
+        "differences": {},
+        "input_keys": [
+          "classifications",
+          "invalid_input"
+        ],
+        "missing_checks": [
+          "backoff_timeout_persistent_loop"
+        ],
+        "repeat_match": true,
+        "scenario": "E2E-06"
+      },
+      "scenario_return": null,
+      "stderr": "",
+      "stdout": "not_captured; probe_report_and_api_outputs_are_saved"
+    }
+  ],
+  "primary_probe": {
+    "coverage_projection": "scenario-specific primary assertions plus only retained primary task-chain event gate; supplemental lineage owns the gate for the sixteen formerly missing scenarios",
+    "covered_checks": [
+      "retry_classification",
+      "permanent_failure_terminal"
+    ],
+    "differences": {},
+    "effect_sequence": {
+      "cid-v1:task:L:00000000000000000010:000000:000000000002:local": {
+        "completed": [],
+        "pending": []
+      }
+    },
+    "errors": {
+      "repeat": [
+        {
+          "code": "TASK_NOT_FOUND",
+          "details": {},
+          "message": "task does not exist",
+          "missing": [],
+          "path": "/payload/task_id",
+          "retryable": false
+        }
+      ],
+      "tasks": {
+        "cid-v1:task:L:00000000000000000010:000000:000000000002:local": {
+          "error": {
+            "code": "NUMBER_INVALID",
+            "details": {},
+            "message": "left is not a decimal integer",
+            "missing": [],
+            "path": "/payload/b/time/values",
+            "retryable": false
+          },
+          "terminal_error": {
+            "code": "NUMBER_INVALID",
+            "details": {},
+            "message": "left is not a decimal integer",
+            "missing": [],
+            "path": "/payload/b/time/values",
+            "retryable": false
+          },
+          "terminal_reason": "NUMBER_INVALID"
+        }
+      }
+    },
+    "event_sequence": [
+      {
+        "event_seq": 1,
+        "event_type": "submit",
+        "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000002:local",
+        "message_ids": [
+          "cid-v1:message:L:00000000000000000010:000000:000000000002:local"
+        ],
+        "message_sequence": 1,
+        "message_type": "task.submit",
+        "parent_message_id": null,
+        "queue": "message_queue",
+        "run_id": "run-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+        "step_id": "step-1",
+        "task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local"
+      },
+      {
+        "event_seq": 1,
+        "event_type": "submit",
+        "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000004:local",
+        "message_ids": [
+          "cid-v1:message:L:00000000000000000010:000000:000000000004:local"
+        ],
+        "message_sequence": 1,
+        "message_type": "execution.decompose",
+        "parent_message_id": "cid-v1:message:L:00000000000000000010:000000:000000000002:local",
+        "queue": "execution_queue",
+        "run_id": "run-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+        "step_id": "step-1",
+        "task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local"
+      }
+    ],
+    "initial_state_digest": "24ab8bc99a3f27671a7d45af378c1dd6e693f33e7f43de5dbef1fced4a13cadd",
+    "inputs": {
+      "classifications": [
+        {
+          "action": "bounded_retry_with_idempotency",
+          "category": "transient",
+          "code": "STORAGE_READ_FAILED",
+          "correctable": false,
+          "human_required": false,
+          "known": true,
+          "retryable": true,
+          "waiting_required": false
+        },
+        {
+          "action": "stop",
+          "category": "permanent",
+          "code": "JSON_INVALID",
+          "correctable": false,
+          "human_required": false,
+          "known": true,
+          "retryable": false,
+          "waiting_required": false
+        },
+        {
+          "action": "human_review",
+          "category": "unknown",
+          "code": "E2E_UNKNOWN_FUTURE_CODE",
+          "correctable": false,
+          "human_required": true,
+          "known": false,
+          "retryable": false,
+          "waiting_required": false
+        }
+      ],
+      "invalid_input": {
+        "a": {
+          "time": {
+            "dimension": 1,
+            "values": "bad"
+          }
+        },
+        "b": {
+          "time": {
+            "dimension": 1,
+            "values": 3
+          }
+        },
+        "side": "time"
+      }
+    },
+    "memory": [],
+    "memory_lineage": [],
+    "missing_checks": [
+      "backoff_timeout_persistent_loop",
+      "common.full_id_version_event_sequence",
+      "common.repeat_output_error_effect_memory_recovery",
+      "common.90_03_saved_evidence_bundle"
+    ],
+    "outputs": {
+      "repeat": {
+        "budget": {
+          "max_corrections_per_problem": 3,
+          "max_effects": 20,
+          "max_external_effects": 3,
+          "max_recomputed_steps": 30,
+          "max_steps": 100,
+          "max_supplements": 3,
+          "max_total_corrections": 9
+        },
+        "capability": "add",
+        "completed_effects": [],
+        "completed_steps": [],
+        "content_fingerprint": "c69cefa56a7ea1a5e25111ea0147d9fb9b76bdb8d95b1d1058e34c69d3fa40d9",
+        "counts": {
+          "correction_attempts": 0,
+          "effects": 0,
+          "external_effects": 0,
+          "recomputed_steps": 0,
+          "supplement_attempts": 0,
+          "total_steps": 1
+        },
+        "created_sequence": 1,
+        "error": {
+          "code": "NUMBER_INVALID",
+          "details": {},
+          "message": "left is not a decimal integer",
+          "missing": [],
+          "path": "/payload/b/time/values",
+          "retryable": false
+        },
+        "execution_message_id": "cid-v1:message:L:00000000000000000010:000000:000000000004:local",
+        "extensions": {
+          "active_correction_id": null,
+          "current_attempt_status": "failed",
+          "event_log": [
+            {
+              "effect_id": null,
+              "event_seq": 1,
+              "event_type": "task.state_frame",
+              "event_uid": "cid-v1:event:L:00000000000000000000:000000:000000000001:local",
+              "logical_time": 0,
+              "root_task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "run_id": "run-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+              "state": {
+                "budget": {
+                  "max_corrections_per_problem": 3,
+                  "max_effects": 20,
+                  "max_external_effects": 3,
+                  "max_recomputed_steps": 30,
+                  "max_steps": 100,
+                  "max_supplements": 3,
+                  "max_total_corrections": 9
+                },
+                "capability": "add",
+                "completed_effects": [],
+                "completed_steps": [],
+                "content_fingerprint": "c69cefa56a7ea1a5e25111ea0147d9fb9b76bdb8d95b1d1058e34c69d3fa40d9",
+                "counts": {
+                  "correction_attempts": 0,
+                  "effects": 0,
+                  "external_effects": 0,
+                  "recomputed_steps": 0,
+                  "supplement_attempts": 0,
+                  "total_steps": 0
+                },
+                "created_sequence": 1,
+                "error": null,
+                "execution_message_id": "cid-v1:message:L:00000000000000000010:000000:000000000004:local",
+                "extensions": {
+                  "active_correction_id": null,
+                  "event_position": 1,
+                  "execution_message_uid": "cid-v1:message:L:00000000000000000010:000000:000000000005:local",
+                  "identity": {
+                    "host": "local",
+                    "id_version": "cid-v1",
+                    "logical_time": 10,
+                    "parent_step_id": null,
+                    "parent_step_uid": null,
+                    "parent_task_uid": null,
+                    "root_task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+                    "run_id": "run-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+                    "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+                    "step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+                    "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+                    "trajectory_id": "trajectory-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+                    "trajectory_uid": "cid-v1:trajectory:L:00000000000000000010:000000:000000000002:local"
+                  },
+                  "invalidated_memory_records": [],
+                  "latest_step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+                  "logic_ref": null,
+                  "memory_ref_records": [],
+                  "message_uid": "cid-v1:message:L:00000000000000000010:000000:000000000003:local",
+                  "parent_step_id": null,
+                  "parent_step_uid": null,
+                  "parent_task_uid": null,
+                  "preparation_enabled": false,
+                  "result_version": null,
+                  "root_task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+                  "run_id": "run-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+                  "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+                  "step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+                  "step_version": null,
+                  "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+                  "trajectory_id": "trajectory-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+                  "trajectory_uid": "cid-v1:trajectory:L:00000000000000000010:000000:000000000002:local",
+                  "versions": {}
+                },
+                "history": [
+                  {
+                    "from": "received",
+                    "logical_sequence": 1,
+                    "message_id": null,
+                    "reason": "task accepted",
+                    "to": "queued"
+                  }
+                ],
+                "idempotency_key": null,
+                "input": {
+                  "a": {
+                    "time": {
+                      "dimension": 1,
+                      "values": "bad"
+                    }
+                  },
+                  "b": {
+                    "time": {
+                      "dimension": 1,
+                      "values": 3
+                    }
+                  },
+                  "side": "time"
+                },
+                "invalidated_memory_refs": [],
+                "last_correction_fingerprint": null,
+                "latest_step": "step-1",
+                "memory_refs": [],
+                "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000002:local",
+                "openai": null,
+                "parent_task_id": null,
+                "pending_effects": [],
+                "problem_attempts": {},
+                "receipts": [],
+                "request_id": null,
+                "result": null,
+                "result_refs": [],
+                "result_status": null,
+                "root_task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+                "schema_version": "1.0.0",
+                "state": "queued",
+                "step_checkpoints": {},
+                "step_id": "step-1",
+                "task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+                "task_type": "add",
+                "terminal_error": null
+              },
+              "step_id": "step-1",
+              "step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+              "task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "time_source": "injected_now_or_existing_task_metadata_logical_zero",
+              "trajectory_id": "trajectory-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "trajectory_uid": "cid-v1:trajectory:L:00000000000000000010:000000:000000000002:local"
+            },
+            {
+              "effect_id": null,
+              "event_seq": 2,
+              "event_type": "task.state_frame",
+              "event_uid": "cid-v1:event:L:00000000000000000000:000000:000000000002:local",
+              "logical_time": 0,
+              "root_task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "run_id": "run-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+              "state": {
+                "budget": {
+                  "max_corrections_per_problem": 3,
+                  "max_effects": 20,
+                  "max_external_effects": 3,
+                  "max_recomputed_steps": 30,
+                  "max_steps": 100,
+                  "max_supplements": 3,
+                  "max_total_corrections": 9
+                },
+                "capability": "add",
+                "completed_effects": [],
+                "completed_steps": [],
+                "content_fingerprint": "c69cefa56a7ea1a5e25111ea0147d9fb9b76bdb8d95b1d1058e34c69d3fa40d9",
+                "counts": {
+                  "correction_attempts": 0,
+                  "effects": 0,
+                  "external_effects": 0,
+                  "recomputed_steps": 0,
+                  "supplement_attempts": 0,
+                  "total_steps": 1
+                },
+                "created_sequence": 1,
+                "error": null,
+                "execution_message_id": "cid-v1:message:L:00000000000000000010:000000:000000000004:local",
+                "extensions": {
+                  "active_correction_id": null,
+                  "event_position": 2,
+                  "execution_message_uid": "cid-v1:message:L:00000000000000000010:000000:000000000005:local",
+                  "identity": {
+                    "host": "local",
+                    "id_version": "cid-v1",
+                    "logical_time": 10,
+                    "parent_step_id": null,
+                    "parent_step_uid": null,
+                    "parent_task_uid": null,
+                    "root_task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+                    "run_id": "run-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+                    "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+                    "step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+                    "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+                    "trajectory_id": "trajectory-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+                    "trajectory_uid": "cid-v1:trajectory:L:00000000000000000010:000000:000000000002:local"
+                  },
+                  "invalidated_memory_records": [],
+                  "latest_step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+                  "logic_ref": null,
+                  "memory_ref_records": [],
+                  "message_uid": "cid-v1:message:L:00000000000000000010:000000:000000000003:local",
+                  "parent_step_id": null,
+                  "parent_step_uid": null,
+                  "parent_task_uid": null,
+                  "preparation_enabled": false,
+                  "result_version": null,
+                  "root_task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+                  "run_id": "run-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+                  "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+                  "step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+                  "step_version": null,
+                  "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+                  "trajectory_id": "trajectory-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+                  "trajectory_uid": "cid-v1:trajectory:L:00000000000000000010:000000:000000000002:local",
+                  "versions": {}
+                },
+                "history": [
+                  {
+                    "from": "received",
+                    "logical_sequence": 1,
+                    "message_id": null,
+                    "reason": "task accepted",
+                    "to": "queued"
+                  },
+                  {
+                    "from": "queued",
+                    "logical_sequence": 2,
+                    "message_id": null,
+                    "reason": "local execution started",
+                    "to": "running"
+                  }
+                ],
+                "idempotency_key": null,
+                "input": {
+                  "a": {
+                    "time": {
+                      "dimension": 1,
+                      "values": "bad"
+                    }
+                  },
+                  "b": {
+                    "time": {
+                      "dimension": 1,
+                      "values": 3
+                    }
+                  },
+                  "side": "time"
+                },
+                "invalidated_memory_refs": [],
+                "last_correction_fingerprint": null,
+                "latest_step": "step-1",
+                "memory_refs": [],
+                "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000002:local",
+                "openai": null,
+                "parent_task_id": null,
+                "pending_effects": [],
+                "pending_result_memory_id": "result-cid-v1:task:L:00000000000000000010:000000:000000000002:local-1",
+                "problem_attempts": {},
+                "receipts": [],
+                "request_id": null,
+                "result": null,
+                "result_refs": [],
+                "result_status": null,
+                "root_task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+                "schema_version": "1.0.0",
+                "state": "running",
+                "step_checkpoints": {},
+                "step_id": "step-1",
+                "task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+                "task_type": "add",
+                "terminal_error": null
+              },
+              "step_id": "step-1",
+              "step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+              "task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "time_source": "injected_now_or_existing_task_metadata_logical_zero",
+              "trajectory_id": "trajectory-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "trajectory_uid": "cid-v1:trajectory:L:00000000000000000010:000000:000000000002:local"
+            },
+            {
+              "effect_id": null,
+              "event_seq": 3,
+              "event_type": "task.state_frame",
+              "event_uid": "cid-v1:event:L:00000000000000000000:000000:000000000003:local",
+              "logical_time": 0,
+              "root_task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "run_id": "run-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+              "state": {
+                "budget": {
+                  "max_corrections_per_problem": 3,
+                  "max_effects": 20,
+                  "max_external_effects": 3,
+                  "max_recomputed_steps": 30,
+                  "max_steps": 100,
+                  "max_supplements": 3,
+                  "max_total_corrections": 9
+                },
+                "capability": "add",
+                "completed_effects": [],
+                "completed_steps": [],
+                "content_fingerprint": "c69cefa56a7ea1a5e25111ea0147d9fb9b76bdb8d95b1d1058e34c69d3fa40d9",
+                "counts": {
+                  "correction_attempts": 0,
+                  "effects": 0,
+                  "external_effects": 0,
+                  "recomputed_steps": 0,
+                  "supplement_attempts": 0,
+                  "total_steps": 1
+                },
+                "created_sequence": 1,
+                "error": {
+                  "code": "NUMBER_INVALID",
+                  "details": {},
+                  "message": "left is not a decimal integer",
+                  "missing": [],
+                  "path": "/payload/b/time/values",
+                  "retryable": false
+                },
+                "execution_message_id": "cid-v1:message:L:00000000000000000010:000000:000000000004:local",
+                "extensions": {
+                  "active_correction_id": null,
+                  "current_attempt_status": "failed",
+                  "event_position": 3,
+                  "execution_message_uid": "cid-v1:message:L:00000000000000000010:000000:000000000005:local",
+                  "identity": {
+                    "host": "local",
+                    "id_version": "cid-v1",
+                    "logical_time": 10,
+                    "parent_step_id": null,
+                    "parent_step_uid": null,
+                    "parent_task_uid": null,
+                    "root_task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+                    "run_id": "run-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+                    "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+                    "step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+                    "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+                    "trajectory_id": "trajectory-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+                    "trajectory_uid": "cid-v1:trajectory:L:00000000000000000010:000000:000000000002:local"
+                  },
+                  "invalidated_memory_records": [],
+                  "latest_step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+                  "logic_ref": null,
+                  "memory_ref_records": [],
+                  "message_uid": "cid-v1:message:L:00000000000000000010:000000:000000000003:local",
+                  "parent_step_id": null,
+                  "parent_step_uid": null,
+                  "parent_task_uid": null,
+                  "preparation_enabled": false,
+                  "result_version": null,
+                  "root_task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+                  "run_id": "run-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+                  "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+                  "step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+                  "step_version": null,
+                  "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+                  "trajectory_id": "trajectory-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+                  "trajectory_uid": "cid-v1:trajectory:L:00000000000000000010:000000:000000000002:local",
+                  "versions": {}
+                },
+                "history": [
+                  {
+                    "from": "received",
+                    "logical_sequence": 1,
+                    "message_id": null,
+                    "reason": "task accepted",
+                    "to": "queued"
+                  },
+                  {
+                    "from": "queued",
+                    "logical_sequence": 2,
+                    "message_id": null,
+                    "reason": "local execution started",
+                    "to": "running"
+                  },
+                  {
+                    "from": "running",
+                    "logical_sequence": 3,
+                    "message_id": null,
+                    "reason": "local deterministic execution failed",
+                    "to": "failed"
+                  }
+                ],
+                "idempotency_key": null,
+                "input": {
+                  "a": {
+                    "time": {
+                      "dimension": 1,
+                      "values": "bad"
+                    }
+                  },
+                  "b": {
+                    "time": {
+                      "dimension": 1,
+                      "values": 3
+                    }
+                  },
+                  "side": "time"
+                },
+                "invalidated_memory_refs": [],
+                "last_correction_fingerprint": null,
+                "latest_step": "step-1",
+                "memory_refs": [],
+                "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000002:local",
+                "openai": null,
+                "parent_task_id": null,
+                "pending_effects": [],
+                "pending_result_memory_id": null,
+                "problem_attempts": {},
+                "receipts": [],
+                "request_id": null,
+                "result": null,
+                "result_refs": [],
+                "result_status": null,
+                "root_task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+                "schema_version": "1.0.0",
+                "state": "failed",
+                "step_checkpoints": {},
+                "step_id": "step-1",
+                "task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+                "task_type": "add",
+                "terminal_error": {
+                  "code": "NUMBER_INVALID",
+                  "details": {},
+                  "message": "left is not a decimal integer",
+                  "missing": [],
+                  "path": "/payload/b/time/values",
+                  "retryable": false
+                },
+                "terminal_reason": "NUMBER_INVALID"
+              },
+              "step_id": "step-1",
+              "step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+              "task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "time_source": "injected_now_or_existing_task_metadata_logical_zero",
+              "trajectory_id": "trajectory-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "trajectory_uid": "cid-v1:trajectory:L:00000000000000000010:000000:000000000002:local"
+            }
+          ],
+          "event_position": 3,
+          "execution_message_uid": "cid-v1:message:L:00000000000000000010:000000:000000000005:local",
+          "identity": {
+            "host": "local",
+            "id_version": "cid-v1",
+            "logical_time": 10,
+            "parent_step_id": null,
+            "parent_step_uid": null,
+            "parent_task_uid": null,
+            "root_task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "run_id": "run-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+            "step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+            "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "trajectory_id": "trajectory-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "trajectory_uid": "cid-v1:trajectory:L:00000000000000000010:000000:000000000002:local"
+          },
+          "invalidated_memory_records": [],
+          "latest_step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+          "logic_ref": null,
+          "memory_ref_records": [],
+          "message_uid": "cid-v1:message:L:00000000000000000010:000000:000000000003:local",
+          "parent_step_id": null,
+          "parent_step_uid": null,
+          "parent_task_uid": null,
+          "preparation_enabled": false,
+          "result_version": null,
+          "root_task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+          "run_id": "run-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+          "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+          "step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+          "step_version": null,
+          "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+          "trajectory_id": "trajectory-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+          "trajectory_uid": "cid-v1:trajectory:L:00000000000000000010:000000:000000000002:local",
+          "versions": {}
+        },
+        "history": [
+          {
+            "from": "received",
+            "logical_sequence": 1,
+            "message_id": null,
+            "reason": "task accepted",
+            "to": "queued"
+          },
+          {
+            "from": "queued",
+            "logical_sequence": 2,
+            "message_id": null,
+            "reason": "local execution started",
+            "to": "running"
+          },
+          {
+            "from": "running",
+            "logical_sequence": 3,
+            "message_id": null,
+            "reason": "local deterministic execution failed",
+            "to": "failed"
+          }
+        ],
+        "idempotency_key": null,
+        "input": {
+          "a": {
+            "time": {
+              "dimension": 1,
+              "values": "bad"
+            }
+          },
+          "b": {
+            "time": {
+              "dimension": 1,
+              "values": 3
+            }
+          },
+          "side": "time"
+        },
+        "invalidated_memory_refs": [],
+        "last_correction_fingerprint": null,
+        "latest_step": "step-1",
+        "memory_refs": [],
+        "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000002:local",
+        "openai": null,
+        "parent_task_id": null,
+        "pending_effects": [],
+        "pending_result_memory_id": null,
+        "problem_attempts": {},
+        "receipts": [],
+        "request_id": null,
+        "result": null,
+        "result_refs": [],
+        "result_status": null,
+        "root_task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+        "schema_version": "1.0.0",
+        "state": "failed",
+        "step_checkpoints": {},
+        "step_id": "step-1",
+        "task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+        "task_type": "add",
+        "terminal_error": {
+          "code": "NUMBER_INVALID",
+          "details": {},
+          "message": "left is not a decimal integer",
+          "missing": [],
+          "path": "/payload/b/time/values",
+          "retryable": false
+        },
+        "terminal_reason": "NUMBER_INVALID"
+      },
+      "task_results": {
+        "cid-v1:task:L:00000000000000000010:000000:000000000002:local": {
+          "checkpoints": [],
+          "completed_steps": [],
+          "result": null,
+          "result_history": [],
+          "state": "failed"
+        }
+      }
+    },
+    "primary_event_sequence_admission": "legacy primary observation only; not admitted for the common gate for this scenario; use supplemental_event_chain",
+    "protocol": "single primary scenario probe; legacy post-scenario clone repeat/recovery fields are not fresh double-run proof",
+    "recovery": {
+      "queues": {
+        "execution_queue": {
+          "acked_count": 0,
+          "available_commands": [
+            "queue.view",
+            "queue.claim",
+            "queue.recover"
+          ],
+          "count": 1,
+          "event_order": "event_seq_asc",
+          "event_seq": 1,
+          "event_sequence": [
+            {
+              "attempt": 0,
+              "event_seq": 1,
+              "event_type": "submit",
+              "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000004:local",
+              "message_ids": [
+                "cid-v1:message:L:00000000000000000010:000000:000000000004:local"
+              ],
+              "message_type": "execution.decompose",
+              "message_uid": "cid-v1:message:L:00000000000000000010:000000:000000000005:local",
+              "parent_message_id": "cid-v1:message:L:00000000000000000010:000000:000000000002:local",
+              "queue": "execution_queue",
+              "reason": null,
+              "root_task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "root_task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "run_id": "run-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+              "sequence": 1,
+              "status": "queued",
+              "step_id": "step-1",
+              "step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+              "task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "trajectory_id": "trajectory-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "trajectory_uid": "cid-v1:trajectory:L:00000000000000000010:000000:000000000002:local"
+            }
+          ],
+          "events": [
+            {
+              "attempt": 0,
+              "event_seq": 1,
+              "event_type": "submit",
+              "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000004:local",
+              "message_ids": [
+                "cid-v1:message:L:00000000000000000010:000000:000000000004:local"
+              ],
+              "message_type": "execution.decompose",
+              "message_uid": "cid-v1:message:L:00000000000000000010:000000:000000000005:local",
+              "parent_message_id": "cid-v1:message:L:00000000000000000010:000000:000000000002:local",
+              "queue": "execution_queue",
+              "reason": null,
+              "root_task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "root_task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "run_id": "run-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+              "sequence": 1,
+              "status": "queued",
+              "step_id": "step-1",
+              "step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+              "task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "trajectory_id": "trajectory-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "trajectory_uid": "cid-v1:trajectory:L:00000000000000000010:000000:000000000002:local"
+            }
+          ],
+          "leased_count": 0,
+          "message_order": "priority_desc,sequence_asc,message_id_asc",
+          "messages": [
+            {
+              "attempt": 0,
+              "available_commands": [
+                "queue.view",
+                "queue.claim"
+              ],
+              "canonical_sequence": 4,
+              "category": {
+                "action": "decompose",
+                "capability": "add",
+                "major": "task",
+                "object_type": "logic"
+              },
+              "commands": [
+                "queue.view",
+                "queue.claim"
+              ],
+              "content_fingerprint": "a472d895255ac9ed90237e405211023bf0cb376ba1e21bad76cb0fad03ffade5",
+              "created_at": "logical:10",
+              "host": "local",
+              "id": "cid-v1:message:L:00000000000000000010:000000:000000000004:local",
+              "id_version": "cid-v1",
+              "idempotency_key": "decompose:cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "kind": "queue.message",
+              "logical_time": 10,
+              "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000004:local",
+              "message_type": "execution.decompose",
+              "message_uid": "cid-v1:message:L:00000000000000000010:000000:000000000005:local",
+              "parent_message_id": "cid-v1:message:L:00000000000000000010:000000:000000000002:local",
+              "parent_task_id": null,
+              "parent_task_uid": null,
+              "payload": {
+                "capability": "add",
+                "input": {
+                  "a": {
+                    "time": {
+                      "dimension": 1,
+                      "values": "bad"
+                    }
+                  },
+                  "b": {
+                    "time": {
+                      "dimension": 1,
+                      "values": 3
+                    }
+                  },
+                  "side": "time"
+                }
+              },
+              "priority": 0,
+              "queue": "execution_queue",
+              "root_task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "root_task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "run_id": "run-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+              "schema_version": "1.0.0",
+              "sender": "task_engine",
+              "sequence": 1,
+              "status": "queued",
+              "step_id": "step-1",
+              "step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+              "target_engine": "execution_engine",
+              "task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "trajectory_id": "trajectory-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "trajectory_uid": "cid-v1:trajectory:L:00000000000000000010:000000:000000000002:local"
+            }
+          ],
+          "queue": "execution_queue",
+          "ready_count": 1
+        },
+        "message_queue": {
+          "acked_count": 0,
+          "available_commands": [
+            "queue.view",
+            "queue.claim",
+            "queue.recover"
+          ],
+          "count": 1,
+          "event_order": "event_seq_asc",
+          "event_seq": 1,
+          "event_sequence": [
+            {
+              "attempt": 0,
+              "event_seq": 1,
+              "event_type": "submit",
+              "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000002:local",
+              "message_ids": [
+                "cid-v1:message:L:00000000000000000010:000000:000000000002:local"
+              ],
+              "message_type": "task.submit",
+              "message_uid": "cid-v1:message:L:00000000000000000010:000000:000000000003:local",
+              "parent_message_id": null,
+              "queue": "message_queue",
+              "reason": null,
+              "root_task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "root_task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "run_id": "run-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+              "sequence": 1,
+              "status": "queued",
+              "step_id": "step-1",
+              "step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+              "task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "trajectory_id": "trajectory-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "trajectory_uid": "cid-v1:trajectory:L:00000000000000000010:000000:000000000002:local"
+            }
+          ],
+          "events": [
+            {
+              "attempt": 0,
+              "event_seq": 1,
+              "event_type": "submit",
+              "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000002:local",
+              "message_ids": [
+                "cid-v1:message:L:00000000000000000010:000000:000000000002:local"
+              ],
+              "message_type": "task.submit",
+              "message_uid": "cid-v1:message:L:00000000000000000010:000000:000000000003:local",
+              "parent_message_id": null,
+              "queue": "message_queue",
+              "reason": null,
+              "root_task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "root_task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "run_id": "run-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+              "sequence": 1,
+              "status": "queued",
+              "step_id": "step-1",
+              "step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+              "task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "trajectory_id": "trajectory-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "trajectory_uid": "cid-v1:trajectory:L:00000000000000000010:000000:000000000002:local"
+            }
+          ],
+          "leased_count": 0,
+          "message_order": "priority_desc,sequence_asc,message_id_asc",
+          "messages": [
+            {
+              "attempt": 0,
+              "available_commands": [
+                "queue.view",
+                "queue.claim"
+              ],
+              "canonical_sequence": 2,
+              "category": {
+                "action": "submit",
+                "capability": "add",
+                "major": "task",
+                "object_type": "logic"
+              },
+              "commands": [
+                "queue.view",
+                "queue.claim"
+              ],
+              "content_fingerprint": "f75e8f5723136abb79768ba5fe4c1ceea073c198260e73dd29a00bfe39da5ba5",
+              "created_at": "logical:10",
+              "host": "local",
+              "id": "cid-v1:message:L:00000000000000000010:000000:000000000002:local",
+              "id_version": "cid-v1",
+              "idempotency_key": null,
+              "kind": "queue.message",
+              "logical_time": 10,
+              "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000002:local",
+              "message_type": "task.submit",
+              "message_uid": "cid-v1:message:L:00000000000000000010:000000:000000000003:local",
+              "parent_message_id": null,
+              "parent_task_id": null,
+              "parent_task_uid": null,
+              "payload": {
+                "capability": "add",
+                "input": {
+                  "a": {
+                    "time": {
+                      "dimension": 1,
+                      "values": "bad"
+                    }
+                  },
+                  "b": {
+                    "time": {
+                      "dimension": 1,
+                      "values": 3
+                    }
+                  },
+                  "side": "time"
+                }
+              },
+              "priority": 0,
+              "queue": "message_queue",
+              "request_id": null,
+              "root_task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "root_task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "run_id": "run-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+              "schema_version": "1.0.0",
+              "sender": "api",
+              "sequence": 1,
+              "status": "queued",
+              "step_id": "step-1",
+              "step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+              "target_engine": "task_engine",
+              "task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "trajectory_id": "trajectory-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+              "trajectory_uid": "cid-v1:trajectory:L:00000000000000000010:000000:000000000002:local"
+            }
+          ],
+          "queue": "message_queue",
+          "ready_count": 1
+        }
+      },
+      "receipt_dedupe": [],
+      "records": {
+        "knowledge": {
+          "category": "knowledge",
+          "corrupt_count": 0,
+          "corrupt_records": [],
+          "count": 0,
+          "default_pointer_changed": false,
+          "index_used": true,
+          "jsonl_lines_scanned": 0,
+          "record_reads": 0,
+          "records": [],
+          "scanned_lines": 0,
+          "view": "all"
+        },
+        "logic": {
+          "category": "logic",
+          "corrupt_count": 0,
+          "corrupt_records": [],
+          "count": 0,
+          "default_pointer_changed": false,
+          "index_used": true,
+          "jsonl_lines_scanned": 0,
+          "record_reads": 0,
+          "records": [],
+          "scanned_lines": 0,
+          "view": "all"
+        },
+        "rule": {
+          "category": "rule",
+          "corrupt_count": 0,
+          "corrupt_records": [],
+          "count": 0,
+          "default_pointer_changed": false,
+          "index_used": true,
+          "jsonl_lines_scanned": 0,
+          "record_reads": 0,
+          "records": [],
+          "scanned_lines": 0,
+          "view": "all"
+        },
+        "submissions": [
+          {
+            "accepted": true,
+            "committed_at": null,
+            "extensions": {},
+            "kind": "task.submission_fact",
+            "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000002:local",
+            "queue": "message_queue",
+            "reason": "accepted",
+            "root_task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "schema_version": "1.0.0",
+            "sequence": 1,
+            "source": "api",
+            "submission_id": "sub-000000000001",
+            "submission_seq": 1,
+            "task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local"
+          }
+        ]
+      },
+      "tasks": {
+        "cid-v1:task:L:00000000000000000010:000000:000000000002:local": {
+          "completed_effects": [],
+          "completed_steps": [],
+          "counts": {
+            "correction_attempts": 0,
+            "effects": 0,
+            "external_effects": 0,
+            "recomputed_steps": 0,
+            "supplement_attempts": 0,
+            "total_steps": 1
+          },
+          "current_result_id": null,
+          "error": {
+            "code": "NUMBER_INVALID",
+            "details": {},
+            "message": "left is not a decimal integer",
+            "missing": [],
+            "path": "/payload/b/time/values",
+            "retryable": false
+          },
+          "history": [
+            {
+              "from": "received",
+              "logical_sequence": 1,
+              "message_id": null,
+              "reason": "task accepted",
+              "to": "queued"
+            },
+            {
+              "from": "queued",
+              "logical_sequence": 2,
+              "message_id": null,
+              "reason": "local execution started",
+              "to": "running"
+            },
+            {
+              "from": "running",
+              "logical_sequence": 3,
+              "message_id": null,
+              "reason": "local deterministic execution failed",
+              "to": "failed"
+            }
+          ],
+          "memory_refs": [],
+          "pending_effects": [],
+          "restore_epoch": 0,
+          "result": null,
+          "state": "failed",
+          "terminal_error": {
+            "code": "NUMBER_INVALID",
+            "details": {},
+            "message": "left is not a decimal integer",
+            "missing": [],
+            "path": "/payload/b/time/values",
+            "retryable": false
+          },
+          "terminal_reason": "NUMBER_INVALID"
+        }
+      }
+    },
+    "repeat_match": true,
+    "scenario": "E2E-06",
+    "schema_version": "1.0.0",
+    "state_sequence": {
+      "cid-v1:task:L:00000000000000000010:000000:000000000002:local": [
+        {
+          "from": "received",
+          "logical_sequence": 1,
+          "message_id": null,
+          "reason": "task accepted",
+          "to": "queued"
+        },
+        {
+          "from": "queued",
+          "logical_sequence": 2,
+          "message_id": null,
+          "reason": "local execution started",
+          "to": "running"
+        },
+        {
+          "from": "running",
+          "logical_sequence": 3,
+          "message_id": null,
+          "reason": "local deterministic execution failed",
+          "to": "failed"
+        }
+      ]
+    },
+    "test_node": "python/tests/test_e2e_acceptance.py::E2EAcceptanceTests::test_e2e_06_retry_and_terminal_limit",
+    "versions": {
+      "cid-v1:task:L:00000000000000000010:000000:000000000002:local": {
+        "declared_versions": {},
+        "expected_result_version": null,
+        "openai_model": null,
+        "openai_params": {},
+        "request_id": null,
+        "restore_epoch": 0,
+        "task_result_version": null,
+        "task_step_version": null,
+        "worker_plan_version": null,
+        "worker_run_id": null
+      }
+    }
+  },
+  "raw_state_files": [
+    {
+      "non_dedicated_files": {},
+      "note": "dedicated categories are stored once in normalized authority fields"
+    },
+    {
+      "non_dedicated_files": {},
+      "note": "dedicated categories are stored once in normalized authority fields"
+    }
+  ],
+  "recovery": [
+    {
+      "full_authority_location": "tasks/queues/records/snapshots/shift/trajectories top-level fields and raw file hashes",
+      "logic_registry_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "queue_summary": {
+        "execution_queue": {
+          "acked_count": 0,
+          "count": 1,
+          "event_order": "event_seq_asc",
+          "event_seq": 1,
+          "leased_count": 0,
+          "message_order": "priority_desc,sequence_asc,message_id_asc",
+          "ready_count": 1
+        },
+        "message_queue": {
+          "acked_count": 0,
+          "count": 1,
+          "event_order": "event_seq_asc",
+          "event_seq": 1,
+          "leased_count": 0,
+          "message_order": "priority_desc,sequence_asc,message_id_asc",
+          "ready_count": 1
+        }
+      },
+      "queues_digest": "95ac4fa9eaadc649221f1fd237ab108076cd6844775db58f038eef827c3f7207",
+      "receipt_dedupe": [],
+      "record_counts": {
+        "knowledge": 0,
+        "logic": 0,
+        "memory": 0,
+        "rule": 0
+      },
+      "records_digest": "612ec4656281a63191e2fa5490efc5df0a77cbddc8ce2e626f92dd5564965b0a",
+      "shift_groups_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "snapshots_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "submission_facts": [
+        {
+          "accepted": true,
+          "committed_at": null,
+          "extensions": {},
+          "kind": "task.submission_fact",
+          "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000002:local",
+          "queue": "message_queue",
+          "reason": "accepted",
+          "root_task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+          "schema_version": "1.0.0",
+          "sequence": 1,
+          "source": "api",
+          "submission_id": "sub-000000000001",
+          "submission_seq": 1,
+          "task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local"
+        }
+      ],
+      "task_recovery_semantic_summary": {
+        "cid-v1:task:L:00000000000000000010:000000:000000000002:local": {
+          "completed_effect_count": 0,
+          "completed_steps": [],
+          "correction_history_statuses": [],
+          "counts": {
+            "correction_attempts": 0,
+            "effects": 0,
+            "external_effects": 0,
+            "recomputed_steps": 0,
+            "supplement_attempts": 0,
+            "total_steps": 1
+          },
+          "current_result_id": null,
+          "error": {
+            "code": "NUMBER_INVALID",
+            "details": {},
+            "message": "left is not a decimal integer",
+            "missing": [],
+            "path": "/payload/b/time/values",
+            "retryable": false
+          },
+          "memory_ref_count": 0,
+          "pending_effect_count": 0,
+          "restore_epoch": 0,
+          "result": null,
+          "state": "failed",
+          "terminal_error": {
+            "code": "NUMBER_INVALID",
+            "details": {},
+            "message": "left is not a decimal integer",
+            "missing": [],
+            "path": "/payload/b/time/values",
+            "retryable": false
+          },
+          "terminal_reason": "NUMBER_INVALID"
+        }
+      },
+      "tasks_reopened_with_fresh_engine_digest": "e06f3e3b7317dd5d8b67e4639115f68415df26f743a842b291d8eb5190b755f7",
+      "trajectories_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "full_authority_location": "tasks/queues/records/snapshots/shift/trajectories top-level fields and raw file hashes",
+      "logic_registry_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "queue_summary": {
+        "execution_queue": {
+          "acked_count": 0,
+          "count": 1,
+          "event_order": "event_seq_asc",
+          "event_seq": 1,
+          "leased_count": 0,
+          "message_order": "priority_desc,sequence_asc,message_id_asc",
+          "ready_count": 1
+        },
+        "message_queue": {
+          "acked_count": 0,
+          "count": 1,
+          "event_order": "event_seq_asc",
+          "event_seq": 1,
+          "leased_count": 0,
+          "message_order": "priority_desc,sequence_asc,message_id_asc",
+          "ready_count": 1
+        }
+      },
+      "queues_digest": "95ac4fa9eaadc649221f1fd237ab108076cd6844775db58f038eef827c3f7207",
+      "receipt_dedupe": [],
+      "record_counts": {
+        "knowledge": 0,
+        "logic": 0,
+        "memory": 0,
+        "rule": 0
+      },
+      "records_digest": "612ec4656281a63191e2fa5490efc5df0a77cbddc8ce2e626f92dd5564965b0a",
+      "shift_groups_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "snapshots_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "submission_facts": [
+        {
+          "accepted": true,
+          "committed_at": null,
+          "extensions": {},
+          "kind": "task.submission_fact",
+          "message_id": "cid-v1:message:L:00000000000000000010:000000:000000000002:local",
+          "queue": "message_queue",
+          "reason": "accepted",
+          "root_task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+          "schema_version": "1.0.0",
+          "sequence": 1,
+          "source": "api",
+          "submission_id": "sub-000000000001",
+          "submission_seq": 1,
+          "task_id": "cid-v1:task:L:00000000000000000010:000000:000000000002:local"
+        }
+      ],
+      "task_recovery_semantic_summary": {
+        "cid-v1:task:L:00000000000000000010:000000:000000000002:local": {
+          "completed_effect_count": 0,
+          "completed_steps": [],
+          "correction_history_statuses": [],
+          "counts": {
+            "correction_attempts": 0,
+            "effects": 0,
+            "external_effects": 0,
+            "recomputed_steps": 0,
+            "supplement_attempts": 0,
+            "total_steps": 1
+          },
+          "current_result_id": null,
+          "error": {
+            "code": "NUMBER_INVALID",
+            "details": {},
+            "message": "left is not a decimal integer",
+            "missing": [],
+            "path": "/payload/b/time/values",
+            "retryable": false
+          },
+          "memory_ref_count": 0,
+          "pending_effect_count": 0,
+          "restore_epoch": 0,
+          "result": null,
+          "state": "failed",
+          "terminal_error": {
+            "code": "NUMBER_INVALID",
+            "details": {},
+            "message": "left is not a decimal integer",
+            "missing": [],
+            "path": "/payload/b/time/values",
+            "retryable": false
+          },
+          "terminal_reason": "NUMBER_INVALID"
+        }
+      },
+      "tasks_reopened_with_fresh_engine_digest": "e06f3e3b7317dd5d8b67e4639115f68415df26f743a842b291d8eb5190b755f7",
+      "trajectories_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    }
+  ],
+  "repeat_match": true,
+  "replay_node": "python/tests/test_e2e_acceptance.py::E2EReplayTests::test_e2e_06_fresh_double_run",
+  "scenario": "E2E-06",
+  "schema_version": "2.0.0",
+  "state_files": [
+    {
+      "execution_queue.jsonl": {
+        "raw_bytes": 1921,
+        "raw_sha256": "7c352e5bd29512a4646af02f1dac2a055d87405c5af7055f4e084ce3816e721d"
+      },
+      "message_queue.jsonl": {
+        "raw_bytes": 1782,
+        "raw_sha256": "ffad654b67bed6196ba2edbaa6e60f6bac4c9232574bf25c5c7dd178a110bba7"
+      },
+      "submissions.jsonl": {
+        "raw_bytes": 465,
+        "raw_sha256": "21c6e152bb1cb2a33ebd4dbedbfadb1791a69c1cafac31fff6c72df2d61c43c1"
+      },
+      "tasks.json": {
+        "raw_bytes": 16989,
+        "raw_sha256": "e06f3e3b7317dd5d8b67e4639115f68415df26f743a842b291d8eb5190b755f7"
+      }
+    },
+    {
+      "execution_queue.jsonl": {
+        "raw_bytes": 1921,
+        "raw_sha256": "7c352e5bd29512a4646af02f1dac2a055d87405c5af7055f4e084ce3816e721d"
+      },
+      "message_queue.jsonl": {
+        "raw_bytes": 1782,
+        "raw_sha256": "ffad654b67bed6196ba2edbaa6e60f6bac4c9232574bf25c5c7dd178a110bba7"
+      },
+      "submissions.jsonl": {
+        "raw_bytes": 465,
+        "raw_sha256": "21c6e152bb1cb2a33ebd4dbedbfadb1791a69c1cafac31fff6c72df2d61c43c1"
+      },
+      "tasks.json": {
+        "raw_bytes": 16989,
+        "raw_sha256": "e06f3e3b7317dd5d8b67e4639115f68415df26f743a842b291d8eb5190b755f7"
+      }
+    }
+  ],
+  "state_sequence": [
+    {
+      "cid-v1:task:L:00000000000000000010:000000:000000000002:local": {
+        "completed_effects": [],
+        "completed_steps": [],
+        "correction_history": [],
+        "counts": {
+          "correction_attempts": 0,
+          "effects": 0,
+          "external_effects": 0,
+          "recomputed_steps": 0,
+          "supplement_attempts": 0,
+          "total_steps": 1
+        },
+        "error": {
+          "code": "NUMBER_INVALID",
+          "details": {},
+          "message": "left is not a decimal integer",
+          "missing": [],
+          "path": "/payload/b/time/values",
+          "retryable": false
+        },
+        "event_log_digest": "30906bbc0f2e6c86fba1ea0b9a1f42454c94ad15f40ea814a32f1fa04f56a9f2",
+        "event_log_positions": [
+          1,
+          2,
+          3
+        ],
+        "extensions": {
+          "active_correction_id": null,
+          "current_attempt_status": "failed",
+          "event_position": 3,
+          "execution_message_uid": "cid-v1:message:L:00000000000000000010:000000:000000000005:local",
+          "identity": {
+            "host": "local",
+            "id_version": "cid-v1",
+            "logical_time": 10,
+            "parent_step_id": null,
+            "parent_step_uid": null,
+            "parent_task_uid": null,
+            "root_task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "run_id": "run-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+            "step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+            "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "trajectory_id": "trajectory-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "trajectory_uid": "cid-v1:trajectory:L:00000000000000000010:000000:000000000002:local"
+          },
+          "invalidated_memory_records": [],
+          "latest_step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+          "logic_ref": null,
+          "memory_ref_records": [],
+          "message_uid": "cid-v1:message:L:00000000000000000010:000000:000000000003:local",
+          "parent_step_id": null,
+          "parent_step_uid": null,
+          "parent_task_uid": null,
+          "preparation_enabled": false,
+          "result_version": null,
+          "root_task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+          "run_id": "run-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+          "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+          "step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+          "step_version": null,
+          "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+          "trajectory_id": "trajectory-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+          "trajectory_uid": "cid-v1:trajectory:L:00000000000000000010:000000:000000000002:local",
+          "versions": {}
+        },
+        "history": [
+          {
+            "from": "received",
+            "logical_sequence": 1,
+            "message_id": null,
+            "reason": "task accepted",
+            "to": "queued"
+          },
+          {
+            "from": "queued",
+            "logical_sequence": 2,
+            "message_id": null,
+            "reason": "local execution started",
+            "to": "running"
+          },
+          {
+            "from": "running",
+            "logical_sequence": 3,
+            "message_id": null,
+            "reason": "local deterministic execution failed",
+            "to": "failed"
+          }
+        ],
+        "input": {
+          "a": {
+            "time": {
+              "dimension": 1,
+              "values": "bad"
+            }
+          },
+          "b": {
+            "time": {
+              "dimension": 1,
+              "values": 3
+            }
+          },
+          "side": "time"
+        },
+        "invalidated_memory_refs": [],
+        "memory_refs": [],
+        "openai": null,
+        "pending_effects": [],
+        "problem_attempts": {},
+        "receipts": [],
+        "request_id": null,
+        "result": null,
+        "result_refs": [],
+        "state": "failed",
+        "step_checkpoints": {},
+        "terminal_error": {
+          "code": "NUMBER_INVALID",
+          "details": {},
+          "message": "left is not a decimal integer",
+          "missing": [],
+          "path": "/payload/b/time/values",
+          "retryable": false
+        },
+        "terminal_reason": "NUMBER_INVALID"
+      }
+    },
+    {
+      "cid-v1:task:L:00000000000000000010:000000:000000000002:local": {
+        "completed_effects": [],
+        "completed_steps": [],
+        "correction_history": [],
+        "counts": {
+          "correction_attempts": 0,
+          "effects": 0,
+          "external_effects": 0,
+          "recomputed_steps": 0,
+          "supplement_attempts": 0,
+          "total_steps": 1
+        },
+        "error": {
+          "code": "NUMBER_INVALID",
+          "details": {},
+          "message": "left is not a decimal integer",
+          "missing": [],
+          "path": "/payload/b/time/values",
+          "retryable": false
+        },
+        "event_log_digest": "30906bbc0f2e6c86fba1ea0b9a1f42454c94ad15f40ea814a32f1fa04f56a9f2",
+        "event_log_positions": [
+          1,
+          2,
+          3
+        ],
+        "extensions": {
+          "active_correction_id": null,
+          "current_attempt_status": "failed",
+          "event_position": 3,
+          "execution_message_uid": "cid-v1:message:L:00000000000000000010:000000:000000000005:local",
+          "identity": {
+            "host": "local",
+            "id_version": "cid-v1",
+            "logical_time": 10,
+            "parent_step_id": null,
+            "parent_step_uid": null,
+            "parent_task_uid": null,
+            "root_task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "run_id": "run-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+            "step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+            "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "trajectory_id": "trajectory-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+            "trajectory_uid": "cid-v1:trajectory:L:00000000000000000010:000000:000000000002:local"
+          },
+          "invalidated_memory_records": [],
+          "latest_step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+          "logic_ref": null,
+          "memory_ref_records": [],
+          "message_uid": "cid-v1:message:L:00000000000000000010:000000:000000000003:local",
+          "parent_step_id": null,
+          "parent_step_uid": null,
+          "parent_task_uid": null,
+          "preparation_enabled": false,
+          "result_version": null,
+          "root_task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+          "run_id": "run-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+          "run_uid": "cid-v1:run:L:00000000000000000010:000000:000000000002:local",
+          "step_uid": "cid-v1:step:L:00000000000000000010:000000:000000000002:local",
+          "step_version": null,
+          "task_uid": "cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+          "trajectory_id": "trajectory-cid-v1:task:L:00000000000000000010:000000:000000000002:local",
+          "trajectory_uid": "cid-v1:trajectory:L:00000000000000000010:000000:000000000002:local",
+          "versions": {}
+        },
+        "history": [
+          {
+            "from": "received",
+            "logical_sequence": 1,
+            "message_id": null,
+            "reason": "task accepted",
+            "to": "queued"
+          },
+          {
+            "from": "queued",
+            "logical_sequence": 2,
+            "message_id": null,
+            "reason": "local execution started",
+            "to": "running"
+          },
+          {
+            "from": "running",
+            "logical_sequence": 3,
+            "message_id": null,
+            "reason": "local deterministic execution failed",
+            "to": "failed"
+          }
+        ],
+        "input": {
+          "a": {
+            "time": {
+              "dimension": 1,
+              "values": "bad"
+            }
+          },
+          "b": {
+            "time": {
+              "dimension": 1,
+              "values": 3
+            }
+          },
+          "side": "time"
+        },
+        "invalidated_memory_refs": [],
+        "memory_refs": [],
+        "openai": null,
+        "pending_effects": [],
+        "problem_attempts": {},
+        "receipts": [],
+        "request_id": null,
+        "result": null,
+        "result_refs": [],
+        "state": "failed",
+        "step_checkpoints": {},
+        "terminal_error": {
+          "code": "NUMBER_INVALID",
+          "details": {},
+          "message": "left is not a decimal integer",
+          "missing": [],
+          "path": "/payload/b/time/values",
+          "retryable": false
+        },
+        "terminal_reason": "NUMBER_INVALID"
+      }
+    }
+  ],
+  "supplemental_event_chain": {
+    "causal_policy": "parent_message_id + parent_step_id + task/run/step UIDs; no separate causation_id exists",
+    "evidence_file": "shared/acceptance/evidence/lineage/E2E-06.json",
+    "evidence_sha256": "f019957ca8b1d3174a43a82432f4444b9d5637592787110c83ff615de2d76213",
+    "memory_lineage_count": 1,
+    "node": "python/tests/test_e2e_lineage_final.py::E2ELineageFinalTests::test_e2e06_lineage_retry_due_and_success",
+    "queue_event_counts": {
+      "execution_queue": 7,
+      "message_queue": 3
+    },
+    "status": "passed",
+    "task_ids": [
+      "task-e2e06-lineage"
+    ],
+    "versions": {
+      "code": {
+        "task_engine": "e4b2f31e5c33192653a67e461121c3acdef9089bc2c75a57a7f160d7f10391c1",
+        "validation": "4f5709a090f21c47900e0b40701100e606f1b77e9e6d065e6c244c4669fbc713"
+      },
+      "knowledge": "unknown_not_fabricated",
+      "logic": "unknown_not_fabricated",
+      "rule": "unknown_not_fabricated"
+    }
+  },
+  "test_node": "python/tests/test_e2e_acceptance.py::E2EAcceptanceTests::test_e2e_06_retry_and_terminal_limit"
+}

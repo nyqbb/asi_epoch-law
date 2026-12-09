@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://superintelligence.local/schemas/task-submit.schema.json",
+  "title": "task.submit 客户端输入",
+  "type": "object",
+  "required": ["capability"],
+  "properties": {
+    "task_id": {"type": "string", "minLength": 1, "maxLength": 512},
+    "root_task_id": {"type": "string", "minLength": 1, "maxLength": 512},
+    "parent_task_id": {"type": ["string", "null"], "maxLength": 512},
+    "parent_message_id": {"type": ["string", "null"], "maxLength": 512},
+    "step_id": {"type": "string", "minLength": 1, "maxLength": 512, "default": "step-1"},
+    "capability": {"type": "string", "minLength": 1, "maxLength": 128},
+    "command": {"type": "string", "minLength": 1, "maxLength": 128},
+    "task_type": {"type": "string", "minLength": 1, "maxLength": 128},
+    "input": {"type": "object", "additionalProperties": true},
+    "payload": {"type": "object", "additionalProperties": true},
+    "priority": {"type": "integer", "minimum": -1000000, "maximum": 1000000, "default": 0},
+    "idempotency_key": {"type": ["string", "null"], "maxLength": 512},
+    "request_id": {"type": ["string", "null"], "maxLength": 512},
+    "source": {"type": "string", "maxLength": 128, "default": "api"},
+    "auto_execute": {"type": "boolean", "default": true},
+    "budget": {
+      "type": "object",
+      "properties": {
+        "max_corrections_per_problem": {"type": "integer", "minimum": 0, "maximum": 100},
+        "max_supplements": {"type": "integer", "minimum": 1, "maximum": 1000},
+        "max_external_effects": {"type": "integer", "minimum": 1, "maximum": 1000},
+        "max_total_corrections": {"type": "integer", "minimum": 1, "maximum": 10000},
+        "max_recomputed_steps": {"type": "integer", "minimum": 1, "maximum": 1000000},
+        "max_steps": {"type": "integer", "minimum": 1, "maximum": 1000000},
+        "max_effects": {"type": "integer", "minimum": 1, "maximum": 100000}
+      },
+      "additionalProperties": false
+    },
+    "openai": {"type": "object", "additionalProperties": true}
+  },
+  "additionalProperties": true
+}

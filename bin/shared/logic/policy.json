@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "default_execute": false,
+  "runtime": "python",
+  "entrypoint": "main",
+  "source_input": "explicit_source_path_only",
+  "immutable_versions": true,
+  "hash_algorithm": "sha256",
+  "forbidden_permissions": [
+    "network",
+    "internet",
+    "socket",
+    "secrets",
+    "secret",
+    "credentials",
+    "api_keys",
+    "env",
+    "environment"
+  ],
+  "forbidden_imports": [
+    "ctypes",
+    "dotenv",
+    "ftplib",
+    "http",
+    "httpx",
+    "importlib",
+    "keyring",
+    "os",
+    "paramiko",
+    "requests",
+    "smtplib",
+    "socket",
+    "subprocess",
+    "sys",
+    "telnetlib",
+    "urllib",
+    "websockets"
+  ],
+  "trusted_roots": [],
+  "sandbox": "not_implemented_by_registry; host sandbox and permission enforcement required"
+}

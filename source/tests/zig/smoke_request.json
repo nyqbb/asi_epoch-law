@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "command": "segment",
+  "id": "zig-smoke-001",
+  "payload": {
+    "text": "苹果、香蕉。",
+    "mode": "degraded",
+    "dictionary": [
+      {"key": "苹果", "frequency": 120, "pos": "名词"},
+      {"key": "苹果园", "frequency": 1},
+      {"key": "香蕉", "frequency": 80, "pos": "名词"}
+    ],
+    "profile": {
+      "unknown_mode": "char",
+      "path_failure_policy": "unknown_fallback",
+      "ambiguity_mode": "frequency_after_longest",
+      "trace_level": "decision",
+      "max_text_chars": 1000000,
+      "max_steps": 10000000,
+      "max_backtracks": 10000,
+      "max_candidates_per_position": 128
+    },
+    "return_options": {
+      "tokens": true,
+      "sentences": false,
+      "links": false,
+      "hierarchy": false,
+      "new_words": true,
+      "trace": true,
+      "statistics": true
+    }
+  },
+  "extensions": {}
+}

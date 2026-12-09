@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0.0",
+  "id": "PR-09",
+  "version": "1.0.0",
+  "name": "计算结果校正建议",
+  "output_kind": "correction.plan_candidate",
+  "variables": [
+    "problem_key",
+    "error_object",
+    "failed_result",
+    "actual_versions",
+    "checkpoint_ref",
+    "correction_history",
+    "allowed_corrections"
+  ],
+  "body": "诊断并提出校正建议：problem_key={{problem_key}}；error_object={{error_object}}；failed_result={{failed_result}}；actual_versions={{actual_versions}}；checkpoint_ref={{checkpoint_ref}}；correction_history={{correction_history}}；allowed_corrections={{allowed_corrections}}。同一 problem_key 最多三次校正，必须参考 correction_history，不得重复完全相同且无改善的方案；只能修改 allowed_corrections 允许的知识、参数、规则或映射；不得直接修改正式代码、权限或历史记忆；无法定位时返回 needs_human；必须指出从哪个检查点重算。输出 diagnosis、root_cause、correction_type、target_ref、proposed_patch、expected_effect、recompute_from、should_retry、no_change、needs_human、reason；no_change=true 时 should_retry=false。",
+  "call_mapping": {
+    "render": "prompt.render",
+    "validate_candidate": "prompt.validate_candidate",
+    "request": "openai.request",
+    "enqueue": "openai.enqueue"
+  }
+}

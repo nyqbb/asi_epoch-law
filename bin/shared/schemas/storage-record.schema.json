@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://superintelligence.local/schemas/storage-record.schema.json",
+  "title": "通用磁盘记录信封 storage.record v1",
+  "description": "知识/规则/逻辑的通用持久化投影；业务字段可放在 payload，历史平铺字段仅作为兼容输入。领域 Schema 另行约束具体业务内容。",
+  "type": "object",
+  "required": ["schema_version", "kind", "id", "record_version", "source", "validation_status", "received_seq", "content_hash", "extensions"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "kind": {"type": "string", "minLength": 1, "maxLength": 128},
+    "id": {"type": "string", "minLength": 1, "maxLength": 512},
+    "record_id": {"type": "string", "minLength": 1, "maxLength": 512},
+    "record_version": {"type": "string", "minLength": 1, "maxLength": 128},
+    "logical_key": {"type": ["string", "null"], "maxLength": 1024},
+    "source": {"type": "string", "minLength": 1, "maxLength": 512},
+    "status": {"enum": ["pending", "pending_validation", "valid", "active", "quarantined", "rejected"]},
+    "validation_status": {"enum": ["pending", "pending_validation", "valid", "active", "quarantined", "rejected"]},
+    "enabled": {"type": "boolean"},
+    "received_seq": {"type": "integer", "minimum": 1},
+    "content_hash": {"type": "string", "minLength": 64, "maxLength": 64},
+    "payload": {"type": "object", "additionalProperties": true},
+    "original_record": {},
+    "extensions": {"type": "object", "additionalProperties": true}
+  },
+  "additionalProperties": true
+}

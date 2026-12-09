@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://superintelligence.local/schemas/commit-log.schema.json",
+  "title": "提交日志事实 commit_log v1",
+  "description": "只记录接受/拒绝及关联 ID，不保存任务正文、模型参数或秘密；submissions.jsonl 行可投影为本结构。",
+  "type": "object",
+  "required": ["schema_version", "kind", "submission_seq", "accepted", "reason", "extensions"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "kind": {"const": "task.submission_fact"},
+    "submission_seq": {"type": "integer", "minimum": 1},
+    "submission_id": {"type": "string", "minLength": 1, "maxLength": 512},
+    "accepted": {"type": "boolean"},
+    "task_id": {"type": ["string", "null"], "maxLength": 512},
+    "root_task_id": {"type": ["string", "null"], "maxLength": 512},
+    "message_id": {"type": ["string", "null"], "maxLength": 512},
+    "request_id": {"type": ["string", "null"], "maxLength": 512},
+    "queue": {"type": ["string", "null"], "enum": ["message_queue", "execution_queue", null]},
+    "sequence": {"type": ["integer", "null"], "minimum": 1},
+    "reason": {"type": "string", "minLength": 1, "maxLength": 256},
+    "source": {"type": ["string", "null"], "maxLength": 512},
+    "duplicate": {"type": "boolean", "default": false},
+    "idempotency_hash": {"type": "string", "minLength": 64, "maxLength": 64},
+    "committed_at": {"type": ["integer", "null"], "minimum": 0},
+    "extensions": {"type": "object", "additionalProperties": true, "default": {}}
+  },
+  "additionalProperties": false
+}
